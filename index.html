@@ -721,7 +721,8 @@ function genSolve(c){
       const av=names.filter(n=>!vac[n].has(d)),forced=new Set(av.filter(n=>(!noRest&&st[n].wd>=6)||(h52&&st[n].wh+hr>52)));
       if(!noRest){const wi=(dows[i]+6)%7,Rm=7-wi,wkEnd=[];for(let j=i;j<days.length&&j<i+Rm;j++)wkEnd.push(days[j]);
        if(wkEnd.length===Rm){const U=av.filter(n=>!tm.has(n)&&!forced.has(n)&&st[n].wd>=wi&&!wkEnd.some(x=>vac[n].has(x))&&!mw[n].has(d));const k=Math.ceil(U.length/Rm);
-        U.sort((a,b)=>st[b].k-st[a].k+(rnd()-.5)*.8).slice(0,k).forEach(n=>forced.add(n))}}
+        U.sort((a,b)=>st[b].k-st[a].k+(rnd()-.5)*.8);const cov=()=>{const A=av.filter(n=>!forced.has(n)&&n!==boss),hO=A.filter(n=>lo.includes(n)&&!st[n].lc),hC=A.filter(n=>lc.includes(n));return(!rq.o||hO.length?1:0)+(!rq.c||hC.length?1:0)+(!rq.o||!rq.c||new Set(hO.concat(hC)).size>=2?1:0)};
+        const c0=cov();let put=0;for(const n of U){if(put>=k)break;forced.add(n);if(cov()>=c0)put++;else forced.delete(n)}}}
       const fx=av.filter(n=>mw[n].has(d)&&!forced.has(n)).slice(0,N),NN=N-fx.length,frd={};fx.forEach(n=>{if(fr[n].has(d))frd[n]=fr[n].get(d)});
       const pool=av.filter(n=>n!==boss&&!forced.has(n)&&!fx.includes(n));
       const bO=rq.o>0&&!!boss&&lo.includes(boss)&&av.includes(boss)&&!forced.has(boss)&&!av.some(n=>n!==boss&&lo.includes(n)&&!st[n].lc&&!forced.has(n));
