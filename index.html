@@ -650,6 +650,7 @@ function genSolve(c){
       const av=names.filter(n=>!vac[n].has(d)),forced=new Set(av.filter(n=>st[n].wd>=6||(h52&&st[n].wh+hr>52)));
       const fx=av.filter(n=>mw[n].has(d)&&!forced.has(n)).slice(0,N),NN=N-fx.length,frd={};fx.forEach(n=>{if(fr[n].has(d))frd[n]=fr[n].get(d)});
       const pool=av.filter(n=>n!==boss&&!forced.has(n)&&!fx.includes(n));
+      const bO=rq.o>0&&!!boss&&lo.includes(boss)&&av.includes(boss)&&!forced.has(boss)&&!av.some(n=>n!==boss&&lo.includes(n)&&!st[n].lc&&!forced.has(n));
       let bw=false;if(goff&&boss&&av.includes(boss)&&!forced.has(boss)&&!fx.includes(boss)&&pool.length>=NN){const ns2=names.filter(n=>n!==boss);let D=0;for(const n of ns2){let fv=0;for(let j=i;j<days.length;j++)if(vac[n].has(days[j]))fv++;D+=Math.max(0,goff-st[n].off-fv)}let sf=0;for(let j=i+1;j<days.length;j++){const q=need[j];sf+=Math.max(0,ns2.filter(n=>!vac[n].has(days[j])).length-(q.o+q.m+q.c))}bw=D>sf+(pool.length-NN)-(rnd()<.2?1:0)}
       let res=null;
       for(let tr=0;tr<60&&!res;tr++){
@@ -659,7 +660,8 @@ function genSolve(c){
         {const okO=n=>lo.includes(n)&&!st[n].lc&&n!==boss,okC=n=>lc.includes(n)&&n!==boss,sw=ok=>{const c=pool.filter(n=>!W.includes(n)&&ok(n)).sort((x,y)=>st[x].k-st[y].k+(rnd()-.5))[0];if(!c)return;const x=W.filter(n=>n!==boss&&!lo.includes(n)&&!lc.includes(n));if(!x.length)return;W.splice(W.indexOf(x[Math.floor(rnd()*x.length)]),1);W.push(c)};if(rq.o>0&&!W.concat(fx).some(okO))sw(okO);if(rq.c>0){const A=W.concat(fx),hO=A.filter(okO),hC=A.filter(okC);if(!hC.length||(rq.o>0&&new Set(hO.concat(hC)).size<2))sw(okC)}}
         if((tr>=8||(!goff&&rnd()<bp))&&boss&&av.includes(boss)&&!forced.has(boss)&&!fx.includes(boss)&&!W.includes(boss)&&W.length>=NN&&W.length>0){W.splice(Math.floor(rnd()*W.length),1);W.push(boss)}
         W=fx.concat(W);
-        const fd=Object.assign({},frd);for(const n of W)if(!fd[n]&&pf[n]&&pf[n].has(d))fd[n]=pf[n].get(d);res=genAssign(W,rq,st,lo,lc,boss,fd,tr>=40);if(res)res.W=W}
+        if(bO&&!W.includes(boss)){if(W.length>=N){const x=W.filter(n=>!fx.includes(n)&&!lc.includes(n));const y=x.length?x:W.filter(n=>!fx.includes(n));if(y.length)W.splice(W.indexOf(y[Math.floor(rnd()*y.length)]),1)}W.push(boss)}
+        const fd=Object.assign({},frd);if(bO)fd[boss]='o';for(const n of W)if(!fd[n]&&pf[n]&&pf[n].has(d))fd[n]=pf[n].get(d);res=genAssign(W,rq,st,lo,lc,boss,fd,tr>=40);if(res)res.W=W}
       if(!res){res=genForce(av.filter(n=>!forced.has(n)),rq,st,lo,lc,boss)}
       if(!res){fl[d]=(fl[d]||0)+1;if(!dg[d]){const can=av.filter(n=>!forced.has(n));dg[d]={d,N,rq,vac:names.filter(n=>vac[n].has(d)),d7:av.filter(n=>st[n].wd>=6),w52:h52?av.filter(n=>st[n].wd<6&&st[n].wh+hr>52):[],can,clY:can.filter(n=>st[n].lc),loOk:lo.filter(n=>can.includes(n)&&!st[n].lc&&n!==boss),lcOk:lc.filter(n=>can.includes(n)&&n!==boss),fx:fx.slice()}}bad=true;break}
       const W=res.W,all=new Set(W);
@@ -717,7 +719,7 @@ function genExt(out,cap,mon){const tot={},log=[];
 /* 52시간 OFF일 때 마지막 수단: 규칙(클로픈·창민 마감 불가·주 7일 금지)은 지키고 못 채운 자리는 지원필요로 */
 function genForce(A,rq,st,lo,lc,boss){const R=()=>Math.random()-.5,pool=A.slice().sort((a,b)=>st[b].k-st[a].k+R()),op=[],mi=[],cl=[];
   const take=(arr,n)=>{pool.splice(pool.indexOf(n),1);arr.push(n)},pk=f=>pool.filter(f).sort((a,b)=>st[a].k-st[b].k+R())[0];
-  if(pool.includes(boss)){if(rq.m>0)take(mi,boss);else if(rq.o>0)take(op,boss);else pool.splice(pool.indexOf(boss),1)}
+  if(pool.includes(boss)){const bo=rq.o>0&&lo.includes(boss)&&!pool.some(x=>x!==boss&&lo.includes(x)&&!st[x].lc);if(bo)take(op,boss);else if(rq.m>0)take(mi,boss);else if(rq.o>0)take(op,boss);else pool.splice(pool.indexOf(boss),1)}
   let n;if(rq.o>op.length&&(n=pk(x=>lo.includes(x)&&!st[x].lc&&x!==boss)))take(op,n);
   if(rq.c>0&&(n=pk(x=>lc.includes(x)&&x!==boss)))take(cl,n);
   while(op.length<rq.o&&(n=pk(x=>!st[x].lc&&x!==boss)))take(op,n);
