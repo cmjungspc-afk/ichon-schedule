@@ -275,6 +275,8 @@ body:not(.unl) #genc>*:not(#sbBtn):not(#attBtn):not(#attHint):not(#attBtn2):not(
   <div class="gslots"><b>주말</b><span>오픈<input type="number" min="0" max="9" id="geo" class="gni"></span><span>미들<input type="number" min="0" max="9" id="gem" class="gni"></span><span>마감<input type="number" min="0" max="9" id="gec" class="gni"></span></div>
   <div class="gf"><label for="glo">오픈 조장 가능 (매일 오픈에 1명 이상)</label><input id="glo"></div>
   <div class="gf"><label for="glc">마감 조장 가능 (매일 마감에 1명 이상)</label><input id="glc"></div>
+  <button type="button" class="sec tog" id="gpBtn">🧩 포지션 세부 설정 (조장·홀·포스·음료)</button>
+  <div class="gf" id="gpBox" hidden><p class="hint" style="margin:0 0 6px">시간대 안에서 맡을 포지션별 인원이에요. 합계는 위 오픈·미들·마감 인원을 넘지 않게 해 주세요. 남는 인원은 자유예요. 비워 두면(0) 포지션 없이 만들어요.</p><table class="gpt"><thead><tr><th></th><th>조장</th><th>홀</th><th>포스</th><th>음료</th></tr></thead><tbody><tr><td>평일 오픈</td><td><input type="number" min="0" max="9" id="gx_wo_l" class="gni"></td><td><input type="number" min="0" max="9" id="gx_wo_h" class="gni"></td><td><input type="number" min="0" max="9" id="gx_wo_p" class="gni"></td><td><input type="number" min="0" max="9" id="gx_wo_b" class="gni"></td></tr><tr><td>평일 미들</td><td><input type="number" min="0" max="9" id="gx_wm_l" class="gni"></td><td><input type="number" min="0" max="9" id="gx_wm_h" class="gni"></td><td><input type="number" min="0" max="9" id="gx_wm_p" class="gni"></td><td><input type="number" min="0" max="9" id="gx_wm_b" class="gni"></td></tr><tr><td>평일 마감</td><td><input type="number" min="0" max="9" id="gx_wc_l" class="gni"></td><td><input type="number" min="0" max="9" id="gx_wc_h" class="gni"></td><td><input type="number" min="0" max="9" id="gx_wc_p" class="gni"></td><td><input type="number" min="0" max="9" id="gx_wc_b" class="gni"></td></tr><tr><td>주말 오픈</td><td><input type="number" min="0" max="9" id="gx_eo_l" class="gni"></td><td><input type="number" min="0" max="9" id="gx_eo_h" class="gni"></td><td><input type="number" min="0" max="9" id="gx_eo_p" class="gni"></td><td><input type="number" min="0" max="9" id="gx_eo_b" class="gni"></td></tr><tr><td>주말 미들</td><td><input type="number" min="0" max="9" id="gx_em_l" class="gni"></td><td><input type="number" min="0" max="9" id="gx_em_h" class="gni"></td><td><input type="number" min="0" max="9" id="gx_em_p" class="gni"></td><td><input type="number" min="0" max="9" id="gx_em_b" class="gni"></td></tr><tr><td>주말 마감</td><td><input type="number" min="0" max="9" id="gx_ec_l" class="gni"></td><td><input type="number" min="0" max="9" id="gx_ec_h" class="gni"></td><td><input type="number" min="0" max="9" id="gx_ec_p" class="gni"></td><td><input type="number" min="0" max="9" id="gx_ec_b" class="gni"></td></tr></tbody></table><div class="gf"><label for="gph">홀 가능 (비우면 모두 가능)</label><input id="gph"></div><div class="gf"><label for="gpp">포스 가능 (비우면 모두 가능)</label><input id="gpp"></div><div class="gf"><label for="gpb">음료 가능 (비우면 모두 가능)</label><input id="gpb"></div><p class="hint" style="margin:0">조장은 위의 오픈·마감 조장 가능 명단을 써요 (미들 조장은 둘 중 한쪽에 있으면 가능).</p></div>
   <div class="gslots"><button type="button" class="sec tog" id="gtmBtn">🕒 TM 넣기</button></div>
   <div class="gf" id="gtmBox" hidden><label>🕒 TM (요일 고정 근무)</label><p class="hint" style="margin:0 0 4px">이름을 고르고, 계약된 요일을 눌러 켜 주세요. 그 요일에만 정한 시간대로 넣고 인원수에 포함돼요. 휴무 목표 등은 빼고 주 52시간만 지켜요.</p><div id="gtmSug" style="margin:4px 0"></div><div id="gtmRows"></div><button type="button" class="sec" id="gtmAdd">＋ TM 추가</button><label for="gtmx" style="margin-top:10px">날짜로 지정 (선택)</label><textarea id="gtmx" rows="2" placeholder="ex) 작지 9 10 14일 오픈&#10;ex) 큰지 9오 15미 22마"></textarea><textarea id="gtm" hidden></textarea><div class="hint" id="gtmprev"></div></div>
   <div class="gf"><label for="gsp">📝 특이사항 (대충 적어도 자동 인식해서 반영해요)</label><textarea id="gsp" rows="5" placeholder="ex) 유진 12/16~20 휴가&#10;ex) 12월 5일 은주 휴무&#10;ex) 지윤 12일 출근&#10;ex) 예지 14일 마감"></textarea>
@@ -587,13 +589,13 @@ function askYN(msg,yes){const o=$('#yn');if(o)o.remove();const el=document.creat
 /* 🗓️ 스케줄 자동 생성 */
 const GD0={names:'창민 유림 은주 유진 지은 예지 은지 혜성 지윤',wo:3,wm:1,wc:3,eo:4,em:1,ec:3,lo:'유림 은주 창민 지은 유진',lc:'유림 은주 유진 지은',boss:'창민',sp:'',h52:true,hr:8,goff:3,ext:0,extv:4};const GD=STORE?Object.assign({},GD0,{names:'',lo:'',lc:'',boss:'',goff:0}):GD0;
 let GENS={},GK='';try{GENS=JSON.parse(localStorage.getItem('genf')||'{}')||{};if(GENS.names!==undefined)GENS={}}catch(e){GENS={}}
-const GZERO={names:'',wo:0,wm:0,wc:0,eo:0,em:0,ec:0,lo:'',lc:'',sp:'',tm:'',h52:true,hr:8,goff:0};
-function genFill(g){$('#gnames').value=g.names;$('#gwo').value=g.wo;$('#gwm').value=g.wm;$('#gwc').value=g.wc;$('#geo').value=g.eo;$('#gem').value=g.em;$('#gec').value=g.ec;$('#glo').value=g.lo;$('#glc').value=g.lc;$('#gsp').value=g.sp||'';$('#gtm').value=g.tm||'';tmLoad(g.tm||'');gtmShow(!!(g.tm||'').trim());$('#ghr').value=g.hr;$('#goff').value=g.goff;g52Set(g.h52!==false);gcloSet(g.clo!==false);$('#gextv').value=String(g.extv||4);gextSet(!!g.ext)}
+const GZERO={names:'',wo:0,wm:0,wc:0,eo:0,em:0,ec:0,lo:'',lc:'',sp:'',tm:'',pc:null,el:null,h52:true,hr:8,goff:0};
+function genFill(g){$('#gnames').value=g.names;$('#gwo').value=g.wo;$('#gwm').value=g.wm;$('#gwc').value=g.wc;$('#geo').value=g.eo;$('#gem').value=g.em;$('#gec').value=g.ec;$('#glo').value=g.lo;$('#glc').value=g.lc;$('#gsp').value=g.sp||'';$('#gtm').value=g.tm||'';tmLoad(g.tm||'');gpFill(g);gtmShow(!!(g.tm||'').trim());$('#ghr').value=g.hr;$('#goff').value=g.goff;g52Set(g.h52!==false);gcloSet(g.clo!==false);$('#gextv').value=String(g.extv||4);gextSet(!!g.ext)}
 function genBase(){const num=k=>{const m=/(\d+)-(\d+)-(\d)/.exec(k);return m?(+m[1])*100+(+m[2])+(+m[3])/10:0};let g={names:GD.names,lo:GD.lo,lc:GD.lc};const ks=Object.keys(GENS).filter(k=>k!==GK&&GENS[k]).sort((x,y)=>num(x)-num(y)),cur=num(GK),pk=ks.filter(k=>num(k)<cur).pop()||ks.pop();if(pk){try{const f=JSON.parse(GENS[pk]);['names','lo','lc'].forEach(x=>{if(f[x])g[x]=f[x]})}catch(e){}}return g}
 function genTmBase(){const num=k=>{const m=/(\d+)-(\d+)-(\d)/.exec(k);return m?(+m[1])*100+(+m[2])+(+m[3])/10:0};const cur=num(GK),ks=Object.keys(GENS).filter(k=>k!==GK&&GENS[k]).sort((x,y)=>num(y)-num(x));for(const k of ks){if(num(k)>cur)continue;try{const t=(JSON.parse(GENS[k]).tm||'').split(/\n/).filter(l=>l.trim()&&!/\d/.test(l)).join('\n');if(t)return t}catch(e){}}return ''}
 function genLoad(){GK=P().key;let f=null;try{f=GENS[GK]?JSON.parse(GENS[GK]):null}catch(e){}const g=Object.assign({},GZERO,f||genBase());if(!(g.tm||'').trim())g.tm=genTmBase();genFill(g);genHead()}
 function genSaveForm(){if(!GK)return;const j=JSON.stringify(genRead());GENS[GK]=j;persistLocal('genf',GENS);const k=GK;deb('gens',()=>pushSetting({gens:{[k]:j}}))}
-function genRead(){return{names:$('#gnames').value,wo:+$('#gwo').value||0,wm:+$('#gwm').value||0,wc:+$('#gwc').value||0,eo:+$('#geo').value||0,em:+$('#gem').value||0,ec:+$('#gec').value||0,lo:$('#glo').value,lc:$('#glc').value,boss:(roster()[0]||''),sp:$('#gsp').value,tm:$('#gtm').value,h52:$('#g52').classList.contains('on'),hr:+$('#ghr').value||8,goff:+$('#goff').value||0,ext:$('#gext').classList.contains('on')?1:0,extv:+$('#gextv').value||4,clo:$('#gclo').classList.contains('on')}}
+function genRead(){return{names:$('#gnames').value,wo:+$('#gwo').value||0,wm:+$('#gwm').value||0,wc:+$('#gwc').value||0,eo:+$('#geo').value||0,em:+$('#gem').value||0,ec:+$('#gec').value||0,lo:$('#glo').value,lc:$('#glc').value,boss:(roster()[0]||''),sp:$('#gsp').value,tm:$('#gtm').value,pc:gpRead(),el:{h:$('#gph').value,p:$('#gpp').value,b:$('#gpb').value},h52:$('#g52').classList.contains('on'),hr:+$('#ghr').value||8,goff:+$('#goff').value||0,ext:$('#gext').classList.contains('on')?1:0,extv:+$('#gextv').value||4,clo:$('#gclo').classList.contains('on')}}
 function gcloSet(v){const b=$('#gclo');b.classList.toggle('on',v);b.textContent='🔁 마감 후 오픈 금지 '+(v?'ON':'OFF')}
 $('#gclo').addEventListener('click',()=>{gcloSet(!$('#gclo').classList.contains('on'));genSaveForm()});
 function g52Set(v){const b=$('#g52');b.classList.toggle('on',v);b.textContent='⏱️ 주 52시간 준수 '+(v?'ON':'OFF')}
@@ -659,6 +661,11 @@ $('#gtmRows').addEventListener('change',e=>{const row=e.target.closest('.tmr');i
 $('#gtmSug').addEventListener('click',e=>{const b=e.target.closest('.tmsg');if(!b)return;TMR.push({n:b.dataset.n,dw:new Set(),role:''});tmRender()});
 $('#gtmAdd').addEventListener('click',()=>{TMR.push({n:'',dw:new Set(),role:''});tmRender()});
 $('#gtmx').addEventListener('input',()=>{$('#gtm').value=tmText()});
+const GPK=['wo','wm','wc','eo','em','ec'];
+function gpRead(){const o={};let any=false;for(const k of GPK){o[k]=['l','h','p','b'].map(p=>+$('#gx_'+k+'_'+p).value||0);if(o[k].some(x=>x))any=true}return any?o:null}
+function gpFill(g){for(const k of GPK)['l','h','p','b'].forEach((p,i)=>{$('#gx_'+k+'_'+p).value=(g.pc&&g.pc[k]&&g.pc[k][i])||''});const e=g.el||{};$('#gph').value=e.h||'';$('#gpp').value=e.p||'';$('#gpb').value=e.b||'';gpShow(!!g.pc||!!(e.h||e.p||e.b))}
+function gpShow(v){const b=$('#gpBox'),t=$('#gpBtn');if(!b||!t)return;b.hidden=!v;t.classList.toggle('on',v);t.textContent='🧩 포지션 세부 설정 (조장·홀·포스·음료)'+(v?' ▲':'')}
+$('#gpBtn').addEventListener('click',()=>gpShow($('#gpBox').hidden));
 function gtmShow(v){const b=$('#gtmBox'),t=$('#gtmBtn');if(!b||!t)return;b.hidden=!v;t.classList.toggle('on',v);t.textContent='🕒 TM 넣기'+(v?' ▲':'')}
 $('#gtmBtn').addEventListener('click',()=>{const o=$('#gtmBox').hidden;if(o)tmRender();gtmShow(o)});
 function genPrev(){const tv=$('#gtmprev');if(tv){const t=tmParse($('#gtm').value);tv.textContent=t.list.length?'인식: '+t.list.map(x=>x.n+' '+[...x.dw].sort().map(i=>'일월화수목금토'[i]).join('')+(x.ds.size?[...x.ds.keys()].sort((a,b)=>a-b).join(',')+'일':'')+(x.role?' '+x.role.split('').map(k=>({o:'오픈',m:'미들',c:'마감'}[k])).join('/'):'')).join(' · ')+(t.warn.length?'\n⚠️ '+t.warn.join(' / '):''):''}const el=$('#gprev');if(!el)return;const names=$('#gnames').value.split(/[\s,]+/).filter(Boolean),r=genParse($('#gsp').value,P(),names);el.textContent=(r.items.length?'인식: '+r.items.join(' · '):'')+(r.warn.length?'\n⚠️ '+r.warn.join('\n⚠️ '):'')+(r.skip.length?'\n다른 기간이라 건너뜀: '+r.skip.join(' / '):'')}
@@ -669,9 +676,11 @@ function tmParse(txt){const out=[],DW='일월화수목금토',warn=[],RM={'오':
   r=r.replace(/(\d+)\s*일?\s*[~\-]\s*(\d+)\s*일?/g,(x,a,b)=>{for(let i=+a;i<=+b&&i<=31;i++)if(!ds.has(i))ds.set(i,'');return' '});r=r.replace(/\d+일?/g,x=>{const k=parseInt(x);if(!ds.has(k))ds.set(k,'');return' '});if(/매일/.test(r))for(let i=0;i<7;i++)dw.add(i);if(/평일/.test(r))[1,2,3,4,5].forEach(i=>dw.add(i));if(/주말/.test(r)){dw.add(0);dw.add(6)}r=r.replace(/매일|평일|주말/g,'');for(const ch of r){const i=DW.indexOf(ch);if(i>=0)dw.add(i)}
   if(!dw.size&&!ds.size){warn.push(m[1]+' 요일·날짜를 못 읽었어요');continue}out.push({n:m[1],dw,ds,role})}return{list:out,warn}}
 function genSolve(c){
-  const{names,days,need,lo,lc,vac,init,h52,hr,dows,mw,fr,goff}=c,tm=c.tm||new Set(),pf=c.pf||{},rnd=()=>Math.random(),noRest=!h52,cl0=c.clo!==false,boss=c.ext?'':c.boss;
+  const{names,days,need,lo,lc,vac,init,h52,hr,dows,mw,fr,goff}=c,EL0=c.el||null,tm=c.tm||new Set(),pf=c.pf||{},rnd=()=>Math.random(),noRest=!h52,cl0=c.clo!==false,boss=c.ext?'':c.boss;
   let best=null;const fl={},dg={};genSolve.diag=null;
+  const T0=Date.now();
   for(let it=0;it<1200;it++){
+    if(Date.now()-T0>(best?6000:15000))break;
     const bp=rnd()*.55,st={};names.forEach(n=>st[n]={k:init.st[n]||0,o:0,m:0,c:0,w:0,p2:0,wh:init.wk[n]||0,wd:(init.wd||{})[n]||0,off:0,lc:cl0&&!!init.cl[n],lo:false,oc:0});
     const out=[];let bad=false,short=0,nlc=0,bossDays=0,bossOpen=0,um=0;
     for(let i=0;i<days.length&&!bad;i++){
@@ -694,7 +703,7 @@ function genSolve(c){
         if((tr>=8||(!goff&&rnd()<bp))&&boss&&av.includes(boss)&&!forced.has(boss)&&!fx.includes(boss)&&!W.includes(boss)&&W.length>=NN&&W.length>0){W.splice(Math.floor(rnd()*W.length),1);W.push(boss)}
         W=fx.concat(W);
         if(bO&&!W.includes(boss)){if(W.length>=N){const x=W.filter(n=>!fx.includes(n)&&!lc.includes(n));const y=x.length?x:W.filter(n=>!fx.includes(n));if(y.length)W.splice(W.indexOf(y[Math.floor(rnd()*y.length)]),1)}W.push(boss)}
-        const fd=Object.assign({},frd);if(bO)fd[boss]='o';for(const n of W)if(!fd[n]&&pf[n]&&pf[n].has(d))fd[n]=pf[n].get(d);res=genAssign(W,rq,st,lo,lc,boss,fd,tr>=40);if(res)res.W=W}
+        const fd=Object.assign({},frd);if(bO)fd[boss]='o';for(const n of W)if(!fd[n]&&pf[n]&&pf[n].has(d))fd[n]=pf[n].get(d);res=genAssign(W,rq,st,lo,lc,boss,fd,tr>=40,rq.pn,EL0);if(res)res.W=W}
       if(!res){res=genForce(av.filter(n=>!forced.has(n)),rq,st,lo,lc,boss)}
       if(!res){fl[d]=(fl[d]||0)+1;if(!dg[d]){const can=av.filter(n=>!forced.has(n));dg[d]={d,N,rq,vac:names.filter(n=>vac[n].has(d)),d7:av.filter(n=>st[n].wd>=6),w52:h52?av.filter(n=>st[n].wd<6&&st[n].wh+hr>52):[],can,clY:can.filter(n=>st[n].lc),loOk:lo.filter(n=>can.includes(n)&&!st[n].lc&&n!==boss),lcOk:lc.filter(n=>can.includes(n)&&n!==boss),fx:fx.slice()}}bad=true;break}
       const W=res.W,all=new Set(W);
@@ -765,7 +774,7 @@ function genForce(A,rq,st,lo,lc,boss){const R=()=>Math.random()-.5,pool=A.slice(
   while(mi.length<rq.m&&(n=pk(x=>x!==boss)))take(mi,n);
   const sh={o:rq.o-op.length,m:rq.m-mi.length,c:rq.c-cl.length};
   return{open:op,mid:mi,close:cl,sh,nl:(rq.o>0&&!op.some(x=>lo.includes(x))?1:0)+(rq.c>0&&!cl.some(x=>lc.includes(x))?2:0),W:op.concat(mi,cl)}}
-function genAssign(W,rq,st,lo,lc,boss,fr,rx){fr=fr||{};
+function genAssign(W,rq,st,lo,lc,boss,fr,rx,pn,el){fr=fr||{};
   const total=rq.o+rq.m+rq.c;let o=rq.o,m=rq.m,c=rq.c,miss=Math.max(0,total-W.length);
   const sh={o:0,m:0,c:0};
   while(miss>0){if(m>0){m--;sh.m++}else if(o>1&&o>=c){o--;sh.o++}else if(c>1){c--;sh.c++}else if(o>1){o--;sh.o++}else if(o>0){o--;sh.o++}else if(c>0){c--;sh.c++}else break;miss--}
@@ -777,6 +786,10 @@ function genAssign(W,rq,st,lo,lc,boss,fr,rx){fr=fr||{};
     for(const n of W){const r=fr[n];if(!r||!pool.includes(n))continue;for(const k of r.split('').sort(()=>Math.random()-.5)){if(k==='o'&&o>op.length&&!st[n].lc){take(op,n);break}else if(k==='m'&&m>mi.length){take(mi,n);break}else if(k==='c'&&c>cl.length){take(cl,n);break}}}
     if(c>0&&!cl.some(n=>lc.includes(n))){const cand=pool.filter(n=>lc.includes(n)&&n!==boss),oO=pool.filter(n=>lo.includes(n)&&!st[n].lc&&n!==boss),so=n=>o>0&&!op.some(x=>lo.includes(x))&&oO.length<=1&&oO.includes(n)?20:0;if(cl.length>=c||!cand.length){if(!rx)continue}else{cand.sort((a,b)=>st[a].c-st[b].c+(st[a].lo?4:0)-(st[b].lo?4:0)+so(a)-so(b)+(Math.random()-.5)*1.4);take(cl,cand[0])}}
     if(o>0&&!op.some(n=>lo.includes(n))){const cand=pool.filter(n=>lo.includes(n)&&!st[n].lc&&n!==boss);if(op.length>=o||!cand.length){if(!rx)continue}else{cand.sort((a,b)=>st[a].o-st[b].o+(Math.random()-.5)*1.4);take(op,cand[0])}}
+    if(pn&&el){const arrs={o:op,m:mi,c:cl},sz={o,m,c},claim={o:{},m:{},c:{}},okP=(n,k,x)=>k==='l'?(x==='o'?lo:x==='c'?lc:lo.concat(lc)).includes(n):(!el[k]||el[k].size===0||el[k].has(n)),cnt=n=>['l','h','p','b'].filter(k=>okP(n,k,'m')).length;let bad=false;
+      for(const k of ['l','p','b','h'])for(const x of ['o','m','c']){const need=Math.min((pn[x]&&pn[x][k])||0,sz[x]);let have=0;for(const n of arrs[x])if(have<need&&!claim[x][n]&&okP(n,k,x)){claim[x][n]=k;have++}
+        while(have<need){if(arrs[x].length>=sz[x]){bad=true;break}const cand=pool.filter(n=>okP(n,k,x)&&n!==boss&&(x!=='o'||!st[n].lc)).sort((a,b2)=>cnt(a)-cnt(b2)+(Math.random()-.5)*.6);if(!cand.length){bad=true;break}take(arrs[x],cand[0]);claim[x][cand[0]]=k;have++}}
+      if(bad&&!rx)continue}
     const fill=(arr,n,key,ok)=>{while(arr.length<n){const cand=pool.filter(ok);if(!cand.length)return false;cand.sort((a,b)=>st[a][key]-st[b][key]+(key==='c'?(st[a].lo?4:0)-(st[b].lo?4:0):0)+(Math.random()-.5)*1.4);take(arr,cand[0])}return true};
     if(!fill(op,o,'o',n=>!st[n].lc&&n!==boss))continue;
     if(!fill(mi,m,'m',n=>n!==boss))continue;
@@ -792,14 +805,15 @@ function genRun(){
   const tmN=new Set();for(const t of tmp.list){tmN.add(t.n);if(!names.includes(t.n))names.push(t.n)}
   const unk=names.filter(n=>!R.includes(n));
   const days=[],need=[];
-  for(let d=p.s;d<=p.e;d++){days.push(d);const w=new Date(p.y,p.m-1,d).getDay(),we=w===0||w===6;need.push(we?{o:f.eo,m:f.em,c:f.ec}:{o:f.wo,m:f.wm,c:f.wc})}
+  const PC=f.pc,pnOf=(a,b,c)=>PC?{o:{l:PC[a][0],h:PC[a][1],p:PC[a][2],b:PC[a][3]},m:{l:PC[b][0],h:PC[b][1],p:PC[b][2],b:PC[b][3]},c:{l:PC[c][0],h:PC[c][1],p:PC[c][2],b:PC[c][3]}}:null,PNW=pnOf('wo','wm','wc'),PNE=pnOf('eo','em','ec'),sp2=t=>new Set(String(t||'').split(/[\s,]+/).filter(Boolean)),EL={h:sp2((f.el||{}).h),p:sp2((f.el||{}).p),b:sp2((f.el||{}).b)};
+  for(let d=p.s;d<=p.e;d++){days.push(d);const w=new Date(p.y,p.m-1,d).getDay(),we=w===0||w===6;need.push(we?{o:f.eo,m:f.em,c:f.ec,pn:PNE}:{o:f.wo,m:f.wm,c:f.wc,pn:PNW})}
   const ps=genParse(f.sp,p,names),vk=ps.vk,rq=ps.rq,vac={};names.forEach(n=>vac[n]=new Set([...vk[n],...rq[n]]));const hr=f.hr,init=genPrevInit(p,names,hr),dows=days.map(d=>new Date(p.y,p.m-1,d).getDay());
   {const cov={};for(const t of tmp.list){if(!tmN.has(t.n))continue;const c=cov[t.n]||(cov[t.n]=new Map());days.forEach((d,i)=>{if(t.ds.has(d))c.set(d,t.ds.get(d)||t.role);else if(t.dw.has(dows[i])&&!c.has(d))c.set(d,t.role)})}
    for(const n in cov){if(!ps.mw[n])ps.mw[n]=new Set();if(!ps.fr[n])ps.fr[n]=new Map();days.forEach(d=>{if(cov[n].has(d)){ps.mw[n].add(d);if(cov[n].get(d))ps.fr[n].set(d,cov[n].get(d))}else vac[n].add(d)})}}
   names.forEach(n=>{if(!ps.mw[n])ps.mw[n]=new Set();if(!ps.fr[n])ps.fr[n]=new Map()});
   msg('⏳ 만드는 중…');
   busy(1);setTimeout(()=>{try{
-    const r=genSolve({names,days,need,lo,lc,boss,vac,init,h52:f.h52,hr,dows,mw:ps.mw,fr:ps.fr,pf:ps.pf,tm:tmN,goff:f.goff,ext:!!f.ext,clo:f.clo!==false});if(r){const bo=r.out.filter(x=>x.open.includes(boss)).length,bm=r.out.filter(x=>x.mid.includes(boss)).length,bc=r.out.filter(x=>x.close.includes(boss)).length;r.bossDays=bo+bm+bc;r.bossOpen=bo;r.bossTxt='(미들 '+bm+' · 오픈 '+bo+(bc?' · 마감 '+bc:'')+')'}
+    const r=genSolve({names,days,need,lo,lc,boss,vac,init,h52:f.h52,hr,dows,mw:ps.mw,fr:ps.fr,pf:ps.pf,tm:tmN,el:EL,goff:f.goff,ext:!!f.ext,clo:f.clo!==false});if(r){const bo=r.out.filter(x=>x.open.includes(boss)).length,bm=r.out.filter(x=>x.mid.includes(boss)).length,bc=r.out.filter(x=>x.close.includes(boss)).length;r.bossDays=bo+bm+bc;r.bossOpen=bo;r.bossTxt='(미들 '+bm+' · 오픈 '+bo+(bc?' · 마감 '+bc:'')+')'}
     if(!r){const wy=genWhy(p,f.h52);msg('⚠️ 조건을 모두 지키는 스케줄을 찾지 못했어요.'+(wy?'\n'+wy:' 휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.'));showWhy(wy||'휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.');return}
     const xlog=f.ext?genExt(r.out,f.extv||4,p.m):[];
     snap();Object.keys(data).forEach(k=>delete data[k]);
@@ -2498,6 +2512,7 @@ html.lk,html.lk body{overflow:hidden!important;overscroll-behavior:none}body.lkb
 .tmr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;padding:6px;border:1px solid var(--line);border-radius:10px}.tmr select{min-height:36px;font-size:14px}.tmd{display:flex;gap:3px}.tmb{min-width:34px;min-height:34px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;cursor:pointer}.tmb.on{background:#2fbf5b;color:#06391a;border-color:#0d5a2a;font-weight:700}.tmem{font-size:22px;line-height:1;display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center}.tmem svg{width:24px;height:24px}.tmx{min-height:34px;padding:0 10px}.tmb.tmrb{min-width:48px;padding:0 6px}
 #genBody.gpop{position:fixed;inset:0;margin:0!important;border:0;border-radius:0;max-width:none;z-index:65;overflow:auto;background:#d3f9d8;padding:0 14px 90px;-webkit-overflow-scrolling:touch}#genBody.gpop .gphd{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;margin:0 -14px 8px;padding:10px 14px;background:#2fbf5b;color:#fff;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,.2)}#genBody .gphd{display:none}#genBody.gpop .gphd{display:flex}#gpx{min-height:36px;padding:0 14px;border-radius:10px;border:2px solid #0d5a2a;background:#fff;color:#0d5a2a;font-weight:700;cursor:pointer}#genBody.gpop>h2{display:none}body.gpopen{overflow:hidden}:root[data-theme="dark"] #genBody.gpop{background:#10301a}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #genBody.gpop{background:#10301a}}
 .gper{margin:6px 0 10px;padding:10px;border-radius:12px;background:#fff;border:2px solid #2fbf5b}.gperr{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.gperr>div{flex:1;min-width:90px}.gperr input,.gperr select{width:100%}
+.gpt{width:100%;border-collapse:collapse;margin-bottom:8px}.gpt th,.gpt td{padding:3px;text-align:center;font-size:13px}.gpt td:first-child{text-align:left;font-weight:700;white-space:nowrap}.gpt .gni{width:100%;min-width:44px}
 </style>
 <script>
 (function(){
