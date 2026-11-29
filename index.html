@@ -299,7 +299,7 @@ body:not(.unl) #genc>*:not(#sbBtn):not(#attBtn):not(#attHint):not(#attBtn2):not(
 </section>
 
 <section class="card">
-  <div id="rosterw" style="margin-top:10px"><label for="roster">직원 명단 (공백으로 구분)</label><p class="hint" style="margin:0 0 6px">👉 <b>직급 · 연차 순서</b>로 입력해 주세요. <b>맨 앞 사람이 점장</b>이에요.</p><input id="roster"></div>
+  <div id="rosterw" style="margin-top:10px"><label for="roster">직원 명단 (공백으로 구분)</label><p class="hint" style="margin:0 0 6px">👉 <b>직급 · 연차 순서</b>로 입력해 주세요. <b>맨 앞 사람이 점장</b>이에요.</p><input id="roster"><button type="button" class="sec" id="icRand" style="margin-top:6px">🎲 이모지 랜덤으로 정하기</button></div>
   <div class="crew" id="crew"></div><div class="chips" id="chips"></div>
   <p class="hint">이름 버튼을 누르면 응원 하트가 하나씩 올라가요 ❤️</p><button type="button" class="sbgo mbgo" id="mbBtn"><span class="mbs">✦</span>⭐ MBTI 궁합보기 ⭐<span class="mbs r">✧</span></button><p class="hint" id="crewhint" hidden>이름 버튼을 누르면 응원 하트가 하나씩 올라가요 ❤️    예: 혜성11, </p>
 </section>
@@ -826,6 +826,8 @@ function openIcon(n){const old=$('#icm');if(old)old.remove();const el=document.c
   document.body.appendChild(el);
   const done=v=>{if(v)ICONS[n]=v;else ICONS[n]='';persistLocal('icons',ICONS);pushSetting({icons:{[n]:v||''}});el.remove();applyIcons();chips();try{refreshPn();sum();renderToday();drawGrid()}catch(e){}};
   el.addEventListener('click',e=>{const p=e.target.closest('.icp');if(p)return done(p.dataset.v);if(e.target.id==='icok'){const v=$('#ici').value.trim();if(v)done(v);return}if(e.target.id==='icdef')return done('');if(e.target.id==='icx'||e.target===el)el.remove()})}
+$('#icRand').addEventListener('click',()=>gate(()=>{const R=roster(),todo=R.filter(n=>!ICONS[n]);if(!R.length){say('직원 명단을 먼저 입력해 주세요');return}if(!todo.length){say('이모지를 다 정해 두셨어요');return}
+  askYN('이모지를 아직 안 고른 '+todo.length+'명에게 랜덤으로 정해 드릴까요? (이미 고른 사람은 그대로예요)',()=>{const used=new Set(R.map(n=>ICONS[n]).filter(Boolean)),sh=a=>a.slice().sort(()=>Math.random()-.5);let pool=sh(ICON_SET.filter(x=>!used.has(x)));const add={};for(const n of todo){if(!pool.length)pool=sh(ICON_SET);add[n]=pool.pop();ICONS[n]=add[n]}persistLocal('icons',ICONS);pushSetting({icons:add});applyIcons();chips();try{refreshPn();sum();renderToday();drawGrid();tmRender()}catch(e){}say(todo.length+'명의 이모지를 정했어요')})}));
 $('#crew').addEventListener('click',e=>{const b=e.target.closest('.ico');if(!b||!CANWRITE)return;if(!UNL)return;e.preventDefault();openIcon(b.dataset.ico)});
 
 /* 🤝 MBTI 궁합보기 (재미로 보는 궁합) */
