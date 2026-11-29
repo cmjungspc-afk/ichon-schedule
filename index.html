@@ -789,7 +789,7 @@ function genRun(){
     const sn={o:'오픈',m:'미들',c:'마감'};
     for(const x of r.out){
       const shs=k=>(k==='o'&&x.nl&1||k==='c'&&x.nl&2?['조장급지원필요']:[]).concat(x.sh[k]>0?['지원필요('+sn[k]+x.sh[k]+'명)']:[]);
-      const od=a=>a.slice().sort((p,q)=>names.indexOf(p)-names.indexOf(q)),rec={off:od(x.off.filter(n=>!tmN.has(n))).map(n=>ps.sx[n]&&ps.sx[n].has(x.d)?n+ps.sx[n].get(x.d):vk[n].has(x.d)?n+'휴':n).join(' '),open:od(x.open).concat(shs('o')).join(' '),mid:od(x.mid).concat(shs('m')).join(' '),close:od(x.close).concat(shs('c')).join(' ')};
+      const ro=n=>{const i=R.indexOf(n);return i>=0?i:1000+names.indexOf(n)},od=a=>a.slice().sort((p,q)=>ro(p)-ro(q)),rec={off:od(x.off.filter(n=>!tmN.has(n)||ps.mw[n].has(x.d))).map(n=>ps.sx[n]&&ps.sx[n].has(x.d)?n+ps.sx[n].get(x.d):vk[n].has(x.d)?n+'휴':n).join(' '),open:od(x.open).concat(shs('o')).join(' '),mid:od(x.mid).concat(shs('m')).join(' '),close:od(x.close).concat(shs('c')).join(' ')};
       if(Object.keys(x.n).length)rec.n=x.n;data[x.d]=rec}
     save();draw();showRules('#chkb',supTip(f));
     const nls=r.out.filter(x=>x.nl).map(x=>p.m+'/'+x.d+' '+[x.nl&1?'오픈':'',x.nl&2?'마감':''].filter(Boolean).join('·')+' 조장');const sl=r.out.filter(x=>x.sh.o+x.sh.m+x.sh.c>0).map(x=>p.m+'/'+x.d+' '+['o','m','c'].filter(k=>x.sh[k]).map(k=>sn[k]+x.sh[k]+'명').join(','));
