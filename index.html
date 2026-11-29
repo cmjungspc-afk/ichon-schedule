@@ -723,7 +723,7 @@ function showWhy(t,ttl){const o=$('#whyp');if(o)o.remove();const el=document.cre
 function genExt(out,cap,mon){const tot={},log=[];
   for(const x of out){x.n=x.n||{};x.cv={o:0,m:0,c:0};const ex={};const key=(c,n)=>c+'|'+n,free=(c,n,h)=>!x.n[key(c,n)]&&(ex[n]||0)+h<=cap,pick=(arr,c,h)=>arr.filter(n=>free(c,n,h)).sort((a,b)=>(tot[a]||0)-(tot[b]||0)+(Math.random()-.5)*.6)[0];
     /* 오픈·마감이 모자라면: 반대쪽 사람이 +8(오마)로 하루 종일 */
-    if(cap>=8)for(const [k,from] of [['o','close'],['c','open']]){while(x.sh[k]>0){const w=pick(x[from],from,8);if(!w)break;x.n[key(from,w)]='+8(오마)';ex[w]=8;tot[w]=(tot[w]||0)+8;log.push(mon+'/'+x.d+' '+w+' +8(오마)');x.sh[k]--;x.cv[k]++}}
+    if(cap>=8)for(const [k,from] of [['o','close'],['c','open']]){while(x.sh[k]>0){const w=pick(x[from],from,8);if(!w)break;if(from==='close'){x.close.splice(x.close.indexOf(w),1);x.open.push(w)}x.n[key('open',w)]='+8(오마)';ex[w]=8;tot[w]=(tot[w]||0)+8;log.push(mon+'/'+x.d+' '+w+' +8(오마)');x.sh[k]--}}
     /* 미들이 모자랄 때만: 오픈 +4 · 마감 +4(조기출근) */
     while(x.sh.m>0){const a=pick(x.open,'open',4),b=pick(x.close.filter(n=>n!==a),'close',4);if(!a||!b)break;
       x.n[key('open',a)]='+4';x.n[key('close',b)]='+4(조기출근)';ex[a]=4;ex[b]=4;tot[a]=(tot[a]||0)+4;tot[b]=(tot[b]||0)+4;log.push(mon+'/'+x.d+' '+a+' 오픈+4 · '+b+' 마감+4(조기출근)');x.sh.m--;x.cv.m++}}
@@ -1661,7 +1661,7 @@ function check(){
   const lo=D(p.m,p.s),hi=D(p.m,p.e),inPd=dt=>dt>=lo&&dt<=hi;
   for(let d=p.s;d<=p.e;d++){
     const dt=D(p.m,d),out=dayCats(dt);if(!Object.keys(out).length)continue;
-    const we=dt.getDay()===0||dt.getDay()===6,cnt=c=>R.filter(n=>(out[n]||[]).includes(c)).length,msg=[];
+    const we=dt.getDay()===0||dt.getDay()===6,nn=(data[d]||{}).n||{},om=(n,c)=>(c==='close'&&/오마/.test(nn['open|'+n]||''))||(c==='open'&&/오마/.test(nn['close|'+n]||'')),cnt=c=>R.filter(n=>(out[n]||[]).includes(c)||om(n,c)).length,msg=[];
     if(cnt('open')<3)msg.push('오픈 '+cnt('open')+'/3');
     if(cnt('close')<3)msg.push('마감 '+cnt('close')+'/3');
     if(we&&cnt('mid')<1)msg.push('중간 0/1');
@@ -1967,7 +1967,7 @@ function sbExtra(p,res){
   let rows='';
   for(const n of R){const c={open:0,mid:0,close:0,off:0};let dup=0;for(let d=p.s;d<=p.e;d++){const a=cats(D(d))[n]||[];if(a.length>1)dup++;a.forEach(k=>c[k]++)}const t=c.open+c.mid+c.close+c.off,ok=t===N&&!dup;
     rows+='<tr><td>'+((STAFF[n]||{}).e||'')+' '+esc(n)+'</td><td class="o">'+c.open+'</td><td class="m">'+c.mid+'</td><td class="c">'+c.close+'</td><td class="f">'+c.off+'</td><td class="t">'+t+' / '+N+'</td><td class="v">'+(ok?'<span class="pill ok">일치</span>':'<span class="pill bad">불일치</span>')+'</td></tr>'}
-  res.rows.forEach((x,i)=>{const dt=D(x.d),nd=res.need[i],cn={o:x.open.length,m:x.mid.length,c:x.close.length},ms=[];
+  res.rows.forEach((x,i)=>{const dt=D(x.d),nd=res.need[i],om=k=>x[k].filter(n=>/오마/.test((x.n||{})[k+'|'+n]||'')).length,cn={o:x.open.length+om('close'),m:x.mid.length,c:x.close.length+om('open')},ms=[];
     for(const k of ['o','m','c'])if(cn[k]<nd[k])ms.push(sn[k]+' '+cn[k]+'/'+nd[k]);
     if(ms.length)items.push([dt.getTime(),'👥',fm(dt)+'('+W(dt)+') 인원 부족 · '+ms.join(', ')]);
     if(nd.o>0&&!x.open.some(n=>res.lo.includes(n)))items.push([dt.getTime(),'👑',fm(dt)+'('+W(dt)+') 오픈 조장 없음']);
