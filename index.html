@@ -383,7 +383,7 @@ function reqs(){const p=P();let sp='';try{sp=(JSON.parse(GENS[p.key]||'{}').sp)|
   let ps,v=null;try{ps=genParse(sp,p,R);v={off:{},work:{},sx:{}};for(const n of R){v.sx[n]=ps.sx[n];v.off[n]=new Set([...ps.vk[n],...ps.rq[n]]);v.work[n]=new Map([...ps.mw[n]].map(d=>[d,ps.fr[n].get(d)||'']))}}catch(e){v=null}
   REQC={k,v};return v}
 const SPXR=/(지원|교육|출장|파견|연수|워크샵|세미나)$/;
-function spx(d,nm,t){{const v=reqs();if(v&&v.sx&&v.sx[nm]&&v.off[nm]&&v.off[nm].has(+d)&&!v.sx[nm].has(+d))return ''}if(t&&!/^(조장급지원필요|지원필요|인원부족)/.test(t)&&SPXR.test(t.slice((nm||'').length)))return SPXR.exec(t)[1];const v=reqs();return v&&v.sx&&v.sx[nm]&&v.sx[nm].get(+d)||''}
+function spx(d,nm,t){{const v=reqs();if(v&&v.sx&&v.sx[nm]&&v.off[nm]&&v.off[nm].has(+d)&&!v.sx[nm].has(+d))return ''}if(t&&!/^(조장급지원필요|지원필요|인원부족|연장대체)/.test(t)&&SPXR.test(t.slice((nm||'').length)))return SPXR.exec(t)[1];const v=reqs();return v&&v.sx&&v.sx[nm]&&v.sx[nm].get(+d)||''}
 function isReq(d,c,nm){const v=reqs();if(!v||!v.off[nm])return '';d=+d;
   if(c==='off')return v.sx[nm]&&v.sx[nm].has(d)?'':v.off[nm].has(d)?'휴무':'';
   if(c==='open'||c==='mid'||c==='close'){const w=v.work[nm];if(w&&w.has(d)){const r=w.get(d);if(!r||({o:'open',m:'mid',c:'close'})[r]===c)return '근무'}}return ''}
@@ -409,7 +409,7 @@ $('#crew').addEventListener('click',e=>{const b=e.target.closest('.sk');if(!b||!
 $('#grid').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.d)e.preventDefault()});
 function chips(){setTimeout(applyLockState,0);setTimeout(applyElStyles,50);applyIcons();setTimeout(heroIcons,0);const R=roster(),g=n=>STAFF[n]||{e:'',k:'#888',t:''};$('#chips').innerHTML=R.map(n=>'<button class="sec" type="button" style="--k:'+g(n).k+'" data-n="'+esc(n)+'">'+g(n).e+' '+esc(n)+' <span class="hc" data-h="'+esc(n)+'"></span></button>').join('');setTimeout(hDraw,0);$('#crew').innerHTML=R.map(n=>'<div style="--k:'+g(n).k+'"><b><button type="button" class="ico" data-ico="'+esc(n)+'" title="아이콘 바꾸기">'+g(n).e+'</button> '+esc(n)+'</b><input class="tg" data-n="'+esc(n)+'" value="'+esc(tag(n))+'" placeholder="소개 문구 입력" maxlength="30"><label class="bdl"><span class="ck'+'">'+cakeSvg(24)+'</span><input class="bdi" data-b="'+esc(n)+'" value="'+esc(bday(n))+'" placeholder="" maxlength="10"></label><label class="mbl"><span class="mbt">MBTI</span><input class="mbi" data-m="'+esc(n)+'" value="'+esc(MBTI[n]||'')+'" placeholder="" maxlength="4" autocapitalize="characters"></label>'+(n===R[0]?'':'<div class="stk" data-n="'+esc(n)+'"><span class="sl">칭찬스티커'+(STORE?'':(stk(n)>=5?'<b class="rwok">🎉 상품권 받으러 오세요!</b>':'<span class="rw">🎁 5개 모으면 상품권 1만원</span>'))+'</span>'+[1,2,3,4,5].map(i=>'<button type="button" class="sk'+(i<=stk(n)?' on':'')+'" data-i="'+i+'">💮</button>').join('')+'</div>')+'</div>').join('')}
 function noteHtml(d,c){const n=(data[d]||{}).n||{},k=c+'|전체';return n[k]?esc(n[k]):''}
-function pn(d,c){const pp=P(),R=roster(),txt=((data[d]||{})[c])||'',n=(data[d]||{}).n||{};return srt(txt.split(/[\s,]+/).filter(Boolean),R).map(z=>{const t=z.x,ti=z.i;const nm=who(t,R)||t,v=n[c+'|'+nm],a='data-nd="'+d+'" data-nc="'+c+'" data-nm="'+esc(nm)+'" data-ni="'+ti+'"';return '<span class="nm'+(v?' hn':'')+(isReq(d,c,nm)?' req':'')+(spx(d,nm,t)?' spx':'')+(/^(조장급지원필요|지원필요|인원부족)/.test(t)?' ned':'')+'"'+(isReq(d,c,nm)?' title="신청 '+isReq(d,c,nm)+'"':'')+'><span class="nx" '+a+'>'+esc(t).replace(/^인원부족/,'지원필요')+(isBd(nm,pp.m,+d)?'<span class="cake">'+cakeSvg(15)+'</span>':'')+'</span>'+(v?'<span class="bb" '+a+'>'+esc(v)+'</span>':'')+'</span>'}).join('')}
+function pn(d,c){const pp=P(),R=roster(),txt=((data[d]||{})[c])||'',n=(data[d]||{}).n||{};return srt(txt.split(/[\s,]+/).filter(Boolean),R).map(z=>{const t=z.x,ti=z.i;const nm=who(t,R)||t,v=n[c+'|'+nm],a='data-nd="'+d+'" data-nc="'+c+'" data-nm="'+esc(nm)+'" data-ni="'+ti+'"';return '<span class="nm'+(v?' hn':'')+(isReq(d,c,nm)?' req':'')+(spx(d,nm,t)?' spx':'')+(/^(조장급지원필요|지원필요|인원부족|연장대체)/.test(t)?' ned':'')+'"'+(isReq(d,c,nm)?' title="신청 '+isReq(d,c,nm)+'"':'')+'><span class="nx" '+a+'>'+esc(t).replace(/^인원부족/,'지원필요')+(isBd(nm,pp.m,+d)?'<span class="cake">'+cakeSvg(15)+'</span>':'')+'</span>'+(v?'<span class="bb" '+a+'>'+esc(v)+'</span>':'')+'</span>'}).join('')}
 function findBtn(d,c,nm){return [...document.querySelectorAll('#grid [data-nm]')].find(x=>x.dataset.nd===d&&x.dataset.nc===c&&x.dataset.nm===nm)}
 function closeBub(){const b=$('#bub');if(!b)return;const td=b._td,d=b._d,c=b._c;b.remove();if(td&&td.isConnected&&!td.classList.contains('ed'))td.querySelector('.pn').innerHTML=pn(d,c);maybeRefresh()}
 function tokAt(d,c,ti){const t=((data[d]||{})[c])||'',p=t.split(/([\s,]+)/);let k=-1;for(let i=0;i<p.length;i++){if(i%2===0&&p[i]!==''){k++;if(k===ti)return{p,i}}}return null}
@@ -475,7 +475,7 @@ function sum(){
   const p=P(),R=roster(),n=p.e-p.s+1,rec={},unk=new Set(),sxd={};
   R.forEach(x=>rec[x]={});
   for(let d=p.s;d<=p.e;d++)for(const c of CATS)for(const t of ((data[d]||{})[c]||'').split(/[\s,]+/).filter(Boolean)){
-    const nm=who(t,R);if(nm){const sf=t.slice(nm.length),xl=c==='off'?spx(d,nm,t):'';if(xl)(sxd[nm]=sxd[nm]||{})[d]=xl;(rec[nm][d]=rec[nm][d]||[]).push(xl?'sx':sf==='교육'?'mid':c==='off'&&/[^0-9\s-]/.test(sf)?'vac':c)}else if(!/^(조장급지원필요|지원필요|인원부족)/.test(t))unk.add(p.m+'/'+d+' '+t);
+    const nm=who(t,R);if(nm){const sf=t.slice(nm.length),xl=c==='off'?spx(d,nm,t):'';if(xl)(sxd[nm]=sxd[nm]||{})[d]=xl;(rec[nm][d]=rec[nm][d]||[]).push(xl?'sx':sf==='교육'?'mid':c==='off'&&/[^0-9\s-]/.test(sf)?'vac':c)}else if(!/^(조장급지원필요|지원필요|인원부족|연장대체)/.test(t))unk.add(p.m+'/'+d+' '+t);
   }
   let bad=0,html='';window._t=[];
   for(const nm of R){
@@ -648,6 +648,9 @@ function genSolve(c){
       const d=days[i],rq=need[i],N=rq.o+rq.m+rq.c;
       if(dows[i]===1)names.forEach(n=>{st[n].wh=0;st[n].wd=0});
       const av=names.filter(n=>!vac[n].has(d)),forced=new Set(av.filter(n=>st[n].wd>=6||(h52&&st[n].wh+hr>52)));
+      {const wi=(dows[i]+6)%7,Rm=7-wi,wkEnd=[];for(let j=i;j<days.length&&j<i+Rm;j++)wkEnd.push(days[j]);
+       if(wkEnd.length===Rm){const U=av.filter(n=>!forced.has(n)&&st[n].wd>=wi&&!wkEnd.some(x=>vac[n].has(x))&&!mw[n].has(d));const k=Math.ceil(U.length/Rm);
+        U.sort((a,b)=>st[b].k-st[a].k+(rnd()-.5)*.8).slice(0,k).forEach(n=>forced.add(n))}}
       const fx=av.filter(n=>mw[n].has(d)&&!forced.has(n)).slice(0,N),NN=N-fx.length,frd={};fx.forEach(n=>{if(fr[n].has(d))frd[n]=fr[n].get(d)});
       const pool=av.filter(n=>n!==boss&&!forced.has(n)&&!fx.includes(n));
       const bO=rq.o>0&&!!boss&&lo.includes(boss)&&av.includes(boss)&&!forced.has(boss)&&!av.some(n=>n!==boss&&lo.includes(n)&&!st[n].lc&&!forced.has(n));
@@ -710,13 +713,13 @@ function showWhy(t,ttl){const o=$('#whyp');if(o)o.remove();const el=document.cre
   el.innerHTML='<div class="rkbox" role="dialog" style="max-height:80vh;overflow:auto"><h3>'+esc(ttl||'⚠️ 스케줄을 못 만든 이유')+'</h3><p style="margin:0 0 12px;white-space:pre-line;text-align:left">'+esc(t)+'</p><div class="bar" style="justify-content:center"><button type="button" class="yny">확인</button></div></div>';
   document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.yny'))el.remove()})}
 /* 🚨 연장 리미트 해제: 빈자리를 오픈+4·마감+4(조기출근) 또는 +8(오마)로 메워요 */
-function genExt(out,cap,mon){const tot={},log=[];
-  for(const x of out){x.n=x.n||{};x.sh.m=0;const ex={};const key=(c,n)=>c+'|'+n,free=(c,n,h)=>!x.n[key(c,n)]&&(ex[n]||0)+h<=cap,pick=(arr,c,h)=>arr.filter(n=>free(c,n,h)).sort((a,b)=>(tot[a]||0)-(tot[b]||0)+(Math.random()-.5)*.6)[0];
+function genExt(out,cap,mon,boss){const tot={},log=[];
+  for(const x of out){x.n=x.n||{};x.cv={o:0,m:0,c:0};x.sh.m=0;const ex={};const key=(c,n)=>c+'|'+n,free=(c,n,h)=>!(h>=8&&n===boss)&&!x.n[key(c,n)]&&(ex[n]||0)+h<=cap,pick=(arr,c,h)=>arr.filter(n=>free(c,n,h)).sort((a,b)=>(tot[a]||0)-(tot[b]||0)+(Math.random()-.5)*.6)[0];
     for(const k of ['o','c']){let m=x.sh[k];while(m>0){const a=pick(x.open,'open',4),b=pick(x.close.filter(n=>n!==a),'close',4);
         if(a&&b){x.n[key('open',a)]='+4';x.n[key('close',b)]='+4(조기출근)';ex[a]=4;ex[b]=4;tot[a]=(tot[a]||0)+4;tot[b]=(tot[b]||0)+4;log.push(mon+'/'+x.d+' '+a+' 오픈+4 · '+b+' 마감+4(조기출근)')}
         else if(cap>=8){const c=pick(x.open,'open',8)?'open':pick(x.close,'close',8)?'close':'';const w=c&&pick(x[c],c,8);if(!w)break;x.n[key(c,w)]='+8(오마)';ex[w]=8;tot[w]=(tot[w]||0)+8;log.push(mon+'/'+x.d+' '+w+' +8(오마)')}
         else break;
-        x.sh[k]--;m--}}}
+        x.sh[k]--;x.cv[k]++;m--}}}
   return log}
 /* 52시간 OFF일 때 마지막 수단: 규칙(클로픈·창민 마감 불가·주 7일 금지)은 지키고 못 채운 자리는 지원필요로 */
 function genForce(A,rq,st,lo,lc,boss){const R=()=>Math.random()-.5,pool=A.slice().sort((a,b)=>st[b].k-st[a].k+R()),op=[],mi=[],cl=[];
@@ -732,7 +735,7 @@ function genForce(A,rq,st,lo,lc,boss){const R=()=>Math.random()-.5,pool=A.slice(
 function genAssign(W,rq,st,lo,lc,boss,fr,rx){fr=fr||{};
   const total=rq.o+rq.m+rq.c;let o=rq.o,m=rq.m,c=rq.c,miss=Math.max(0,total-W.length);
   const sh={o:0,m:0,c:0};
-  while(miss>0){if(m>0){m--;sh.m++}else if(o>1){o--;sh.o++}else if(c>1){c--;sh.c++}else if(o>0){o--;sh.o++}else if(c>0){c--;sh.c++}else break;miss--}
+  while(miss>0){if(m>0){m--;sh.m++}else if(o>1&&o>=c){o--;sh.o++}else if(c>1){c--;sh.c++}else if(o>1){o--;sh.o++}else if(o>0){o--;sh.o++}else if(c>0){c--;sh.c++}else break;miss--}
   if(W.length!==o+m+c)return null;
   for(let t=0;t<60;t++){
     const pool=W.slice().sort(()=>Math.random()-.5),op=[],mi=[],cl=[];
@@ -761,11 +764,11 @@ function genRun(){
   setTimeout(()=>{
     const r=genSolve({names,days,need,lo,lc,boss,vac,init,h52:f.h52,hr,dows,mw:ps.mw,fr:ps.fr,pf:ps.pf,goff:f.goff});
     if(!r){const wy=genWhy(p,f.h52);msg('⚠️ 조건을 모두 지키는 스케줄을 찾지 못했어요.'+(wy?'\n'+wy:' 휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.'));showWhy(wy||'휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.');return}
-    const xlog=f.ext?genExt(r.out,f.extv||4,p.m):[];
+    const xlog=f.ext?genExt(r.out,f.extv||4,p.m,boss):[];
     snap();Object.keys(data).forEach(k=>delete data[k]);
     const sn={o:'오픈',m:'미들',c:'마감'};
     for(const x of r.out){
-      const shs=k=>(k==='o'&&x.nl&1||k==='c'&&x.nl&2?['조장급지원필요']:[]).concat(x.sh[k]>0?['지원필요('+sn[k]+x.sh[k]+'명)']:[]);
+      const shs=k=>(k==='o'&&x.nl&1||k==='c'&&x.nl&2?['조장급지원필요']:[]).concat(x.sh[k]>0?['지원필요('+sn[k]+x.sh[k]+'명)']:[]).concat(x.cv&&x.cv[k]>0?['연장대체('+sn[k]+x.cv[k]+'명)']:[]);
       const od=a=>a.slice().sort((p,q)=>names.indexOf(p)-names.indexOf(q)),rec={off:od(x.off).map(n=>ps.sx[n]&&ps.sx[n].has(x.d)?n+ps.sx[n].get(x.d):vk[n].has(x.d)?n+'휴':n).join(' '),open:od(x.open).concat(shs('o')).join(' '),mid:od(x.mid).concat(shs('m')).join(' '),close:od(x.close).concat(shs('c')).join(' ')};
       if(Object.keys(x.n).length)rec.n=x.n;data[x.d]=rec}
     save();draw();showRules('#chkb',supTip(f));
@@ -1928,9 +1931,9 @@ function sbGen(p,f){
   const hr=f.hr,init=genPrevInit(p,names,hr),dows=days.map(d=>new Date(p.y,p.m-1,d).getDay());
   const r=genSolve({names,days,need,lo,lc,boss,vac,init,h52:f.h52,hr,dows,mw:ps.mw,fr:ps.fr,pf:ps.pf,goff:f.goff});
   if(!r){const wy=genWhy(p,f.h52);showWhy(wy||'휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.');return{err:'⚠️ 조건을 모두 지키는 스케줄을 찾지 못했어요.'+(wy?'\n'+wy:' 휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.')}}
-  const xlog=f.ext?genExt(r.out,f.extv||4,p.m):[];
+  const xlog=f.ext?genExt(r.out,f.extv||4,p.m,boss):[];
   const sn={o:'오픈',m:'미들',c:'마감'},od=a=>a.slice().sort((x,y)=>names.indexOf(x)-names.indexOf(y)),rows=[];
-  for(const x of r.out)rows.push({d:x.d,off:od(x.off).map(n=>ps.sx[n]&&ps.sx[n].has(x.d)?n+ps.sx[n].get(x.d):vk[n].has(x.d)?n+'휴':n),open:od(x.open),mid:od(x.mid),close:od(x.close),sh:x.sh,nl:x.nl||0,n:x.n||{}});
+  for(const x of r.out)rows.push({d:x.d,off:od(x.off).map(n=>ps.sx[n]&&ps.sx[n].has(x.d)?n+ps.sx[n].get(x.d):vk[n].has(x.d)?n+'휴':n),open:od(x.open),mid:od(x.mid),close:od(x.close),sh:x.sh,nl:x.nl||0,cv:x.cv||{},n:x.n||{}});
   const sl=r.out.filter(x=>x.sh.o+x.sh.m+x.sh.c>0).map(x=>p.m+'/'+x.d+' '+['o','m','c'].filter(k=>x.sh[k]).map(k=>sn[k]+x.sh[k]+'명').join(','));
   const nls=r.out.filter(x=>x.nl).map(x=>p.m+'/'+x.d+' '+[x.nl&1?'오픈':'',x.nl&2?'마감':''].filter(Boolean).join('·')+' 조장');
   const unmet=[];for(const x of r.out)for(const n of names){if(!ps.mw[n].has(x.d))continue;const rl=ps.fr[n].get(x.d),w=x.open.includes(n)?'o':x.mid.includes(n)?'m':x.close.includes(n)?'c':'';if(!w||(rl&&rl!==w))unmet.push(n+' '+p.m+'/'+x.d+(w?' → 다른 자리':' → 못 넣음'))}
@@ -1939,7 +1942,7 @@ function sbGen(p,f){
   return{rows,msg,cnt,names,lo,lc,need,days}}
 function sbTables(p,res){
   const L=[['off','휴무','f'],['open','오전조','o'],['mid','중간조','m'],['close','마감조','c']],by={},sk={open:'o',mid:'m',close:'c'},sn={o:'오픈',m:'미들',c:'마감'};res.rows.forEach(x=>by[x.d]=x);
-  const cell=(x,c)=>x[c].map(n=>esc(n)+(c!=='off'&&x.n[c+'|'+n]?'<sup>'+esc(x.n[c+'|'+n])+'</sup>':'')).join(' ')+(c==='open'&&x.nl&1||c==='close'&&x.nl&2?' <span class="need">조장급지원필요</span>':'')+(sk[c]&&x.sh[sk[c]]?' <span class="need">지원필요('+sn[sk[c]]+x.sh[sk[c]]+'명)</span>':'');
+  const cell=(x,c)=>x[c].map(n=>esc(n)+(c!=='off'&&x.n[c+'|'+n]?'<sup>'+esc(x.n[c+'|'+n])+'</sup>':'')).join(' ')+(c==='open'&&x.nl&1||c==='close'&&x.nl&2?' <span class="need">조장급지원필요</span>':'')+(sk[c]&&x.sh[sk[c]]?' <span class="need">지원필요('+sn[sk[c]]+x.sh[sk[c]]+'명)</span>':'')+(sk[c]&&x.cv&&x.cv[sk[c]]?' <span class="need">연장대체('+sn[sk[c]]+x.cv[sk[c]]+'명)</span>':'');
   const b0=p.s-((new Date(p.y,p.m-1,p.s).getDay()+6)%7);let h='';
   for(let b=b0;b<=p.e;b+=7){const ds=[0,1,2,3,4,5,6].map(i=>b+i);
     h+='<div class="wk"><table class="grid"><thead><tr><th></th>'+ds.map((d,i)=>'<th class="'+(i>4?'we':'')+'">'+'월화수목금토일'[i]+'</th>').join('')+'</tr></thead><tbody><tr><td class="lb">날짜</td>'+ds.map((d,i)=>'<td class="dt '+(i>4?'we':'')+'">'+(by[d]?p.m+'월 '+d+'일':'')+'</td>').join('')+'</tr>';
