@@ -269,7 +269,7 @@ body:not(.unl) #genc>*:not(#sbBtn):not(#attBtn):not(#attHint):not(#attBtn2):not(
   <div id="genBody" hidden>
   <div class="gphd"><b>🗓️ 스케줄 자동 생성</b><button type="button" id="gpx">✕ 닫기</button></div>
   <h2>🗓️ 스케줄 자동 생성</h2>
-  <p class="hint" style="margin-top:0">위에서 만들 <b>연도·월·기간</b>을 먼저 고르세요. 지금 선택: <b id="genper"></b></p>
+  <div class="gper"><b>📅 만들 기간 고르기</b><div class="gperr"><div><label for="gy">연도</label><input id="gy" type="number"></div><div><label for="gm">월</label><select id="gm"></select></div><div><label for="gh">기간</label><select id="gh"><option value="1">1일 ~ 15일</option><option value="2">16일 ~ 말일</option></select></div></div><div class="hint" style="margin:4px 0 0">선택한 기간: <b id="genper"></b> · 근무표도 이 기간으로 바뀌어요</div></div>
   <div class="gf"><label for="gnames">인원 <small id="gcnt"></small></label><input id="gnames" placeholder="이름을 공백으로 구분"></div>
   <div class="gslots"><b>평일</b><span>오픈<input type="number" min="0" max="9" id="gwo" class="gni"></span><span>미들<input type="number" min="0" max="9" id="gwm" class="gni"></span><span>마감<input type="number" min="0" max="9" id="gwc" class="gni"></span></div>
   <div class="gslots"><b>주말</b><span>오픈<input type="number" min="0" max="9" id="geo" class="gni"></span><span>미들<input type="number" min="0" max="9" id="gem" class="gni"></span><span>마감<input type="number" min="0" max="9" id="gec" class="gni"></span></div>
@@ -600,7 +600,7 @@ function g52Set(v){const b=$('#g52');b.classList.toggle('on',v);b.textContent='�
 $('#g52').addEventListener('click',()=>{g52Set(!$('#g52').classList.contains('on'));genSaveForm()});
 function gextSet(v){const b=$('#gext');b.classList.toggle('on',v);b.textContent='🚨 연장 리미트 해제 '+(v?'ON':'OFF');$('#gextv').disabled=!v}
 $('#gext').addEventListener('click',()=>{gextSet(!$('#gext').classList.contains('on'));genSaveForm()});$('#gextv').addEventListener('change',genSaveForm);
-function genHead(){if(GK&&P().key!==GK){genLoad();return}genPrev();const p=P();$('#genper').textContent=p.y+'년 '+p.m+'월 '+p.s+'일 ~ '+p.e+'일';$('#gcnt').textContent='(총 '+$('#gnames').value.split(/[\s,]+/).filter(Boolean).length+'명)'}
+function genHead(){try{gpSync()}catch(e){}if(GK&&P().key!==GK){genLoad();return}genPrev();const p=P();$('#genper').textContent=p.y+'년 '+p.m+'월 '+p.s+'일 ~ '+p.e+'일';$('#gcnt').textContent='(총 '+$('#gnames').value.split(/[\s,]+/).filter(Boolean).length+'명)'}
 document.querySelector('#genc').addEventListener('input',()=>{genSaveForm();genHead();clearTimeout(window._rqT);window._rqT=setTimeout(()=>{try{drawGrid();sum()}catch(e){}},500)});
 ['#year','#month','#half'].forEach(i=>$(i).addEventListener('change',genHead));$('#year').addEventListener('input',genHead);
 function genPrevInit(p,names,hr){
@@ -2141,7 +2141,11 @@ async function attExport(mode){const SPC=mode==='spc',ST=SPC?6:7,CS=9;
 function attLbl(){try{const p=P(),RG=attRange(p),f=d=>(d.getMonth()+1)+'/'+d.getDate();document.querySelectorAll('.attP').forEach(e=>e.textContent='('+f(RG.st)+' ~ '+f(RG.en)+' 기간)')}catch(e){}}
 ['year','month','half'].forEach(id=>{const e=document.getElementById(id);if(e){e.addEventListener('change',()=>setTimeout(attLbl,0));e.addEventListener('input',()=>setTimeout(attLbl,0))}});attLbl();setTimeout(attLbl,800);
 function attAsk(){return confirm('다운로드 받으시겠습니까?')}
-$('#genBtn').addEventListener('click',()=>{const b=$('#genBody'),o=b.hidden;b.hidden=!o;b.classList.toggle('gpop',o);document.body.classList.toggle('gpopen',o);$('#genBtn').setAttribute('aria-expanded',String(o));if(o)b.scrollTop=0});
+
+function gpSync(){const y=$('#gy');if(!y)return;y.value=$('#year').value;if(!$('#gm').options.length)$('#gm').innerHTML=$('#month').innerHTML;$('#gm').value=$('#month').value;$('#gh').value=$('#half').value}
+function gpSet(){const y=+$('#gy').value;if(!y)return;$('#year').value=y;$('#month').value=$('#gm').value;$('#half').value=$('#gh').value;['input','change'].forEach(t=>$('#year').dispatchEvent(new Event(t,{bubbles:true})));['month','half'].forEach(i=>$('#'+i).dispatchEvent(new Event('change',{bubbles:true})))}
+['#gy','#gm','#gh'].forEach(i=>{$(i).addEventListener('input',e=>e.stopPropagation());$(i).addEventListener('change',e=>{e.stopPropagation();gpSet()})});
+$('#genBtn').addEventListener('click',()=>{const b=$('#genBody'),o=b.hidden;if(o)gpSync();b.hidden=!o;b.classList.toggle('gpop',o);document.body.classList.toggle('gpopen',o);$('#genBtn').setAttribute('aria-expanded',String(o));if(o)b.scrollTop=0});
 $('#gpx').addEventListener('click',()=>{if(!$('#genBody').hidden)$('#genBtn').click()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#genBody').hidden&&!$('#yn')&&!$('#pw'))$('#genBtn').click()});
 $('#attBtn').addEventListener('click',()=>{if(attAsk())attExport()});
@@ -2493,6 +2497,7 @@ html.lk,html.lk body{overflow:hidden!important;overscroll-behavior:none}body.lkb
 .lct{display:flex;flex-direction:column;gap:2px;min-width:0}.lct b{font-size:15px}.lct b i{font-style:normal;font-size:11px;color:#1a1a1a;background:#ffd43b;border-radius:8px;padding:0 6px;margin-left:4px}.lct small{font-size:12px;color:#bcd7ff;line-height:1.35}
 .tmr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;padding:6px;border:1px solid var(--line);border-radius:10px}.tmr select{min-height:36px;font-size:14px}.tmd{display:flex;gap:3px}.tmb{min-width:34px;min-height:34px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;cursor:pointer}.tmb.on{background:#2fbf5b;color:#06391a;border-color:#0d5a2a;font-weight:700}.tmem{font-size:22px;line-height:1;display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center}.tmem svg{width:24px;height:24px}.tmx{min-height:34px;padding:0 10px}.tmb.tmrb{min-width:48px;padding:0 6px}
 #genBody.gpop{position:fixed;inset:0;margin:0!important;border:0;border-radius:0;max-width:none;z-index:65;overflow:auto;background:#d3f9d8;padding:0 14px 90px;-webkit-overflow-scrolling:touch}#genBody.gpop .gphd{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;margin:0 -14px 8px;padding:10px 14px;background:#2fbf5b;color:#fff;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,.2)}#genBody .gphd{display:none}#genBody.gpop .gphd{display:flex}#gpx{min-height:36px;padding:0 14px;border-radius:10px;border:2px solid #0d5a2a;background:#fff;color:#0d5a2a;font-weight:700;cursor:pointer}#genBody.gpop>h2{display:none}body.gpopen{overflow:hidden}:root[data-theme="dark"] #genBody.gpop{background:#10301a}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #genBody.gpop{background:#10301a}}
+.gper{margin:6px 0 10px;padding:10px;border-radius:12px;background:#fff;border:2px solid #2fbf5b}.gperr{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.gperr>div{flex:1;min-width:90px}.gperr input,.gperr select{width:100%}
 </style>
 <script>
 (function(){
