@@ -482,7 +482,7 @@ function sum(){
     const nm=who(t,R);if(nm){const sf=t.slice(nm.length),xl=c==='off'?spx(d,nm,t):'';if(xl)(sxd[nm]=sxd[nm]||{})[d]=xl;(rec[nm][d]=rec[nm][d]||[]).push(xl?'sx':sf==='교육'?'mid':c==='off'&&/[^0-9\s-]/.test(sf)?'vac':c)}else if(!/^(조장급지원필요|지원필요|인원부족|연장대체)/.test(t))unk.add(p.m+'/'+d+' '+t);
   }
   let bad=0,html='';window._t=[];
-  const TMS=new Set();try{tmParse(($('#gtm')||{}).value||'').list.forEach(x=>TMS.add(x.n))}catch(e){}
+  const TMS=new Set();try{tmParse(($('#gtm')||{}).value||'').list.forEach(x=>TMS.add(x.n));for(const k in GENS){try{const j=JSON.parse(GENS[k]);if(j&&j.tm)tmParse(j.tm).list.forEach(x=>TMS.add(x.n))}catch(e){}}}catch(e){}
   for(const nm of R){
     const r=rec[nm];
     if(!Object.keys(r).length){html+='<tr class="none"><td>'+esc(nm)+'</td><td colspan="8">기록 없음</td><td></td></tr>';window._t.push('\t\t\t\t');continue}
