@@ -278,7 +278,7 @@ body:not(.unl) #genc>*:not(#sbBtn):not(#attBtn):not(#attHint):not(#attBtn2):not(
   <p class="hint" style="margin:4px 0 0">이름·날짜·종류만 있으면 돼요. 휴가/연차 → "이름휴" · 휴무 → 그날 쉼 · 근무/출근 → 그날 출근 (오픈·미들·마감을 같이 쓰면 그 자리로)<br><span class="rq">🔴 적은 신청 휴무·근무는 근무표에 빨간색으로 표시돼요. 표에서 지우려 하면 한 번 더 물어봐요.</span></p><div class="hint" id="gprev" style="white-space:pre-line"></div></div>
   <div class="gslots"><span>개인 휴무 목표<input type="number" min="0" max="15" id="goff" class="gni">일 <small>(되도록 · 0이면 안 맞춰요)</small></span></div>
   <div class="gslots"><button type="button" class="sec tog on" id="g52">⏱️ 주 52시간 준수 ON</button><span>하루<input type="number" min="1" max="16" id="ghr" class="gni">시간</span></div>
-  <p class="hint" style="margin-top:0">52시간은 월~일 한 주 기준이에요. OFF로 바꾸면 시간 제한 없이 만들어요. ON이든 OFF든 인원이 부족한 날은 그 칸에 <b>지원필요</b>로 적혀요.</p>
+  <p class="hint" style="margin-top:0">52시간은 월~일 한 주 기준이에요. OFF로 바꾸면 시간 제한 없이, 사람이 모자라도 <b>무조건</b> 만들어요. ON이든 OFF든 인원이 부족한 날은 그 칸에 <b>지원필요</b>로 적혀요.</p>
   <div class="gslots gext"><button type="button" class="sec tog ext" id="gext">🚨 연장 리미트 해제 OFF</button><select id="gextv" class="extv"><option value="4">+4시간까지</option><option value="8">+8시간까지</option></select></div>
   <p class="hint exth">인원이 극단적으로 부족할 때만 켜는 버튼이에요. 켜면 중간조 없이 빈자리를 오픈 +4시간 · 마감 +4시간(조기출근)으로 메워요. +8까지 고르면 한 사람이 오픈~마감을 모두 서는 +8시간 연장(오마)도 생길 수 있어요.</p>
   <div id="gper" style="font-weight:800;margin:6px 0"></div>
@@ -640,7 +640,7 @@ function genParse(txt,p,names){
 function genPrev(){const el=$('#gprev');if(!el)return;const names=$('#gnames').value.split(/[\s,]+/).filter(Boolean),r=genParse($('#gsp').value,P(),names);el.textContent=(r.items.length?'인식: '+r.items.join(' · '):'')+(r.warn.length?'\n⚠️ '+r.warn.join('\n⚠️ '):'')+(r.skip.length?'\n다른 기간이라 건너뜀: '+r.skip.join(' / '):'')}
 function genSolve(c){
   const{names,days,need,lo,lc,boss,vac,init,h52,hr,dows,mw,fr,goff}=c,pf=c.pf||{},rnd=()=>Math.random();
-  let best=null;
+  let best=null;const fl={},dg={};genSolve.diag=null;
   for(let it=0;it<1200;it++){
     const bp=rnd()*.55,st={};names.forEach(n=>st[n]={k:init.st[n]||0,o:0,m:0,c:0,w:0,p2:0,wh:init.wk[n]||0,wd:(init.wd||{})[n]||0,off:0,lc:!!init.cl[n],lo:false,oc:0});
     const out=[];let bad=false,short=0,nlc=0,bossDays=0,bossOpen=0,um=0;
@@ -660,7 +660,8 @@ function genSolve(c){
         if((tr>=8||(!goff&&rnd()<bp))&&boss&&av.includes(boss)&&!forced.has(boss)&&!fx.includes(boss)&&!W.includes(boss)&&W.length>=NN&&W.length>0){W.splice(Math.floor(rnd()*W.length),1);W.push(boss)}
         W=fx.concat(W);
         const fd=Object.assign({},frd);for(const n of W)if(!fd[n]&&pf[n]&&pf[n].has(d))fd[n]=pf[n].get(d);res=genAssign(W,rq,st,lo,lc,boss,fd,tr>=40);if(res)res.W=W}
-      if(!res){bad=true;break}
+      if(!res&&!h52){res=genForce(av.filter(n=>!forced.has(n)),rq,st,lo,lc,boss)}
+      if(!res){fl[d]=(fl[d]||0)+1;if(!dg[d]){const can=av.filter(n=>!forced.has(n));dg[d]={d,N,rq,vac:names.filter(n=>vac[n].has(d)),d7:av.filter(n=>st[n].wd>=6),w52:h52?av.filter(n=>st[n].wd<6&&st[n].wh+hr>52):[],can,clY:can.filter(n=>st[n].lc),loOk:lo.filter(n=>can.includes(n)&&!st[n].lc&&n!==boss),lcOk:lc.filter(n=>can.includes(n)&&n!==boss),fx:fx.slice()}}bad=true;break}
       const W=res.W,all=new Set(W);
       for(const n of names){if(all.has(n)){st[n].k++;st[n].w++;st[n].wd++}else{st[n].k=0;st[n].off++}st[n].lc=false}
       names.forEach(n=>{if(st[n].lo&&res.close.includes(n))st[n].oc++;st[n].lo=false});for(const n of res.open){st[n].o++;st[n].lo=true}for(const n of res.mid){st[n].m++}for(const n of res.close){st[n].c++;st[n].lc=true}
@@ -677,7 +678,33 @@ function genSolve(c){
     if(!best||score<best.score)best={score,out,short,nlc,um,bossDays,bossOpen,st:JSON.parse(JSON.stringify(st))};
     if(best.short===0&&best.um===0&&!best.nlc&&it>150)break;
   }
+  if(!best)genSolve.diag={fl,dg};
   return best}
+/* ❓ 스케줄을 못 만들 때 이유 찾기 */
+function genWhy(p,h52){const D=genSolve.diag;if(!D||!Object.keys(D.fl).length)return'';
+  const d=+Object.keys(D.fl).sort((a,b)=>D.fl[b]-D.fl[a]||a-b)[0],x=D.dg[d],W='일월화수목금토'[new Date(p.y,p.m-1,d).getDay()],j=a=>a.length?a.join(', ')+' ('+a.length+'명)':'없음';
+  const L=['📅 '+p.m+'/'+d+'('+W+')에서 막혀요','필요 인원 '+x.N+'명 (오픈 '+x.rq.o+' · 미들 '+x.rq.m+' · 마감 '+x.rq.c+')','','🏖️ 휴가·신청 휴무: '+j(x.vac)];
+  if(x.d7.length)L.push('📆 한 주 7일 근무 금지로 빠짐: '+j(x.d7));
+  if(x.w52.length)L.push('⏱️ 주 52시간 넘어서 빠짐: '+j(x.w52));
+  L.push('👥 이 날 근무 가능: '+j(x.can));
+  if(x.clY.length)L.push('🔁 전날 마감이라 오픈 불가(클로픈): '+j(x.clY));
+  L.push('⭐ 오픈 조장 가능: '+j(x.loOk),'⭐ 마감 조장 가능: '+j(x.lcOk),'','🔎 이유');
+  const why=[];
+  if(!x.loOk.length)why.push('오픈 조장을 설 수 있는 사람이 없어요');
+  if(!x.lcOk.length)why.push('마감 조장을 설 수 있는 사람이 없어요');
+  if(x.can.length<x.N)why.push('필요 '+x.N+'명인데 근무 가능한 사람이 '+x.can.length+'명뿐이에요');
+  if(x.clY.length&&x.rq.o>0&&x.can.filter(n=>!x.clY.includes(n)).length<x.rq.o)why.push('전날 마감한 사람이 많아서 오픈 설 사람이 모자라요');
+  if(x.w52.length)why.push('주 52시간 때문에 '+x.w52.length+'명이 빠져요');
+  if(x.d7.length)why.push('한 주 7일 근무 금지 때문에 '+x.d7.length+'명이 빠져요');
+  if(x.fx.length)why.push('근무 요청('+x.fx.join(', ')+')이 다른 조건과 부딪혀요');
+  if(!why.length)why.push('휴가·신청 휴무가 이 날 몰려서 조건(클로픈 금지·조장 배치)을 다 맞출 수 없어요');
+  why.forEach(t=>L.push('· '+t));
+  L.push('','💡 이렇게 해 보세요','· 이 날 신청 휴무를 하루 옮기기'+(h52&&x.w52.length?'\n· ⏱️ 52시간 버튼 OFF':'')+'\n· 조장 가능 인원 추가하기\n· 이 날 슬롯 인원 줄이기');
+  const o=Object.keys(D.fl).map(Number).filter(k=>k!==d).sort((a,b)=>a-b);if(o.length)L.push('','※ 다른 막히는 날: '+o.map(k=>p.m+'/'+k).join(', '));
+  return L.join('\n')}
+function showWhy(t){const o=$('#whyp');if(o)o.remove();const el=document.createElement('div');el.id='whyp';el.className='fz gmm';el.style.zIndex=96;
+  el.innerHTML='<div class="rkbox" role="dialog" style="max-height:80vh;overflow:auto"><h3>⚠️ 스케줄을 못 만든 이유</h3><p style="margin:0 0 12px;white-space:pre-line;text-align:left">'+esc(t)+'</p><div class="bar" style="justify-content:center"><button type="button" class="yny">확인</button></div></div>';
+  document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.yny'))el.remove()})}
 /* 🚨 연장 리미트 해제: 빈자리를 오픈+4·마감+4(조기출근) 또는 +8(오마)로 메워요 */
 function genExt(out,cap,mon){const tot={},log=[];
   for(const x of out){x.n=x.n||{};x.sh.m=0;const ex={};const key=(c,n)=>c+'|'+n,free=(c,n,h)=>!x.n[key(c,n)]&&(ex[n]||0)+h<=cap,pick=(arr,c,h)=>arr.filter(n=>free(c,n,h)).sort((a,b)=>(tot[a]||0)-(tot[b]||0)+(Math.random()-.5)*.6)[0];
@@ -687,6 +714,17 @@ function genExt(out,cap,mon){const tot={},log=[];
         else break;
         x.sh[k]--;m--}}}
   return log}
+/* 52시간 OFF일 때 마지막 수단: 규칙(클로픈·창민 마감 불가·주 7일 금지)은 지키고 못 채운 자리는 지원필요로 */
+function genForce(A,rq,st,lo,lc,boss){const R=()=>Math.random()-.5,pool=A.slice().sort((a,b)=>st[b].k-st[a].k+R()),op=[],mi=[],cl=[];
+  const take=(arr,n)=>{pool.splice(pool.indexOf(n),1);arr.push(n)},pk=f=>pool.filter(f).sort((a,b)=>st[a].k-st[b].k+R())[0];
+  if(pool.includes(boss)){if(rq.m>0)take(mi,boss);else if(rq.o>0)take(op,boss);else pool.splice(pool.indexOf(boss),1)}
+  let n;if(rq.o>op.length&&(n=pk(x=>lo.includes(x)&&!st[x].lc&&x!==boss)))take(op,n);
+  if(rq.c>0&&(n=pk(x=>lc.includes(x)&&x!==boss)))take(cl,n);
+  while(op.length<rq.o&&(n=pk(x=>!st[x].lc&&x!==boss)))take(op,n);
+  while(cl.length<rq.c&&(n=pk(x=>x!==boss)))take(cl,n);
+  while(mi.length<rq.m&&(n=pk(x=>x!==boss)))take(mi,n);
+  const sh={o:rq.o-op.length,m:rq.m-mi.length,c:rq.c-cl.length};
+  return{open:op,mid:mi,close:cl,sh,nl:(rq.o>0&&!op.some(x=>lo.includes(x))?1:0)+(rq.c>0&&!cl.some(x=>lc.includes(x))?2:0),W:op.concat(mi,cl)}}
 function genAssign(W,rq,st,lo,lc,boss,fr,rx){fr=fr||{};
   const total=rq.o+rq.m+rq.c;let o=rq.o,m=rq.m,c=rq.c,miss=Math.max(0,total-W.length);
   const sh={o:0,m:0,c:0};
@@ -719,7 +757,7 @@ function genRun(){
   msg('⏳ 만드는 중…');
   setTimeout(()=>{
     const r=genSolve({names,days,need,lo,lc,boss,vac,init,h52:f.h52,hr,dows,mw:ps.mw,fr:ps.fr,pf:ps.pf,goff:f.goff});
-    if(!r){msg('⚠️ 조건을 모두 지키는 스케줄을 찾지 못했어요. 휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.'+(f.h52?' 주 52시간 때문일 수 있으니 ⏱️ 버튼을 OFF로 바꿔 보세요.':''));return}
+    if(!r){const wy=genWhy(p,f.h52);msg('⚠️ 조건을 모두 지키는 스케줄을 찾지 못했어요.'+(wy?'\n'+wy:' 휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.'));showWhy(wy||'휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.');return}
     const xlog=f.ext?genExt(r.out,f.extv||4,p.m):[];
     snap();Object.keys(data).forEach(k=>delete data[k]);
     const sn={o:'오픈',m:'미들',c:'마감'};
@@ -1887,7 +1925,7 @@ function sbGen(p,f){
   const ps=genParse(f.sp,p,names),vk=ps.vk,vac={};names.forEach(n=>vac[n]=new Set([...vk[n],...ps.rq[n]]));
   const hr=f.hr,init=genPrevInit(p,names,hr),dows=days.map(d=>new Date(p.y,p.m-1,d).getDay());
   const r=genSolve({names,days,need,lo,lc,boss,vac,init,h52:f.h52,hr,dows,mw:ps.mw,fr:ps.fr,pf:ps.pf,goff:f.goff});
-  if(!r)return{err:'⚠️ 조건을 모두 지키는 스케줄을 찾지 못했어요. 휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.'+(f.h52?' 주 52시간 때문일 수 있으니 ⏱️ 버튼을 OFF로 바꿔 보세요.':'')};
+  if(!r){const wy=genWhy(p,f.h52);showWhy(wy||'휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.');return{err:'⚠️ 조건을 모두 지키는 스케줄을 찾지 못했어요.'+(wy?'\n'+wy:' 휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.')}}
   const xlog=f.ext?genExt(r.out,f.extv||4,p.m):[];
   const sn={o:'오픈',m:'미들',c:'마감'},od=a=>a.slice().sort((x,y)=>names.indexOf(x)-names.indexOf(y)),rows=[];
   for(const x of r.out)rows.push({d:x.d,off:od(x.off).map(n=>ps.sx[n]&&ps.sx[n].has(x.d)?n+ps.sx[n].get(x.d):vk[n].has(x.d)?n+'휴':n),open:od(x.open),mid:od(x.mid),close:od(x.close),sh:x.sh,n:x.n||{}});
@@ -2101,7 +2139,7 @@ initSync();try{updateLock();chips()}catch(e){}
 #insBtn .ia{flex:none;width:24px;height:24px;border-radius:50%;background:#1c7ed6;color:#fff;font-size:18px;font-weight:700;line-height:22px;text-align:center;box-shadow:inset 0 -2px 0 #0b3b7a}
 #insBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0b3b7a}
 #insBtn[hidden]{display:none}#insBar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #0b3b7a;border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px rgba(11,59,122,.25);max-width:520px;margin:0 auto}#insBar[hidden]{display:none}#insBar img{width:40px;height:40px;border-radius:10px;flex:none}#insTxt{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13px;line-height:1.35}#insTxt b{font-size:14px;color:#0b3b7a}#insSub{color:#555}#insGo{flex:none;background:#1c7ed6;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px}#insGo[hidden]{display:none}#insX{flex:none;background:none;border:0;font-size:18px;color:#888;padding:4px}
-.gext .ext{padding:6px 12px!important}.gext .ext.on{background:linear-gradient(180deg,#ff8787,#e03131)!important;color:#fff!important;border-color:#7a1010!important;box-shadow:0 4px 0 #7a1010!important}.gext .extv{width:auto!important;min-width:120px}.gext .extv:disabled{opacity:.5}.exth{margin:2px 0 8px!important;font-size:13px}
+html body #g52,html body #gext,html body #sb52,html body #sbext{background:linear-gradient(180deg,#ff8787,#e03131)!important;color:#fff!important;border-color:#7a1010!important;box-shadow:0 4px 0 #7a1010!important}html body #g52.on,html body #gext.on,html body #sb52.on,html body #sbext.on{background:linear-gradient(180deg,#9bf5b4,#2fbf5b)!important;color:#06391a!important;border-color:#0d5a2a!important;box-shadow:0 4px 0 #0d5a2a,inset 0 2px 0 rgba(255,255,255,.6)!important}.gext .ext{padding:6px 12px!important}.gext .ext.on{background:linear-gradient(180deg,#ff8787,#e03131)!important;color:#fff!important;border-color:#7a1010!important;box-shadow:0 4px 0 #7a1010!important}.gext .extv{width:auto!important;min-width:120px}.gext .extv:disabled{opacity:.5}.exth{margin:2px 0 8px!important;font-size:13px}
 .zbar .ehu{padding:4px 12px!important;font-weight:800;border-radius:999px!important;background:#fff4d6!important;color:#7a4a12!important;border:2px solid #d9a441!important}.zbar .ehu:disabled{opacity:.45}
 .nm.spx .nx{color:#7b3fd1!important;font-weight:900;background:none!important;box-shadow:none!important}
 #rows td.spc,th.spc{white-space:nowrap}#rows .spt{display:inline-block;padding:1px 7px;border-radius:999px;background:#efe5fb;color:#6a2fc0;font-weight:800;font-size:.88em}
