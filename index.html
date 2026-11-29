@@ -257,7 +257,7 @@ body:not(.unl) #genc>*:not(#sbBtn):not(#attBtn):not(#attHint):not(#attBtn2):not(
   <h2>인원별 합계</h2>
   <div id="banner" class="banner"></div>
   <div class="scroll"><table class="sum">
-    <thead><tr><th>이름</th><th>오픈</th><th>중간</th><th>마감</th><th>휴무</th><th class="vh">휴가</th><th class="wkh">주말근무</th><th>합계</th><th style="text-align:left">검증</th></tr></thead>
+    <thead><tr><th>이름</th><th>오픈</th><th>중간</th><th>마감</th><th>휴무</th><th class="vh">휴가</th><th class="wkh">주말</th><th class="spc">특이사항</th><th>합계</th><th style="text-align:left">검증</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
   <p class="hint" id="warn"></p>
@@ -378,10 +378,12 @@ function srt(a,R,f){const r=a.map((x,i)=>({x,i,o:(k=>k<0?999:k)(R.indexOf(who(f?
 let REQC={k:'',v:null};
 function reqs(){const p=P();let sp='';try{sp=(JSON.parse(GENS[p.key]||'{}').sp)||''}catch(e){}
   if(!sp.trim())return null;const R=roster(),k=p.key+'|'+sp+'|'+R.join(',');if(REQC.k===k)return REQC.v;
-  let ps,v=null;try{ps=genParse(sp,p,R);v={off:{},work:{}};for(const n of R){v.off[n]=new Set([...ps.vk[n],...ps.rq[n]]);v.work[n]=new Map([...ps.mw[n]].map(d=>[d,ps.fr[n].get(d)||'']))}}catch(e){v=null}
+  let ps,v=null;try{ps=genParse(sp,p,R);v={off:{},work:{},sx:{}};for(const n of R){v.sx[n]=ps.sx[n];v.off[n]=new Set([...ps.vk[n],...ps.rq[n]]);v.work[n]=new Map([...ps.mw[n]].map(d=>[d,ps.fr[n].get(d)||'']))}}catch(e){v=null}
   REQC={k,v};return v}
+const SPXR=/(지원|교육|출장|파견|연수|워크샵|세미나)$/;
+function spx(d,nm,t){if(t&&!/^(지원필요|인원부족)/.test(t)&&SPXR.test(t.slice((nm||'').length)))return SPXR.exec(t)[1];const v=reqs();return v&&v.sx&&v.sx[nm]&&v.sx[nm].get(+d)||''}
 function isReq(d,c,nm){const v=reqs();if(!v||!v.off[nm])return '';d=+d;
-  if(c==='off')return v.off[nm].has(d)?'휴무':'';
+  if(c==='off')return v.sx[nm]&&v.sx[nm].has(d)?'':v.off[nm].has(d)?'휴무':'';
   if(c==='open'||c==='mid'||c==='close'){const w=v.work[nm];if(w&&w.has(d)){const r=w.get(d);if(!r||({o:'open',m:'mid',c:'close'})[r]===c)return '근무'}}return ''}
 function reqMissing(d,c,oldV,newV){const R=roster(),keep=new Set((newV||'').split(/[\s,]+/).filter(Boolean).map(t=>who(t,R)||t)),out=[];
   for(const t of (oldV||'').split(/[\s,]+/).filter(Boolean)){const nm=who(t,R)||t,k=isReq(d,c,nm);if(k&&!keep.has(nm))out.push(nm+' '+P().m+'/'+d+' 신청 '+k)}return out}
@@ -400,7 +402,7 @@ $('#crew').addEventListener('click',e=>{const b=e.target.closest('.sk');if(!b||!
 $('#grid').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.d)e.preventDefault()});
 function chips(){setTimeout(applyLockState,0);setTimeout(applyElStyles,50);applyIcons();setTimeout(heroIcons,0);const R=roster(),g=n=>STAFF[n]||{e:'',k:'#888',t:''};$('#chips').innerHTML=R.map(n=>'<button class="sec" type="button" style="--k:'+g(n).k+'" data-n="'+esc(n)+'">'+g(n).e+' '+esc(n)+' <span class="hc" data-h="'+esc(n)+'"></span></button>').join('');setTimeout(hDraw,0);$('#crew').innerHTML=R.map(n=>'<div style="--k:'+g(n).k+'"><b><button type="button" class="ico" data-ico="'+esc(n)+'" title="아이콘 바꾸기">'+g(n).e+'</button> '+esc(n)+'</b><input class="tg" data-n="'+esc(n)+'" value="'+esc(tag(n))+'" placeholder="소개 문구 입력" maxlength="30"><label class="bdl"><span class="ck'+'">'+cakeSvg(24)+'</span><input class="bdi" data-b="'+esc(n)+'" value="'+esc(bday(n))+'" placeholder="" maxlength="10"></label><label class="mbl"><span class="mbt">MBTI</span><input class="mbi" data-m="'+esc(n)+'" value="'+esc(MBTI[n]||'')+'" placeholder="" maxlength="4" autocapitalize="characters"></label>'+(n===R[0]?'':'<div class="stk" data-n="'+esc(n)+'"><span class="sl">칭찬스티커'+(STORE?'':(stk(n)>=5?'<b class="rwok">🎉 상품권 받으러 오세요!</b>':'<span class="rw">🎁 5개 모으면 상품권 1만원</span>'))+'</span>'+[1,2,3,4,5].map(i=>'<button type="button" class="sk'+(i<=stk(n)?' on':'')+'" data-i="'+i+'">💮</button>').join('')+'</div>')+'</div>').join('')}
 function noteHtml(d,c){const n=(data[d]||{}).n||{},k=c+'|전체';return n[k]?esc(n[k]):''}
-function pn(d,c){const pp=P(),R=roster(),txt=((data[d]||{})[c])||'',n=(data[d]||{}).n||{};return srt(txt.split(/[\s,]+/).filter(Boolean),R).map(z=>{const t=z.x,ti=z.i;const nm=who(t,R)||t,v=n[c+'|'+nm],a='data-nd="'+d+'" data-nc="'+c+'" data-nm="'+esc(nm)+'" data-ni="'+ti+'"';return '<span class="nm'+(v?' hn':'')+(isReq(d,c,nm)?' req':'')+(/^(지원필요|인원부족)/.test(t)?' ned':'')+'"'+(isReq(d,c,nm)?' title="신청 '+isReq(d,c,nm)+'"':'')+'><span class="nx" '+a+'>'+esc(t).replace(/^(지원필요|인원부족)/,'인원 부족')+(isBd(nm,pp.m,+d)?'<span class="cake">'+cakeSvg(15)+'</span>':'')+'</span>'+(v?'<span class="bb" '+a+'>'+esc(v)+'</span>':'')+'</span>'}).join('')}
+function pn(d,c){const pp=P(),R=roster(),txt=((data[d]||{})[c])||'',n=(data[d]||{}).n||{};return srt(txt.split(/[\s,]+/).filter(Boolean),R).map(z=>{const t=z.x,ti=z.i;const nm=who(t,R)||t,v=n[c+'|'+nm],a='data-nd="'+d+'" data-nc="'+c+'" data-nm="'+esc(nm)+'" data-ni="'+ti+'"';return '<span class="nm'+(v?' hn':'')+(isReq(d,c,nm)?' req':'')+(spx(d,nm,t)?' spx':'')+(/^(지원필요|인원부족)/.test(t)?' ned':'')+'"'+(isReq(d,c,nm)?' title="신청 '+isReq(d,c,nm)+'"':'')+'><span class="nx" '+a+'>'+esc(t).replace(/^(지원필요|인원부족)/,'인원 부족')+(isBd(nm,pp.m,+d)?'<span class="cake">'+cakeSvg(15)+'</span>':'')+'</span>'+(v?'<span class="bb" '+a+'>'+esc(v)+'</span>':'')+'</span>'}).join('')}
 function findBtn(d,c,nm){return [...document.querySelectorAll('#grid [data-nm]')].find(x=>x.dataset.nd===d&&x.dataset.nc===c&&x.dataset.nm===nm)}
 function closeBub(){const b=$('#bub');if(!b)return;const td=b._td,d=b._d,c=b._c;b.remove();if(td&&td.isConnected&&!td.classList.contains('ed'))td.querySelector('.pn').innerHTML=pn(d,c);maybeRefresh()}
 function tokAt(d,c,ti){const t=((data[d]||{})[c])||'',p=t.split(/([\s,]+)/);let k=-1;for(let i=0;i<p.length;i++){if(i%2===0&&p[i]!==''){k++;if(k===ti)return{p,i}}}return null}
@@ -459,21 +461,22 @@ function drawGrid(){closeBub();
 function plbl(){const p=P();return p.m+'.'+p.s+' ~ '+p.e}
 function draw(){drawGrid();chips();const g=$('#gper');if(g)g.textContent='📅 대상 기간: '+plbl()+'  (생성·다시 돌리기·되돌리기·지우기는 이 기간에만 적용)'}
 function who(t,R){let b=null;for(const n of R)if(t.startsWith(n)&&(!b||n.length>b.length))b=n;return b}
+function spxTxt(o){if(!o)return '';const g={};Object.keys(o).map(Number).sort((a,b)=>a-b).forEach(d=>{(g[o[d]]=g[o[d]]||[]).push(d)});return Object.keys(g).map(l=>{const a=g[l],r=[];let i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;r.push(j>i?a[i]+'~'+a[j]:''+a[i]);i=j+1}return '<span class="spt">'+esc(l)+' '+r.join(',')+'</span>'}).join(' ')}
 function sum(){
-  const p=P(),R=roster(),n=p.e-p.s+1,rec={},unk=new Set();
+  const p=P(),R=roster(),n=p.e-p.s+1,rec={},unk=new Set(),sxd={};
   R.forEach(x=>rec[x]={});
   for(let d=p.s;d<=p.e;d++)for(const c of CATS)for(const t of ((data[d]||{})[c]||'').split(/[\s,]+/).filter(Boolean)){
-    const nm=who(t,R);if(nm){const sf=t.slice(nm.length);(rec[nm][d]=rec[nm][d]||[]).push(sf==='교육'?'mid':c==='off'&&/[^0-9\s-]/.test(sf)?'vac':c)}else if(!/^(지원필요|인원부족)/.test(t))unk.add(p.m+'/'+d+' '+t);
+    const nm=who(t,R);if(nm){const sf=t.slice(nm.length),xl=c==='off'?spx(d,nm,t):'';if(xl)(sxd[nm]=sxd[nm]||{})[d]=xl;(rec[nm][d]=rec[nm][d]||[]).push(xl?'sx':sf==='교육'?'mid':c==='off'&&/[^0-9\s-]/.test(sf)?'vac':c)}else if(!/^(지원필요|인원부족)/.test(t))unk.add(p.m+'/'+d+' '+t);
   }
   let bad=0,html='';window._t=[];
   for(const nm of R){
     const r=rec[nm];
-    if(!Object.keys(r).length){html+='<tr class="none"><td>'+esc(nm)+'</td><td colspan="7">기록 없음</td><td></td></tr>';window._t.push('\t\t\t\t');continue}
-    const c={open:0,mid:0,close:0,off:0,vac:0},un=[],du=[];let wkc=0;
+    if(!Object.keys(r).length){html+='<tr class="none"><td>'+esc(nm)+'</td><td colspan="8">기록 없음</td><td></td></tr>';window._t.push('\t\t\t\t');continue}
+    const c={open:0,mid:0,close:0,off:0,vac:0,sx:0},un=[],du=[];let wkc=0;
     for(let d=p.s;d<=p.e;d++){const a=r[d]||[];if(!a.length)un.push(p.m+'/'+d);else if(a.length>1)du.push(p.m+'/'+d);a.forEach(k=>c[k]++);{const wd=new Date(p.y,p.m-1,d).getDay();if((wd===0||wd===6)&&a.some(k=>k==='open'||k==='mid'||k==='close'))wkc++}}
-    const t=c.open+c.mid+c.close+c.off+c.vac,ok=t===n&&!un.length&&!du.length;if(!ok)bad++;
-    html+='<tr><td>'+(STAFF[nm]?STAFF[nm].e+' ':'')+esc(nm)+'</td><td class="o">'+c.open+'</td><td class="m">'+c.mid+'</td><td class="c">'+c.close+'</td><td class="f">'+c.off+'</td><td class="vc">'+(c.vac||'<span class="z">0</span>')+'</td><td class="wkc">'+(wkc||'<span class="z">0</span>')+'</td><td class="t">'+t+' / '+n+'</td><td class="v">'+(ok?'<span class="pill ok">일치</span>':'<span class="pill bad">불일치</span> '+(un.length?'미배정 '+un.join(', ')+' ':'')+(du.length?'중복 '+du.join(', '):''))+'</td></tr>';
-    window._t.push([c.open,c.mid,c.close,c.off+c.vac,t].join('\t'));
+    const t=c.open+c.mid+c.close+c.off+c.vac+c.sx,ok=t===n&&!un.length&&!du.length;if(!ok)bad++;
+    html+='<tr><td>'+(STAFF[nm]?STAFF[nm].e+' ':'')+esc(nm)+'</td><td class="o">'+c.open+'</td><td class="m">'+c.mid+'</td><td class="c">'+c.close+'</td><td class="f">'+c.off+'</td><td class="vc">'+(c.vac||'<span class="z">0</span>')+'</td><td class="wkc">'+(wkc||'<span class="z">0</span>')+'</td><td class="spc">'+spxTxt(sxd[nm])+'</td><td class="t">'+t+' / '+n+'</td><td class="v">'+(ok?'<span class="pill ok">일치</span>':'<span class="pill bad">불일치</span> '+(un.length?'미배정 '+un.join(', ')+' ':'')+(du.length?'중복 '+du.join(', '):''))+'</td></tr>';
+    window._t.push([c.open,c.mid,c.close,c.off+c.vac+c.sx,t].join('\t'));
   }
   $('#rows').innerHTML=html;
   const b=$('#banner'),lb=p.m+'월 '+p.s+'일~'+p.e+'일 ('+n+'일)';
@@ -584,13 +587,15 @@ function genPrevInit(p,names,hr){
   for(const n of names){let h=0,c=0;for(let k=0;k<dow;k++){const d=last-k;if(d<1)break;if(worked(d).has(n)){h+=hr;c++;const nn=(pd[d]||{}).n||{};if(Object.keys(nn).some(x=>x.endsWith('|'+n)&&nn[x]==='+2'))h+=2}}wk[n]=h;wd[n]=c}
   return{st,cl,wk,wd}}
 function genParse(txt,p,names){
-  const vk={},rq={},mw={},fr={},pf={},items=[],warn=[],skip=[];names.forEach(n=>{vk[n]=new Set();rq[n]=new Set();mw[n]=new Set();fr[n]=new Map();pf[n]=new Map()});
+  const vk={},rq={},mw={},fr={},pf={},sx={},items=[],warn=[],skip=[];names.forEach(n=>{vk[n]=new Set();rq[n]=new Set();mw[n]=new Set();fr[n]=new Map();pf[n]=new Map();sx[n]=new Map()});
   const mk=(mm,dd)=>{let y=p.y;if(mm<p.m-6)y++;else if(mm>p.m+6)y--;return new Date(y,mm-1,dd).getTime()};
   const rng=/^\s*(?:~|∼|〜|-|–|—|→|부터|에서|to)\s*$/i;
   for(const raw of txt.split(/\n|;/)){const L=raw.replace(/[\[\]()（）]/g,' ').trim();if(!L)continue;
     const who=names.filter(n=>L.includes(n));if(!who.length){warn.push('이름을 못 찾았어요: '+L);continue}
     let rest=L;who.forEach(n=>{rest=rest.split(n).join(' ')});
+    const xm=/지원|교육|출장|파견|연수|워크샵|세미나/.exec(rest);
     const kind=/휴가|연차|월차|병가|경조|반차/.test(rest)?'v'
+      :xm&&!/지원\s*필요/.test(rest)?'x'
       :/안\s*(?:나|하|할|함|올)|못\s*(?:나|해|함|와|옴)|휴무|휴일|휴|쉬|쉴|오프|off|빠|불가|사정|약속|병원/i.test(rest)?'r'
       :/근무|출근|나와|나올|투입|일할|오픈|미들|마감|오전|오후/.test(rest)?'w':'r';
     const role=/오픈|오전/.test(rest)?'o':/미들|중간/.test(rest)?'m':/마감|오후/.test(rest)?'c':'';
@@ -606,10 +611,10 @@ function genParse(txt,p,names){
     const days=[...ds].sort((x,y)=>x-y);
     if(!days.length){skip.push(L);continue}
     const pref=kind==='w'&&role&&days.length>3&&!/근무|출근|나와|나올|투입|일할/.test(rest);
-    for(const nm of who)for(const d of days){if(kind==='v')vk[nm].add(d);else if(kind==='r')rq[nm].add(d);else if(pref)pf[nm].set(d,role);else{mw[nm].add(d);if(role)fr[nm].set(d,role)}}
+    for(const nm of who)for(const d of days){if(kind==='x'){sx[nm].set(d,xm[0]);rq[nm].add(d)}else if(kind==='v')vk[nm].add(d);else if(kind==='r')rq[nm].add(d);else if(pref)pf[nm].set(d,role);else{mw[nm].add(d);if(role)fr[nm].set(d,role)}}
     const dl=days.length>3&&days[days.length-1]-days[0]===days.length-1?days[0]+'~'+days[days.length-1]:days.join(',');
-    items.push(who.join('·')+' '+p.m+'/'+dl+' '+(kind==='v'?'🏖️ 휴가':kind==='r'?'🙋 휴무':pref?'🎯 '+rl+' 우선(출근하는 날)':'💼 근무'+(rl?'('+rl+')':'')))}
-  return{vk,rq,mw,fr,pf,items,warn,skip}}
+    items.push(who.join('·')+' '+p.m+'/'+dl+' '+(kind==='x'?'🟣 '+xm[0]:kind==='v'?'🏖️ 휴가':kind==='r'?'🙋 휴무':pref?'🎯 '+rl+' 우선(출근하는 날)':'💼 근무'+(rl?'('+rl+')':'')))}
+  return{vk,rq,mw,fr,pf,sx,items,warn,skip}}
 function genPrev(){const el=$('#gprev');if(!el)return;const names=$('#gnames').value.split(/[\s,]+/).filter(Boolean),r=genParse($('#gsp').value,P(),names);el.textContent=(r.items.length?'인식: '+r.items.join(' · '):'')+(r.warn.length?'\n⚠️ '+r.warn.join('\n⚠️ '):'')+(r.skip.length?'\n다른 기간이라 건너뜀: '+r.skip.join(' / '):'')}
 function genSolve(c){
   const{names,days,need,lo,lc,boss,vac,init,h52,hr,dows,mw,fr,goff}=c,pf=c.pf||{},rnd=()=>Math.random();
@@ -688,7 +693,7 @@ function genRun(){
     const sn={o:'오픈',m:'미들',c:'마감'};
     for(const x of r.out){
       const shs=k=>x.sh[k]>0?['인원부족('+sn[k]+x.sh[k]+'명)']:[];
-      const od=a=>a.slice().sort((p,q)=>names.indexOf(p)-names.indexOf(q)),rec={off:od(x.off).map(n=>vk[n].has(x.d)?n+'휴':n).join(' '),open:od(x.open).concat(shs('o')).join(' '),mid:od(x.mid).concat(shs('m')).join(' '),close:od(x.close).concat(shs('c')).join(' ')};
+      const od=a=>a.slice().sort((p,q)=>names.indexOf(p)-names.indexOf(q)),rec={off:od(x.off).map(n=>ps.sx[n]&&ps.sx[n].has(x.d)?n+ps.sx[n].get(x.d):vk[n].has(x.d)?n+'휴':n).join(' '),open:od(x.open).concat(shs('o')).join(' '),mid:od(x.mid).concat(shs('m')).join(' '),close:od(x.close).concat(shs('c')).join(' ')};
       if(Object.keys(x.n).length)rec.n=x.n;data[x.d]=rec}
     save();draw();
     const nls=r.out.filter(x=>x.nl).map(x=>p.m+'/'+x.d+' '+[x.nl&1?'오픈':'',x.nl&2?'마감':''].filter(Boolean).join('·')+' 조장');const sl=r.out.filter(x=>x.sh.o+x.sh.m+x.sh.c>0).map(x=>p.m+'/'+x.d+' '+['o','m','c'].filter(k=>x.sh[k]).map(k=>sn[k]+x.sh[k]+'명').join(','));
@@ -1852,7 +1857,7 @@ function sbGen(p,f){
   const r=genSolve({names,days,need,lo,lc,boss,vac,init,h52:f.h52,hr,dows,mw:ps.mw,fr:ps.fr,pf:ps.pf,goff:f.goff});
   if(!r)return{err:'⚠️ 조건을 모두 지키는 스케줄을 찾지 못했어요. 휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.'+(f.h52?' 주 52시간 때문일 수 있으니 ⏱️ 버튼을 OFF로 바꿔 보세요.':'')};
   const sn={o:'오픈',m:'미들',c:'마감'},od=a=>a.slice().sort((x,y)=>names.indexOf(x)-names.indexOf(y)),rows=[];
-  for(const x of r.out)rows.push({d:x.d,off:od(x.off).map(n=>vk[n].has(x.d)?n+'휴':n),open:od(x.open),mid:od(x.mid),close:od(x.close),sh:x.sh,n:x.n||{}});
+  for(const x of r.out)rows.push({d:x.d,off:od(x.off).map(n=>ps.sx[n]&&ps.sx[n].has(x.d)?n+ps.sx[n].get(x.d):vk[n].has(x.d)?n+'휴':n),open:od(x.open),mid:od(x.mid),close:od(x.close),sh:x.sh,n:x.n||{}});
   const sl=r.out.filter(x=>x.sh.o+x.sh.m+x.sh.c>0).map(x=>p.m+'/'+x.d+' '+['o','m','c'].filter(k=>x.sh[k]).map(k=>sn[k]+x.sh[k]+'명').join(','));
   const nls=r.out.filter(x=>x.nl).map(x=>p.m+'/'+x.d+' '+[x.nl&1?'오픈':'',x.nl&2?'마감':''].filter(Boolean).join('·')+' 조장');
   const unmet=[];for(const x of r.out)for(const n of names){if(!ps.mw[n].has(x.d))continue;const rl=ps.fr[n].get(x.d),w=x.open.includes(n)?'o':x.mid.includes(n)?'m':x.close.includes(n)?'c':'';if(!w||(rl&&rl!==w))unmet.push(n+' '+p.m+'/'+x.d+(w?' → 다른 자리':' → 못 넣음'))}
@@ -2060,6 +2065,9 @@ initSync();try{updateLock();chips()}catch(e){}
 #insBtn .ia{flex:none;width:24px;height:24px;border-radius:50%;background:#1c7ed6;color:#fff;font-size:18px;font-weight:700;line-height:22px;text-align:center;box-shadow:inset 0 -2px 0 #0b3b7a}
 #insBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0b3b7a}
 #insBtn[hidden]{display:none}#insBar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #0b3b7a;border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px rgba(11,59,122,.25);max-width:520px;margin:0 auto}#insBar[hidden]{display:none}#insBar img{width:40px;height:40px;border-radius:10px;flex:none}#insTxt{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13px;line-height:1.35}#insTxt b{font-size:14px;color:#0b3b7a}#insSub{color:#555}#insGo{flex:none;background:#1c7ed6;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px}#insGo[hidden]{display:none}#insX{flex:none;background:none;border:0;font-size:18px;color:#888;padding:4px}
+.nm.spx .nx{color:#7b3fd1!important;font-weight:900;background:none!important;box-shadow:none!important}
+#rows td.spc,th.spc{white-space:nowrap}#rows .spt{display:inline-block;padding:1px 7px;border-radius:999px;background:#efe5fb;color:#6a2fc0;font-weight:800;font-size:.88em}
+:root[data-theme="dark"] .nm.spx .nx{color:#c9a4ff!important}:root[data-theme="dark"] #rows .spt{background:#3a2a55;color:#dcc6ff}
 .nm.req .nx{color:#e03131!important;font-weight:900;background:none!important;box-shadow:none!important}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .nm.req .nx{color:#ff8787!important;background:none!important;box-shadow:none!important}}
 :root[data-theme="dark"] .nm.req .nx{color:#ff8787!important;background:none!important;box-shadow:none!important}
