@@ -649,7 +649,7 @@ function genPrev(){const tv=$('#gtmprev');if(tv){const t=tmParse($('#gtm').value
 function tmParse(txt){const out=[],DW='일월화수목금토',warn=[],RM={'오':'o','오픈':'o','미':'m','미들':'m','마':'c','마감':'c'};for(const raw of String(txt||'').split(/\n/)){const ln=raw.trim();if(!ln)continue;const m=/^(\S+)\s*(.*)$/.exec(ln);if(!m)continue;let r=m[2],role='';const ds=new Map(),dw=new Set();
   r=r.replace(/(\d+)\s*일?(오픈|미들|마감|오|미|마)(?![가-힣])/g,(x,a,b)=>{ds.set(+a,RM[b]);return' '});
   const rm=/오픈|미들|마감|오|미|마/.exec(r);if(rm){role=RM[rm[0]];r=r.replace(rm[0],' ')}
-  r=r.replace(/(\d+)\s*일?\s*[~\-]\s*(\d+)\s*일?/g,(x,a,b)=>{for(let i=+a;i<=+b&&i<=31;i++)if(!ds.has(i))ds.set(i,'');return' '});r=r.replace(/\d+/g,x=>{if(!ds.has(+x))ds.set(+x,'');return' '}).replace(/일(?=\s|$)/g,' ');if(/매일/.test(r))for(let i=0;i<7;i++)dw.add(i);if(/평일/.test(r))[1,2,3,4,5].forEach(i=>dw.add(i));if(/주말/.test(r)){dw.add(0);dw.add(6)}r=r.replace(/매일|평일|주말/g,'');for(const ch of r){const i=DW.indexOf(ch);if(i>=0)dw.add(i)}
+  r=r.replace(/(\d+)\s*일?\s*[~\-]\s*(\d+)\s*일?/g,(x,a,b)=>{for(let i=+a;i<=+b&&i<=31;i++)if(!ds.has(i))ds.set(i,'');return' '});r=r.replace(/\d+일?/g,x=>{const k=parseInt(x);if(!ds.has(k))ds.set(k,'');return' '});if(/매일/.test(r))for(let i=0;i<7;i++)dw.add(i);if(/평일/.test(r))[1,2,3,4,5].forEach(i=>dw.add(i));if(/주말/.test(r)){dw.add(0);dw.add(6)}r=r.replace(/매일|평일|주말/g,'');for(const ch of r){const i=DW.indexOf(ch);if(i>=0)dw.add(i)}
   if(!dw.size&&!ds.size){warn.push(m[1]+' 요일·날짜를 못 읽었어요');continue}out.push({n:m[1],dw,ds,role})}return{list:out,warn}}
 function genSolve(c){
   const{names,days,need,lo,lc,vac,init,h52,hr,dows,mw,fr,goff}=c,tm=c.tm||new Set(),pf=c.pf||{},rnd=()=>Math.random(),noRest=!h52,cl0=c.clo!==false,boss=c.ext?'':c.boss;
