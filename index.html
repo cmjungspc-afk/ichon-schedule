@@ -733,7 +733,7 @@ function genSolve(c){
         if(pool.length>=NN){const sc=pool.map(n=>({n,r:st[n].k*10+st[n].w*1.5+(st[n].k>=4&&(mw[n].has(d+1)||mw[n].has(d+2))?25:0)+(goff&&!tm.has(n)?(Math.max(0,goff-st[n].off)/(days.length-i)*40-(st[n].off>=goff?25:0)):0)+rnd()*(tr<20?5:14)})).sort((a,b)=>b.r-a.r);const rest=new Set(sc.slice(0,Math.min(pool.length,pool.length-NN+(bw?1:0))).map(x=>x.n));W=pool.filter(n=>!rest.has(n));if(bw)W.push(boss)}
         else{W=pool.slice();if(boss&&av.includes(boss)&&!forced.has(boss)&&!fx.includes(boss)&&W.length<NN)W.push(boss)}
         {const okO=n=>lo.includes(n)&&!st[n].lc&&n!==boss,okC=n=>lc.includes(n)&&n!==boss,sw=ok=>{const c=pool.filter(n=>!W.includes(n)&&ok(n)).sort((x,y)=>st[x].k-st[y].k+(rnd()-.5))[0];if(!c)return;const x=W.filter(n=>n!==boss&&!lo.includes(n)&&!lc.includes(n));if(!x.length)return;W.splice(W.indexOf(x[Math.floor(rnd()*x.length)]),1);W.push(c)};if(rq.o>0&&!W.concat(fx).some(okO))sw(okO);if(rq.c>0){const A=W.concat(fx),hO=A.filter(okO),hC=A.filter(okC);if(!hC.length||(rq.o>0&&new Set(hO.concat(hC)).size<2))sw(okC)}}
-        if((tr>=8||(!goff&&rnd()<bp))&&boss&&av.includes(boss)&&!forced.has(boss)&&!fx.includes(boss)&&!W.includes(boss)&&W.length>=NN&&W.length>0){W.splice(Math.floor(rnd()*W.length),1);W.push(boss)}
+        if(tr>=40&&boss&&av.includes(boss)&&!forced.has(boss)&&!fx.includes(boss)&&!W.includes(boss)&&W.length>=NN&&W.length>0){W.splice(Math.floor(rnd()*W.length),1);W.push(boss)}
         W=fx.concat(W);
         if(bO&&!W.includes(boss)){if(W.length>=N){const x=W.filter(n=>!fx.includes(n)&&!lc.includes(n));const y=x.length?x:W.filter(n=>!fx.includes(n));if(y.length)W.splice(W.indexOf(y[Math.floor(rnd()*y.length)]),1)}W.push(boss)}
         const fd=Object.assign({},frd);if(bO)fd[boss]='o';for(const n of W)if(!fd[n]&&pf[n]&&pf[n].has(d))fd[n]=pf[n].get(d);res=genAssign(W,rq,st,lo,lc,boss,fd,tr>=40,rq.pn,EL0);if(res)res.W=W}
@@ -751,7 +751,7 @@ function genSolve(c){
     if(bad)continue;
     const vr=a=>{const mu=a.reduce((x,y)=>x+y,0)/a.length;return a.reduce((x,y)=>x+(y-mu)*(y-mu),0)/a.length};
     const ns=names.filter(n=>n!==boss&&!tm.has(n));
-    const score=nlc*3000+short*1000+um*800+(goff?ns.reduce((a,n)=>a+Math.abs(st[n].off-goff),0)*250:0)+bossDays*6+names.reduce((a,n)=>a+st[n].oc,0)*40+bossOpen*30+vr(ns.map(n=>st[n].o))*3+vr(ns.map(n=>st[n].m))*3+vr(ns.map(n=>st[n].c))*3+vr(ns.map(n=>st[n].w))*8;
+    const score=nlc*3000+short*1000+um*800+(goff?ns.reduce((a,n)=>a+Math.abs(st[n].off-goff),0)*250:0)+bossDays*300+names.reduce((a,n)=>a+st[n].oc,0)*40+bossOpen*30+vr(ns.map(n=>st[n].o))*3+vr(ns.map(n=>st[n].m))*3+vr(ns.map(n=>st[n].c))*3+vr(ns.map(n=>st[n].w))*8;
     if(!best||score<best.score)best={score,out,short,nlc,um,bossDays,bossOpen,st:JSON.parse(JSON.stringify(st))};
     if(best.short===0&&best.um===0&&!best.nlc&&it>150)break;
   }
