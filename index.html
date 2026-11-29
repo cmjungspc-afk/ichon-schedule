@@ -278,7 +278,9 @@ body:not(.unl) #genc>*:not(#sbBtn):not(#attBtn):not(#attHint):not(#attBtn2):not(
   <p class="hint" style="margin:4px 0 0">이름·날짜·종류만 있으면 돼요. 휴가/연차 → "이름휴" · 휴무 → 그날 쉼 · 근무/출근 → 그날 출근 (오픈·미들·마감을 같이 쓰면 그 자리로)<br><span class="rq">🔴 적은 신청 휴무·근무는 근무표에 빨간색으로 표시돼요. 표에서 지우려 하면 한 번 더 물어봐요.</span></p><div class="hint" id="gprev" style="white-space:pre-line"></div></div>
   <div class="gslots"><span>개인 휴무 목표<input type="number" min="0" max="15" id="goff" class="gni">일 <small>(되도록 · 0이면 안 맞춰요)</small></span></div>
   <div class="gslots"><button type="button" class="sec tog on" id="g52">⏱️ 주 52시간 준수 ON</button><span>하루<input type="number" min="1" max="16" id="ghr" class="gni">시간</span></div>
-  <p class="hint" style="margin-top:0">52시간은 월~일 한 주 기준이에요. OFF로 바꾸면 시간 제한 없이 만들어요. ON이든 OFF든 사람이나 조장이 모자라도 <b>무조건</b> 만들고, 빈 자리는 <b>지원필요</b> · <b>조장급지원필요</b>로 적어요. </p>
+  <p class="hint" style="margin-top:0">52시간은 월~일 한 주 기준이에요. OFF로 바꾸면 시간 제한과 주 1회 휴무 규칙 없이 만들어요. ON이든 OFF든 사람이나 조장이 모자라도 <b>무조건</b> 만들고, 빈 자리는 <b>지원필요</b> · <b>조장급지원필요</b>로 적어요. </p>
+  <div class="gslots"><button type="button" class="sec tog on" id="gclo">🔁 마감 후 오픈 금지 ON</button></div>
+  <p class="hint" style="margin-top:0">ON이면 전날 마감한 사람은 다음 날 오픈에 넣지 않아요(클로픈 금지). OFF로 바꾸면 마감 다음 날 오픈도 넣어요.</p>
   <div class="gslots gext"><button type="button" class="sec tog ext" id="gext">🚨 연장 리미트 해제 OFF</button><select id="gextv" class="extv"><option value="4">+4시간까지</option><option value="8">+8시간까지</option></select></div>
   <p class="hint exth">인원이 극단적으로 부족할 때만 켜는 버튼이에요. 켜면 중간조 없이 빈자리를 오픈 +4시간 · 마감 +4시간(조기출근)으로 메워요. +8까지 고르면 한 사람이 오픈~마감을 모두 서는 +8시간 연장(오마)도 생길 수 있어요.</p>
   <div id="gper" style="font-weight:800;margin:6px 0"></div>
@@ -580,11 +582,13 @@ function askYN(msg,yes){const o=$('#yn');if(o)o.remove();const el=document.creat
 const GD0={names:'창민 유림 은주 유진 지은 예지 은지 혜성 지윤',wo:3,wm:1,wc:3,eo:4,em:1,ec:3,lo:'유림 은주 창민 지은 유진',lc:'유림 은주 유진 지은',boss:'창민',sp:'',h52:true,hr:8,goff:3,ext:0,extv:4};const GD=STORE?Object.assign({},GD0,{names:'',lo:'',lc:'',boss:'',goff:0}):GD0;
 let GENS={},GK='';try{GENS=JSON.parse(localStorage.getItem('genf')||'{}')||{};if(GENS.names!==undefined)GENS={}}catch(e){GENS={}}
 const GZERO={names:'',wo:0,wm:0,wc:0,eo:0,em:0,ec:0,lo:'',lc:'',sp:'',h52:true,hr:8,goff:0};
-function genFill(g){$('#gnames').value=g.names;$('#gwo').value=g.wo;$('#gwm').value=g.wm;$('#gwc').value=g.wc;$('#geo').value=g.eo;$('#gem').value=g.em;$('#gec').value=g.ec;$('#glo').value=g.lo;$('#glc').value=g.lc;$('#gsp').value=g.sp||'';$('#ghr').value=g.hr;$('#goff').value=g.goff;g52Set(g.h52!==false);$('#gextv').value=String(g.extv||4);gextSet(!!g.ext)}
+function genFill(g){$('#gnames').value=g.names;$('#gwo').value=g.wo;$('#gwm').value=g.wm;$('#gwc').value=g.wc;$('#geo').value=g.eo;$('#gem').value=g.em;$('#gec').value=g.ec;$('#glo').value=g.lo;$('#glc').value=g.lc;$('#gsp').value=g.sp||'';$('#ghr').value=g.hr;$('#goff').value=g.goff;g52Set(g.h52!==false);gcloSet(g.clo!==false);$('#gextv').value=String(g.extv||4);gextSet(!!g.ext)}
 function genBase(){const num=k=>{const m=/(\d+)-(\d+)-(\d)/.exec(k);return m?(+m[1])*100+(+m[2])+(+m[3])/10:0};let g={names:GD.names,lo:GD.lo,lc:GD.lc};const ks=Object.keys(GENS).filter(k=>k!==GK&&GENS[k]).sort((x,y)=>num(x)-num(y)),cur=num(GK),pk=ks.filter(k=>num(k)<cur).pop()||ks.pop();if(pk){try{const f=JSON.parse(GENS[pk]);['names','lo','lc'].forEach(x=>{if(f[x])g[x]=f[x]})}catch(e){}}return g}
 function genLoad(){GK=P().key;let f=null;try{f=GENS[GK]?JSON.parse(GENS[GK]):null}catch(e){}genFill(Object.assign({},GZERO,f||genBase()));genHead()}
 function genSaveForm(){if(!GK)return;const j=JSON.stringify(genRead());GENS[GK]=j;persistLocal('genf',GENS);const k=GK;deb('gens',()=>pushSetting({gens:{[k]:j}}))}
-function genRead(){return{names:$('#gnames').value,wo:+$('#gwo').value||0,wm:+$('#gwm').value||0,wc:+$('#gwc').value||0,eo:+$('#geo').value||0,em:+$('#gem').value||0,ec:+$('#gec').value||0,lo:$('#glo').value,lc:$('#glc').value,boss:(roster()[0]||''),sp:$('#gsp').value,h52:$('#g52').classList.contains('on'),hr:+$('#ghr').value||8,goff:+$('#goff').value||0,ext:$('#gext').classList.contains('on')?1:0,extv:+$('#gextv').value||4}}
+function genRead(){return{names:$('#gnames').value,wo:+$('#gwo').value||0,wm:+$('#gwm').value||0,wc:+$('#gwc').value||0,eo:+$('#geo').value||0,em:+$('#gem').value||0,ec:+$('#gec').value||0,lo:$('#glo').value,lc:$('#glc').value,boss:(roster()[0]||''),sp:$('#gsp').value,h52:$('#g52').classList.contains('on'),hr:+$('#ghr').value||8,goff:+$('#goff').value||0,ext:$('#gext').classList.contains('on')?1:0,extv:+$('#gextv').value||4,clo:$('#gclo').classList.contains('on')}}
+function gcloSet(v){const b=$('#gclo');b.classList.toggle('on',v);b.textContent='🔁 마감 후 오픈 금지 '+(v?'ON':'OFF')}
+$('#gclo').addEventListener('click',()=>{gcloSet(!$('#gclo').classList.contains('on'));genSaveForm()});
 function g52Set(v){const b=$('#g52');b.classList.toggle('on',v);b.textContent='⏱️ 주 52시간 준수 '+(v?'ON':'OFF')}
 $('#g52').addEventListener('click',()=>{g52Set(!$('#g52').classList.contains('on'));genSaveForm()});
 function gextSet(v){const b=$('#gext');b.classList.toggle('on',v);b.textContent='🚨 연장 리미트 해제 '+(v?'ON':'OFF');$('#gextv').disabled=!v}
@@ -639,10 +643,10 @@ function genParse(txt,p,names){
   return{vk,rq,mw,fr,pf,sx,items,warn,skip}}
 function genPrev(){const el=$('#gprev');if(!el)return;const names=$('#gnames').value.split(/[\s,]+/).filter(Boolean),r=genParse($('#gsp').value,P(),names);el.textContent=(r.items.length?'인식: '+r.items.join(' · '):'')+(r.warn.length?'\n⚠️ '+r.warn.join('\n⚠️ '):'')+(r.skip.length?'\n다른 기간이라 건너뜀: '+r.skip.join(' / '):'')}
 function genSolve(c){
-  const{names,days,need,lo,lc,vac,init,h52,hr,dows,mw,fr,goff}=c,pf=c.pf||{},rnd=()=>Math.random(),noRest=!!c.ext&&!h52,boss=c.ext?'':c.boss;
+  const{names,days,need,lo,lc,vac,init,h52,hr,dows,mw,fr,goff}=c,pf=c.pf||{},rnd=()=>Math.random(),noRest=!h52,cl0=c.clo!==false,boss=c.ext?'':c.boss;
   let best=null;const fl={},dg={};genSolve.diag=null;
   for(let it=0;it<1200;it++){
-    const bp=rnd()*.55,st={};names.forEach(n=>st[n]={k:init.st[n]||0,o:0,m:0,c:0,w:0,p2:0,wh:init.wk[n]||0,wd:(init.wd||{})[n]||0,off:0,lc:!!init.cl[n],lo:false,oc:0});
+    const bp=rnd()*.55,st={};names.forEach(n=>st[n]={k:init.st[n]||0,o:0,m:0,c:0,w:0,p2:0,wh:init.wk[n]||0,wd:(init.wd||{})[n]||0,off:0,lc:cl0&&!!init.cl[n],lo:false,oc:0});
     const out=[];let bad=false,short=0,nlc=0,bossDays=0,bossOpen=0,um=0;
     for(let i=0;i<days.length&&!bad;i++){
       const d=days[i],rq=need[i],N=rq.o+rq.m+rq.c;
@@ -669,7 +673,7 @@ function genSolve(c){
       if(!res){fl[d]=(fl[d]||0)+1;if(!dg[d]){const can=av.filter(n=>!forced.has(n));dg[d]={d,N,rq,vac:names.filter(n=>vac[n].has(d)),d7:av.filter(n=>st[n].wd>=6),w52:h52?av.filter(n=>st[n].wd<6&&st[n].wh+hr>52):[],can,clY:can.filter(n=>st[n].lc),loOk:lo.filter(n=>can.includes(n)&&!st[n].lc&&n!==boss),lcOk:lc.filter(n=>can.includes(n)&&n!==boss),fx:fx.slice()}}bad=true;break}
       const W=res.W,all=new Set(W);
       for(const n of names){if(all.has(n)){st[n].k++;st[n].w++;st[n].wd++}else{st[n].k=0;st[n].off++}st[n].lc=false}
-      names.forEach(n=>{if(st[n].lo&&res.close.includes(n))st[n].oc++;st[n].lo=false});for(const n of res.open){st[n].o++;st[n].lo=true}for(const n of res.mid){st[n].m++}for(const n of res.close){st[n].c++;st[n].lc=true}
+      names.forEach(n=>{if(st[n].lo&&res.close.includes(n))st[n].oc++;st[n].lo=false});for(const n of res.open){st[n].o++;st[n].lo=true}for(const n of res.mid){st[n].m++}for(const n of res.close){st[n].c++;st[n].lc=cl0}
       const pl={},p2=new Set();if(W.includes(boss)){bossDays++}if(boss==='창민'&&res.open.includes(boss)){const cs=res.close.filter(n=>n!==boss&&(!h52||st[n].wh+hr+2<=52)).sort((a,b)=>st[a].p2-st[b].p2+(rnd()-.5)*.5);if(cs.length){pl['close|'+cs[0]]='+2';st[cs[0]].p2++;p2.add(cs[0])}}
       for(const n of W)st[n].wh+=hr+(p2.has(n)?2:0);
       short+=res.sh.o+res.sh.m+res.sh.c;nlc+=res.nl?1:0;if(res.open.includes(boss))bossOpen++;
@@ -765,7 +769,7 @@ function genRun(){
   const ps=genParse(f.sp,p,names),vk=ps.vk,rq=ps.rq,vac={};names.forEach(n=>vac[n]=new Set([...vk[n],...rq[n]]));const hr=f.hr,init=genPrevInit(p,names,hr),dows=days.map(d=>new Date(p.y,p.m-1,d).getDay());
   msg('⏳ 만드는 중…');
   busy(1);setTimeout(()=>{try{
-    const r=genSolve({names,days,need,lo,lc,boss,vac,init,h52:f.h52,hr,dows,mw:ps.mw,fr:ps.fr,pf:ps.pf,goff:f.goff,ext:!!f.ext});if(r){const bo=r.out.filter(x=>x.open.includes(boss)).length,bm=r.out.filter(x=>x.mid.includes(boss)).length,bc=r.out.filter(x=>x.close.includes(boss)).length;r.bossDays=bo+bm+bc;r.bossOpen=bo;r.bossTxt='(미들 '+bm+' · 오픈 '+bo+(bc?' · 마감 '+bc:'')+')'}
+    const r=genSolve({names,days,need,lo,lc,boss,vac,init,h52:f.h52,hr,dows,mw:ps.mw,fr:ps.fr,pf:ps.pf,goff:f.goff,ext:!!f.ext,clo:f.clo!==false});if(r){const bo=r.out.filter(x=>x.open.includes(boss)).length,bm=r.out.filter(x=>x.mid.includes(boss)).length,bc=r.out.filter(x=>x.close.includes(boss)).length;r.bossDays=bo+bm+bc;r.bossOpen=bo;r.bossTxt='(미들 '+bm+' · 오픈 '+bo+(bc?' · 마감 '+bc:'')+')'}
     if(!r){const wy=genWhy(p,f.h52);msg('⚠️ 조건을 모두 지키는 스케줄을 찾지 못했어요.'+(wy?'\n'+wy:' 휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.'));showWhy(wy||'휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.');return}
     const xlog=f.ext?genExt(r.out,f.extv||4,p.m):[];
     snap();Object.keys(data).forEach(k=>delete data[k]);
@@ -1665,14 +1669,14 @@ function check(){
   }
   for(let d=p.s-1;d<=p.e;d++){
     const a=D(p.m,d),b=D(p.m,d+1),oa=dayCats(a),ob=dayCats(b);
-    for(const n of R)if((oa[n]||[]).includes('close')&&(ob[n]||[]).includes('open')){
+    for(const n of R)if($('#gclo').classList.contains('on')&&(oa[n]||[]).includes('close')&&(ob[n]||[]).includes('open')){
       items.push([a.getTime(),'🔁',esc(n)+' '+f(a)+' 마감 → '+f(b)+' 오픈 (클로픈)']);
       if(inPd(a))bad.add(a.getDate());if(inPd(b))bad.add(b.getDate());
     }
   }
   {const s0=D(p.m,p.s),mon=new Date(s0);mon.setDate(mon.getDate()-((s0.getDay()+6)%7));
   for(const n of R)for(let w=new Date(mon);w<=hi;w.setDate(w.getDate()+7)){let k=0;const ds=[0,1,2,3,4,5,6].map(i=>{const t=new Date(w);t.setDate(t.getDate()+i);return t});ds.forEach(t=>{if((dayCats(t)[n]||[]).some(c=>c!=='off'))k++});
-    if(k===7){items.push([w.getTime(),'🔥',esc(n)+' '+f(ds[0])+'(월)~'+f(ds[6])+'(일) 한 주 7일 모두 근무']);ds.forEach(t=>{if(inPd(t))bad.add(t.getDate())})}}}
+    if(k===7&&$('#g52').classList.contains('on')){items.push([w.getTime(),'🔥',esc(n)+' '+f(ds[0])+'(월)~'+f(ds[6])+'(일) 한 주 7일 모두 근무']);ds.forEach(t=>{if(inPd(t))bad.add(t.getDate())})}}}
   {const v=reqs();if(v)for(const n of R){const sd=[...(v.off[n]||[])].map(d=>[d,'휴무']).concat([...(v.work[n]||new Map())].map(([d,r])=>[d,r]));
     for(const [d,r] of sd){if(d<p.s||d>p.e)continue;const dt=D(p.m,d),cs=dayCats(dt)[n]||[];if(!Object.keys(dayCats(dt)).length)continue;
       const ok=r==='휴무'?cs.includes('off'):(r?cs.includes(({o:'open',m:'mid',c:'close'})[r]):cs.some(c=>c!=='off'));
@@ -1932,7 +1936,7 @@ function sbGen(p,f){
   for(let d=p.s;d<=p.e;d++){days.push(d);const w=new Date(p.y,p.m-1,d).getDay(),we=w===0||w===6;need.push(we?{o:f.eo,m:f.em,c:f.ec}:{o:f.wo,m:f.wm,c:f.wc})}
   const ps=genParse(f.sp,p,names),vk=ps.vk,vac={};names.forEach(n=>vac[n]=new Set([...vk[n],...ps.rq[n]]));
   const hr=f.hr,init=genPrevInit(p,names,hr),dows=days.map(d=>new Date(p.y,p.m-1,d).getDay());
-  const r=genSolve({names,days,need,lo,lc,boss,vac,init,h52:f.h52,hr,dows,mw:ps.mw,fr:ps.fr,pf:ps.pf,goff:f.goff,ext:!!f.ext});if(r){const bo=r.out.filter(x=>x.open.includes(boss)).length,bm=r.out.filter(x=>x.mid.includes(boss)).length,bc=r.out.filter(x=>x.close.includes(boss)).length;r.bossDays=bo+bm+bc;r.bossOpen=bo;r.bossTxt='(미들 '+bm+' · 오픈 '+bo+(bc?' · 마감 '+bc:'')+')'}
+  const r=genSolve({names,days,need,lo,lc,boss,vac,init,h52:f.h52,hr,dows,mw:ps.mw,fr:ps.fr,pf:ps.pf,goff:f.goff,ext:!!f.ext,clo:f.clo!==false});if(r){const bo=r.out.filter(x=>x.open.includes(boss)).length,bm=r.out.filter(x=>x.mid.includes(boss)).length,bc=r.out.filter(x=>x.close.includes(boss)).length;r.bossDays=bo+bm+bc;r.bossOpen=bo;r.bossTxt='(미들 '+bm+' · 오픈 '+bo+(bc?' · 마감 '+bc:'')+')'}
   if(!r){const wy=genWhy(p,f.h52);showWhy(wy||'휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.');return{err:'⚠️ 조건을 모두 지키는 스케줄을 찾지 못했어요.'+(wy?'\n'+wy:' 휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.')}}
   const xlog=f.ext?genExt(r.out,f.extv||4,p.m):[];
   const sn={o:'오픈',m:'미들',c:'마감'},od=a=>a.slice().sort((x,y)=>names.indexOf(x)-names.indexOf(y)),rows=[];
@@ -1942,7 +1946,7 @@ function sbGen(p,f){
   const unmet=[];for(const x of r.out)for(const n of names){if(!ps.mw[n].has(x.d))continue;const rl=ps.fr[n].get(x.d),w=x.open.includes(n)?'o':x.mid.includes(n)?'m':x.close.includes(n)?'c':'';if(!w||(rl&&rl!==w))unmet.push(n+' '+p.m+'/'+x.d+(w?' → 다른 자리':' → 못 넣음'))}
   const msg='✅ '+p.m+'월 '+p.s+'~'+p.e+'일 연습 스케줄이에요. (주 52시간 '+(f.h52?'준수':'해제')+') '+(names.includes(boss)?boss+' 출근 '+r.bossDays+'일'+r.bossTxt:'')+(sl.length?'\n지원필요: '+sl.join(' / ')+(supTip(f)?'\n'+supTip(f):''):'\n지원필요 없음')+(xlog.length?'\n🚨 연장 배정: '+xlog.join(' / '):'')+(nls.length?'\n⚠️ 조장 없이 배정된 날: '+nls.join(' / '):'')+(ps.items.length?'\n📝 반영한 특이사항: '+ps.items.join(' · '):'')+(ps.warn.length?'\n⚠️ 특이사항 확인: '+ps.warn.join(' / '):'')+(unmet.length?'\n⚠️ 반영 못한 근무 요청: '+unmet.join(', '):'');
   const cnt=names.map(n=>({n,o:r.st[n].o,m:r.st[n].m,c:r.st[n].c,f:days.length-r.st[n].w}));
-  return{rows,msg,cnt,names,lo,lc,need,days}}
+  return{rows,msg,cnt,names,lo,lc,need,days,h52:f.h52,clo:f.clo!==false}}
 function sbTables(p,res){
   const L=[['off','휴무','f'],['open','오전조','o'],['mid','중간조','m'],['close','마감조','c']],by={},sk={open:'o',mid:'m',close:'c'},sn={o:'오픈',m:'미들',c:'마감'};res.rows.forEach(x=>by[x.d]=x);
   const cell=(x,c)=>x[c].map(n=>esc(n)+(c!=='off'&&x.n[c+'|'+n]?'<sup>'+esc(x.n[c+'|'+n])+'</sup>':'')).join(' ')+(c==='open'&&x.nl&1||c==='close'&&x.nl&2?' <span class="need">조장급지원필요</span>':'')+(sk[c]&&x.sh[sk[c]]?' <span class="need">지원필요('+sn[sk[c]]+x.sh[sk[c]]+'명)</span>':'')+(sk[c]&&x.cv&&x.cv[sk[c]]?' <span class="need">연장대체('+sn[sk[c]]+x.cv[sk[c]]+'명)</span>':'');
@@ -1966,9 +1970,9 @@ function sbExtra(p,res){
     if(ms.length)items.push([dt.getTime(),'👥',fm(dt)+'('+W(dt)+') 인원 부족 · '+ms.join(', ')]);
     if(nd.o>0&&!x.open.some(n=>res.lo.includes(n)))items.push([dt.getTime(),'👑',fm(dt)+'('+W(dt)+') 오픈 조장 없음']);
     if(nd.c>0&&!x.close.some(n=>res.lc.includes(n)))items.push([dt.getTime(),'👑',fm(dt)+'('+W(dt)+') 마감 조장 없음'])});
-  for(let d=p.s-1;d<p.e;d++){const a=D(d),b=D(d+1),oa=cats(a),ob=cats(b);for(const n of R)if((oa[n]||[]).includes('close')&&(ob[n]||[]).includes('open'))items.push([a.getTime(),'🔁',esc(n)+' '+fm(a)+' 마감 → '+fm(b)+' 오픈 (클로픈)'])}
+  for(let d=p.s-1;d<p.e;d++){const a=D(d),b=D(d+1),oa=cats(a),ob=cats(b);for(const n of R)if(res.clo!==false&&(oa[n]||[]).includes('close')&&(ob[n]||[]).includes('open'))items.push([a.getTime(),'🔁',esc(n)+' '+fm(a)+' 마감 → '+fm(b)+' 오픈 (클로픈)'])}
   const s0=D(p.s),mon=new Date(s0);mon.setDate(mon.getDate()-((s0.getDay()+6)%7));
-  for(const n of R)for(let w=new Date(mon);w<=D(p.e);w.setDate(w.getDate()+7)){const ds=[0,1,2,3,4,5,6].map(i=>{const t=new Date(w);t.setDate(t.getDate()+i);return t});if(ds.every(t=>(cats(t)[n]||[]).some(c=>c!=='off')))items.push([w.getTime(),'🔥',esc(n)+' '+fm(ds[0])+'(월)~'+fm(ds[6])+'(일) 한 주 7일 모두 근무'])}
+  for(const n of R)for(let w=new Date(mon);w<=D(p.e);w.setDate(w.getDate()+7)){const ds=[0,1,2,3,4,5,6].map(i=>{const t=new Date(w);t.setDate(t.getDate()+i);return t});if(res.h52!==false&&ds.every(t=>(cats(t)[n]||[]).some(c=>c!=='off')))items.push([w.getTime(),'🔥',esc(n)+' '+fm(ds[0])+'(월)~'+fm(ds[6])+'(일) 한 주 7일 모두 근무'])}
   items.sort((a,b)=>a[0]-b[0]);
   return '<h3 class="sbh">📊 인원별 합계</h3><div class="scroll"><table class="sum"><thead><tr><th>이름</th><th>오픈</th><th>중간</th><th>마감</th><th>휴무</th><th>합계</th><th style="text-align:left">검증</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
    +'<h3 class="sbh">⚠️ 규칙 점검</h3>'+(items.length?'<div class="banner bad">'+items.length+'건 확인이 필요해요</div><ul class="wl">'+items.map(i=>'<li>'+i[1]+' '+i[2]+'</li>').join('')+'</ul>':'<div class="banner ok">규칙 위반이 없어요 🎉 (클로픈 · 주 7일 근무 · 인원 부족 · 조장 모두 통과)</div>')}
@@ -2004,13 +2008,14 @@ function openSandbox(){
    +'<p class="hint" style="margin:4px 0 0">이름·날짜·종류만 있으면 돼요. 휴가/연차 → "이름휴" · 휴무 → 그날 쉼 · 근무/출근 → 그날 출근 (오픈·미들·마감을 같이 쓰면 그 자리로)</p><div class="hint" id="sbprev" style="white-space:pre-line"></div></div>'
    +'<div class="gslots"><span>개인 휴무 목표<input type="number" min="0" max="15" id="sbgo2" class="gni" value="'+(+f.goff||0)+'">일 <small>(되도록 · 0이면 안 맞춰요)</small></span></div>'
    +'<div class="gslots"><button type="button" class="sec tog'+(f.h52!==false?' on':'')+'" id="sb52">⏱️ 주 52시간 준수 '+(f.h52!==false?'ON':'OFF')+'</button><span>하루<input type="number" min="1" max="16" id="sbhr" class="gni" value="'+(+f.hr||8)+'">시간</span></div>'
-   +'<p class="hint" style="margin-top:0">52시간은 월~일 한 주 기준이에요. OFF로 바꾸면 시간 제한 없이 만들어요. ON이든 OFF든 사람이나 조장이 모자라도 <b>무조건</b> 만들고, 빈 자리는 <b>지원필요</b> · <b>조장급지원필요</b>로 적어요.</p>'
+   +'<p class="hint" style="margin-top:0">52시간은 월~일 한 주 기준이에요. OFF로 바꾸면 시간 제한과 주 1회 휴무 규칙 없이 만들어요. ON이든 OFF든 사람이나 조장이 모자라도 <b>무조건</b> 만들고, 빈 자리는 <b>지원필요</b> · <b>조장급지원필요</b>로 적어요.</p>'
+   +'<div class="gslots"><button type="button" class="sec tog'+(f.clo!==false?' on':'')+'" id="sbclo">🔁 마감 후 오픈 금지 '+(f.clo!==false?'ON':'OFF')+'</button></div><p class="hint" style="margin-top:0">ON이면 전날 마감한 사람은 다음 날 오픈에 넣지 않아요(클로픈 금지). OFF로 바꾸면 마감 다음 날 오픈도 넣어요.</p>'
    +'<div class="gslots gext"><button type="button" class="sec tog ext'+(f.ext?' on':'')+'" id="sbext">🚨 연장 리미트 해제 '+(f.ext?'ON':'OFF')+'</button><select id="sbextv" class="extv"'+(f.ext?'':' disabled')+'><option value="4"'+((+f.extv||4)===4?' selected':'')+'>+4시간까지</option><option value="8"'+((+f.extv)===8?' selected':'')+'>+8시간까지</option></select></div><p class="hint exth">인원이 극단적으로 부족할 때만 켜는 버튼이에요. 켜면 중간조 없이 빈자리를 오픈 +4시간 · 마감 +4시간(조기출근)으로 메워요. +8까지 고르면 한 사람이 오픈~마감을 모두 서는 +8시간 연장(오마)도 생길 수 있어요.</p>'
    +'<div class="bar" style="margin:0 0 6px"><button type="button" class="sec" id="sbReset">📋 진짜 설정 불러오기</button></div>'
    +'<div class="bar"><button type="button" class="sec gen-go" id="sbRun">✨ 스케줄 생성</button><button type="button" class="sec" id="sbRe">🎲 다시 돌리기</button><button type="button" class="sec" id="sbClr">🧹 스케줄 지우기</button></div>'
    +'<div class="sbres" id="sbres"></div></div>';
   document.body.appendChild(el);
-  const rd=()=>({names:$('#sbn').value,wo:+$('#sbwo').value||0,wm:+$('#sbwm').value||0,wc:+$('#sbwc').value||0,eo:+$('#sbeo').value||0,em:+$('#sbem').value||0,ec:+$('#sbec').value||0,lo:$('#sblo').value,lc:$('#sblc').value,sp:$('#sbsp').value,goff:+$('#sbgo2').value||0,h52:$('#sb52').classList.contains('on'),hr:+$('#sbhr').value||8,ext:$('#sbext').classList.contains('on')?1:0,extv:+$('#sbextv').value||4});
+  const rd=()=>({names:$('#sbn').value,wo:+$('#sbwo').value||0,wm:+$('#sbwm').value||0,wc:+$('#sbwc').value||0,eo:+$('#sbeo').value||0,em:+$('#sbem').value||0,ec:+$('#sbec').value||0,lo:$('#sblo').value,lc:$('#sblc').value,sp:$('#sbsp').value,goff:+$('#sbgo2').value||0,h52:$('#sb52').classList.contains('on'),hr:+$('#sbhr').value||8,ext:$('#sbext').classList.contains('on')?1:0,extv:+$('#sbextv').value||4,clo:$('#sbclo').classList.contains('on')});
   const keep=()=>{try{localStorage.setItem('sbf',JSON.stringify(rd()))}catch(e){}};
   function run(){keep();const p=sbPer(+$('#sby').value||cur.y,+$('#sbmo').value,$('#sbh').value),o=$('#sbres');o.innerHTML='<p class="hint">⏳ 만드는 중…</p>';
     busy(1);setTimeout(()=>{try{const r=sbGen(p,rd());o.innerHTML=r.err?'<div class="sbmsg">'+esc(r.err)+'</div>':'<div class="sbmsg">'+esc(r.msg)+'</div>'+sbTables(p,r);if(!r.err){sbZoom();showRules('#sbres',supTip(rd()))}const bx=o.closest('.sbbox'),tg=r.err?o:($('#sbgrid')&&$('#sbgrid').previousElementSibling)||o;if(bx)bx.scrollTo({top:Math.max(0,bx.scrollTop+tg.getBoundingClientRect().top-bx.getBoundingClientRect().top-8),behavior:'smooth'})}finally{busy(0)}},80)}
@@ -2019,6 +2024,7 @@ function openSandbox(){
   el.addEventListener('click',e=>{const t=e.target;
     if(t===el||t.closest('.gx'))el.remove();
     else if(t.closest('#sb52')){const b=$('#sb52'),v=!b.classList.contains('on');b.classList.toggle('on',v);b.textContent='⏱️ 주 52시간 준수 '+(v?'ON':'OFF');keep()}
+    else if(t.closest('#sbclo')){const b=$('#sbclo'),v=!b.classList.contains('on');b.classList.toggle('on',v);b.textContent='🔁 마감 후 오픈 금지 '+(v?'ON':'OFF');keep()}
     else if(t.closest('#sbext')){const b=$('#sbext'),v=!b.classList.contains('on');b.classList.toggle('on',v);b.textContent='🚨 연장 리미트 해제 '+(v?'ON':'OFF');$('#sbextv').disabled=!v;keep()}
     else if(t.closest('#sbRun')||t.closest('#sbRe'))run();
     else if(t.closest('#sbClr')){$('#sbres').innerHTML='<div class="sbmsg">🧹 만든 스케줄을 지웠어요.</div>'}
@@ -2152,7 +2158,7 @@ initSync();try{updateLock();chips()}catch(e){}
 #insBtn .ia{flex:none;width:24px;height:24px;border-radius:50%;background:#1c7ed6;color:#fff;font-size:18px;font-weight:700;line-height:22px;text-align:center;box-shadow:inset 0 -2px 0 #0b3b7a}
 #insBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0b3b7a}
 #insBtn[hidden]{display:none}#insBar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #0b3b7a;border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px rgba(11,59,122,.25);max-width:520px;margin:0 auto}#insBar[hidden]{display:none}#insBar img{width:40px;height:40px;border-radius:10px;flex:none}#insTxt{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13px;line-height:1.35}#insTxt b{font-size:14px;color:#0b3b7a}#insSub{color:#555}#insGo{flex:none;background:#1c7ed6;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px}#insGo[hidden]{display:none}#insX{flex:none;background:none;border:0;font-size:18px;color:#888;padding:4px}
-html body #g52,html body #sb52,html body #gext.on,html body #sbext.on{background:linear-gradient(180deg,#ff8787,#e03131)!important;color:#fff!important;border-color:#7a1010!important;box-shadow:0 4px 0 #7a1010!important}html body #g52.on,html body #sb52.on,html body #gext:not(.on),html body #sbext:not(.on){background:linear-gradient(180deg,#9bf5b4,#2fbf5b)!important;color:#06391a!important;border-color:#0d5a2a!important;box-shadow:0 4px 0 #0d5a2a,inset 0 2px 0 rgba(255,255,255,.6)!important}.gext .ext{padding:6px 12px!important}.gext .ext.on{background:linear-gradient(180deg,#ff8787,#e03131)!important;color:#fff!important;border-color:#7a1010!important;box-shadow:0 4px 0 #7a1010!important}.gext .extv{width:auto!important;min-width:120px}.gext .extv:disabled{opacity:.5}.exth{margin:2px 0 8px!important;font-size:13px}
+html body #g52,html body #sb52,html body #gclo,html body #sbclo,html body #gext.on,html body #sbext.on{background:linear-gradient(180deg,#ff8787,#e03131)!important;color:#fff!important;border-color:#7a1010!important;box-shadow:0 4px 0 #7a1010!important}html body #g52.on,html body #sb52.on,html body #gclo.on,html body #sbclo.on,html body #gext:not(.on),html body #sbext:not(.on){background:linear-gradient(180deg,#9bf5b4,#2fbf5b)!important;color:#06391a!important;border-color:#0d5a2a!important;box-shadow:0 4px 0 #0d5a2a,inset 0 2px 0 rgba(255,255,255,.6)!important}.gext .ext{padding:6px 12px!important}.gext .ext.on{background:linear-gradient(180deg,#ff8787,#e03131)!important;color:#fff!important;border-color:#7a1010!important;box-shadow:0 4px 0 #7a1010!important}.gext .extv{width:auto!important;min-width:120px}.gext .extv:disabled{opacity:.5}.exth{margin:2px 0 8px!important;font-size:13px}
 .zbar .ehu{padding:4px 12px!important;font-weight:800;border-radius:999px!important;background:#fff4d6!important;color:#7a4a12!important;border:2px solid #d9a441!important}.zbar .ehu:disabled{opacity:.45}
 .nm.spx .nx{color:#7b3fd1!important;font-weight:900;background:none!important;box-shadow:none!important}
 #rows td.spc,th.spc{white-space:nowrap}#rows .spt{display:inline-block;padding:1px 7px;border-radius:999px;background:#efe5fb;color:#6a2fc0;font-weight:800;font-size:.88em}
