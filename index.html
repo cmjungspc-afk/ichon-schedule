@@ -247,7 +247,7 @@ body:not(.unl) #genc>*:not(#sbBtn):not(#attBtn):not(#attHint):not(#attBtn2):not(
     <div><label for="month">월</label><select id="month"></select></div>
     <div><label for="half">기간</label><select id="half"><option value="1">1일 ~ 15일</option><option value="2">16일 ~ 말일</option></select></div>
   </div>
-  <div class="zbar"><span>🔍 스케줄표</span><button type="button" id="zout" aria-label="축소">－</button><button type="button" id="zval" title="원래 크기로">100%</button><button type="button" id="zin" aria-label="확대">＋</button><small>두 손가락으로 당겨서 확대/축소</small></div>
+  <div class="zbar"><span>🔍 스케줄표</span><button type="button" id="ehUndo" class="ehu" disabled title="방금 고친 칸을 되돌려요">↩️ 뒤로가기</button><button type="button" id="zout" aria-label="축소">－</button><button type="button" id="zval" title="원래 크기로">100%</button><button type="button" id="zin" aria-label="확대">＋</button><small>두 손가락으로 당겨서 확대/축소</small></div>
   <div id="grid"></div>
 </section>
 
@@ -421,6 +421,7 @@ function openBub(btn){
   const it=el.querySelector('.bt'),inn=el.querySelector('.bn');inn.focus();
   function commit(){
     const l=tokAt(d,c,ti);if(!l){closeBub();return}
+    ehPush(d,c);
     const o=data[d]=data[d]||{};o.n=o.n||{};
     const v=it.value.trim().replace(/[\s,]+/g,''),oldK=c+'|'+nm0;
     delete o.n[oldK];
@@ -459,7 +460,7 @@ function drawGrid(){closeBub();
   $('#grid').innerHTML=h;sum();
 }
 function plbl(){const p=P();return p.m+'.'+p.s+' ~ '+p.e}
-function draw(){drawGrid();chips();const g=$('#gper');if(g)g.textContent='📅 대상 기간: '+plbl()+'  (생성·다시 돌리기·되돌리기·지우기는 이 기간에만 적용)'}
+function draw(){drawGrid();chips();setTimeout(ehSync,0);const g=$('#gper');if(g)g.textContent='📅 대상 기간: '+plbl()+'  (생성·다시 돌리기·되돌리기·지우기는 이 기간에만 적용)'}
 function who(t,R){let b=null;for(const n of R)if(t.startsWith(n)&&(!b||n.length>b.length))b=n;return b}
 function spxTxt(o){if(!o)return '';const g={};Object.keys(o).map(Number).sort((a,b)=>a-b).forEach(d=>{(g[o[d]]=g[o[d]]||[]).push(d)});return Object.keys(g).map(l=>{const a=g[l],r=[];let i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;r.push(j>i?a[i]+'~'+a[j]:''+a[i]);i=j+1}return '<span class="spt">'+esc(l)+' '+r.join(',')+'</span>'}).join(' ')}
 function sum(){
@@ -484,6 +485,13 @@ function sum(){
   else{b.className='banner ok';b.textContent=lb+': 입력된 인원의 합이 모두 '+n+'일로 일치합니다.'}
   $('#warn').textContent=unk.size?'명단에 없는 이름이라 제외됨: '+[...unk].join(', '):'';report();check();renderToday();
 }
+/* ↩️ 칸 수정 뒤로가기 (최근 30번, 새로고침해도 유지) */
+let EH=[];try{EH=JSON.parse(localStorage.getItem('ehist')||'[]')||[]}catch(e){EH=[]}
+function ehSync(){const b=$('#ehUndo');if(!b)return;const k=P().key,n=EH.filter(x=>x.k===k).length;b.disabled=!n;b.textContent=n?'↩️ 뒤로가기 '+n:'↩️ 뒤로가기'}
+function ehPush(d,c){const p=P();EH.push({k:p.key,j:JSON.stringify(data),l:p.m+'/'+d+' '+({off:'휴무',open:'오전조',mid:'중간조',close:'마감조'}[c]||'')});if(EH.length>30)EH=EH.slice(-30);try{localStorage.setItem('ehist',JSON.stringify(EH))}catch(e){}setTimeout(ehSync,0)}
+function ehUndo(){const k=P().key;let i=-1;for(let j=EH.length-1;j>=0;j--)if(EH[j].k===k){i=j;break}if(i<0)return;const e=EH.splice(i,1)[0];try{localStorage.setItem('ehist',JSON.stringify(EH))}catch(_){}
+  let o={};try{o=JSON.parse(e.j)||{}}catch(_){}Object.keys(data).forEach(x=>delete data[x]);Object.assign(data,o);save();draw();ehSync();setTimeout(()=>{const b=$('#ehUndo');if(b){b.textContent='✅ '+e.l+' 되돌림';setTimeout(ehSync,1800)}},30)}
+document.addEventListener('click',e=>{if(e.target.closest('#ehUndo')){if(!CANWRITE)return;if(typeof UNL!=='undefined'&&!UNL&&typeof gate==='function'){gate(ehUndo);return}ehUndo()}});
 function say(t){$('#msg').textContent=t;setTimeout(()=>$('#msg').textContent='',2500)}
 async function copy(t){try{await navigator.clipboard.writeText(t);say('복사했습니다')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');say('복사했습니다')}catch(_){say('복사하지 못했습니다')}a.remove()}}
 $('#grid').addEventListener('input',e=>{const i=e.target;if(!i.dataset.d)return;i.style.height='auto';i.style.height=i.scrollHeight+'px'});
@@ -494,7 +502,7 @@ function endEdit(td,apply){
 }
 function finEdit(td,apply){
   const ta=td.querySelector('textarea'),d=ta.dataset.d,c=ta.dataset.c;
-  if(apply){const v=ta.value.replace(/\s+/g,' ').trim(),o=data[d]=data[d]||{};if(v)o[c]=v;else delete o[c];save();sum()}
+  if(apply){const v=ta.value.replace(/\s+/g,' ').trim();if(v!==(((data[d]||{})[c])||''))ehPush(d,c);const o=data[d]=data[d]||{};if(v)o[c]=v;else delete o[c];save();sum()}
   ta.value=((data[d]||{})[c])||'';
   td.classList.remove('ed');td.querySelector('.pn').innerHTML=pn(d,c);setTimeout(maybeRefresh,0)
 }
@@ -2069,6 +2077,7 @@ initSync();try{updateLock();chips()}catch(e){}
 #insBtn .ia{flex:none;width:24px;height:24px;border-radius:50%;background:#1c7ed6;color:#fff;font-size:18px;font-weight:700;line-height:22px;text-align:center;box-shadow:inset 0 -2px 0 #0b3b7a}
 #insBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0b3b7a}
 #insBtn[hidden]{display:none}#insBar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #0b3b7a;border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px rgba(11,59,122,.25);max-width:520px;margin:0 auto}#insBar[hidden]{display:none}#insBar img{width:40px;height:40px;border-radius:10px;flex:none}#insTxt{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13px;line-height:1.35}#insTxt b{font-size:14px;color:#0b3b7a}#insSub{color:#555}#insGo{flex:none;background:#1c7ed6;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px}#insGo[hidden]{display:none}#insX{flex:none;background:none;border:0;font-size:18px;color:#888;padding:4px}
+.zbar .ehu{padding:4px 12px!important;font-weight:800;border-radius:999px!important;background:#fff4d6!important;color:#7a4a12!important;border:2px solid #d9a441!important}.zbar .ehu:disabled{opacity:.45}
 .nm.spx .nx{color:#7b3fd1!important;font-weight:900;background:none!important;box-shadow:none!important}
 #rows td.spc,th.spc{white-space:nowrap}#rows .spt{display:inline-block;padding:1px 7px;border-radius:999px;background:#efe5fb;color:#6a2fc0;font-weight:800;font-size:.88em}
 :root[data-theme="dark"] .nm.spx .nx{color:#c9a4ff!important}:root[data-theme="dark"] #rows .spt{background:#3a2a55;color:#dcc6ff}
