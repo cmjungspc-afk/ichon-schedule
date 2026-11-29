@@ -530,13 +530,15 @@ $('#roster').addEventListener('input',()=>{if(!CANWRITE)return;try{localStorage.
 $('#copyGrid').onclick=()=>{const p=P();let t='';for(let d=p.s;d<=p.e;d++){const r=data[d]||{};t+=p.m+'월 '+d+'일\t'+CATS.map(c=>r[c]||'').join('\t')+'\n'}copy(t)};
 $('#copySum').onclick=()=>copy(window._t.join('\n'));
 $('#doImp').onclick=()=>{
-  const p=P();let k=0;
+  const p=P();let k=0;const rqs={};
   for(const line of $('#imp').value.split(/\r?\n/)){
     const c=line.split('\t'),m=(c[0]||'').match(/(\d{1,2})\s*(?:월|\.|\/)\s*(\d{1,2})/);
     if(!m||+m[1]!==p.m||+m[2]<p.s||+m[2]>p.e)continue;
-    data[+m[2]]={off:c[1]||'',open:c[2]||'',mid:c[3]||'',close:c[4]||'',n:(data[+m[2]]||{}).n};k++;
+    const dd=+m[2],un=x=>String(x||'').split(/[\s,]+/).filter(Boolean).map(t=>{const q=/^\((.+)\)$/.exec(t);if(q){(rqs[q[1]]=rqs[q[1]]||[]).push(dd);return q[1]}return t}).join(' ');
+    data[dd]={off:un(c[1]),open:un(c[2]),mid:un(c[3]),close:un(c[4]),n:(data[dd]||{}).n};k++;
   }
-  save();draw();say(k+'일치를 불러왔습니다')
+  let rn=0;try{const sp=$('#gsp');if(sp&&Object.keys(rqs).length){let add=[];for(const nm in rqs){const ds=[...new Set(rqs[nm])].sort((a,b)=>a-b),line=nm+' '+ds.map(d=>d+'일').join(' ')+' 휴무';if(sp.value.indexOf(line)<0){add.push(line);rn+=ds.length}}if(add.length){sp.value=(sp.value.trim()?sp.value.trim()+'\n':'')+add.join('\n');genSaveForm();genHead()}}}catch(e){}
+  save();draw();say(k+'일치를 불러왔습니다'+(rn?' · 괄호 친 신청휴무 '+rn+'건은 특이사항에 넣었어요':''))
 };
 $('#reset').onclick=()=>askYN(plbl()+' 기간을 지우시겠습니까?',()=>{snap();Object.keys(data).forEach(k=>delete data[k]);save();draw()});
 
