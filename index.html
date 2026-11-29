@@ -1669,14 +1669,16 @@ function check(){
   }
   for(let d=p.s-1;d<=p.e;d++){
     const a=D(p.m,d),b=D(p.m,d+1),oa=dayCats(a),ob=dayCats(b);
-    for(const n of R)if($('#gclo').classList.contains('on')&&(oa[n]||[]).includes('close')&&(ob[n]||[]).includes('open')){
+    for(const n of R)if((oa[n]||[]).includes('close')&&(ob[n]||[]).includes('open')){
       items.push([a.getTime(),'🔁',esc(n)+' '+f(a)+' 마감 → '+f(b)+' 오픈 (클로픈)']);
       if(inPd(a))bad.add(a.getDate());if(inPd(b))bad.add(b.getDate());
     }
   }
   {const s0=D(p.m,p.s),mon=new Date(s0);mon.setDate(mon.getDate()-((s0.getDay()+6)%7));
   for(const n of R)for(let w=new Date(mon);w<=hi;w.setDate(w.getDate()+7)){let k=0;const ds=[0,1,2,3,4,5,6].map(i=>{const t=new Date(w);t.setDate(t.getDate()+i);return t});ds.forEach(t=>{if((dayCats(t)[n]||[]).some(c=>c!=='off'))k++});
-    if(k===7&&$('#g52').classList.contains('on')){items.push([w.getTime(),'🔥',esc(n)+' '+f(ds[0])+'(월)~'+f(ds[6])+'(일) 한 주 7일 모두 근무']);ds.forEach(t=>{if(inPd(t))bad.add(t.getDate())})}}}
+    if(k===7){items.push([w.getTime(),'🔥',esc(n)+' '+f(ds[0])+'(월)~'+f(ds[6])+'(일) 한 주 7일 모두 근무']);ds.forEach(t=>{if(inPd(t))bad.add(t.getDate())})}
+    {const HR=+$('#ghr').value||8;let h=0;ds.forEach(t=>{if(!(dayCats(t)[n]||[]).some(c=>c!=='off'))return;h+=HR;if(inPd(t)){const nn=(data[t.getDate()]||{}).n||{};for(const q in nn)if(q.endsWith('|'+n)){const m=/\+(\d+)/.exec(nn[q]);if(m)h+=+m[1]}}});
+     if(h>52){items.push([w.getTime(),'⏱️',esc(n)+' '+f(ds[0])+'(월)~'+f(ds[6])+'(일) 주 '+h+'시간 (52시간 초과)']);ds.forEach(t=>{if(inPd(t))bad.add(t.getDate())})}}}}
   {const v=reqs();if(v)for(const n of R){const sd=[...(v.off[n]||[])].map(d=>[d,'휴무']).concat([...(v.work[n]||new Map())].map(([d,r])=>[d,r]));
     for(const [d,r] of sd){if(d<p.s||d>p.e)continue;const dt=D(p.m,d),cs=dayCats(dt)[n]||[];if(!Object.keys(dayCats(dt)).length)continue;
       const ok=r==='휴무'?cs.includes('off'):(r?cs.includes(({o:'open',m:'mid',c:'close'})[r]):cs.some(c=>c!=='off'));
@@ -1946,7 +1948,7 @@ function sbGen(p,f){
   const unmet=[];for(const x of r.out)for(const n of names){if(!ps.mw[n].has(x.d))continue;const rl=ps.fr[n].get(x.d),w=x.open.includes(n)?'o':x.mid.includes(n)?'m':x.close.includes(n)?'c':'';if(!w||(rl&&rl!==w))unmet.push(n+' '+p.m+'/'+x.d+(w?' → 다른 자리':' → 못 넣음'))}
   const msg='✅ '+p.m+'월 '+p.s+'~'+p.e+'일 연습 스케줄이에요. (주 52시간 '+(f.h52?'준수':'해제')+') '+(names.includes(boss)?boss+' 출근 '+r.bossDays+'일'+r.bossTxt:'')+(sl.length?'\n지원필요: '+sl.join(' / ')+(supTip(f)?'\n'+supTip(f):''):'\n지원필요 없음')+(xlog.length?'\n🚨 연장 배정: '+xlog.join(' / '):'')+(nls.length?'\n⚠️ 조장 없이 배정된 날: '+nls.join(' / '):'')+(ps.items.length?'\n📝 반영한 특이사항: '+ps.items.join(' · '):'')+(ps.warn.length?'\n⚠️ 특이사항 확인: '+ps.warn.join(' / '):'')+(unmet.length?'\n⚠️ 반영 못한 근무 요청: '+unmet.join(', '):'');
   const cnt=names.map(n=>({n,o:r.st[n].o,m:r.st[n].m,c:r.st[n].c,f:days.length-r.st[n].w}));
-  return{rows,msg,cnt,names,lo,lc,need,days,h52:f.h52,clo:f.clo!==false}}
+  return{rows,msg,cnt,names,lo,lc,need,days,h52:f.h52,clo:f.clo!==false,hr}}
 function sbTables(p,res){
   const L=[['off','휴무','f'],['open','오전조','o'],['mid','중간조','m'],['close','마감조','c']],by={},sk={open:'o',mid:'m',close:'c'},sn={o:'오픈',m:'미들',c:'마감'};res.rows.forEach(x=>by[x.d]=x);
   const cell=(x,c)=>x[c].map(n=>esc(n)+(c!=='off'&&x.n[c+'|'+n]?'<sup>'+esc(x.n[c+'|'+n])+'</sup>':'')).join(' ')+(c==='open'&&x.nl&1||c==='close'&&x.nl&2?' <span class="need">조장급지원필요</span>':'')+(sk[c]&&x.sh[sk[c]]?' <span class="need">지원필요('+sn[sk[c]]+x.sh[sk[c]]+'명)</span>':'')+(sk[c]&&x.cv&&x.cv[sk[c]]?' <span class="need">연장대체('+sn[sk[c]]+x.cv[sk[c]]+'명)</span>':'');
@@ -1970,9 +1972,11 @@ function sbExtra(p,res){
     if(ms.length)items.push([dt.getTime(),'👥',fm(dt)+'('+W(dt)+') 인원 부족 · '+ms.join(', ')]);
     if(nd.o>0&&!x.open.some(n=>res.lo.includes(n)))items.push([dt.getTime(),'👑',fm(dt)+'('+W(dt)+') 오픈 조장 없음']);
     if(nd.c>0&&!x.close.some(n=>res.lc.includes(n)))items.push([dt.getTime(),'👑',fm(dt)+'('+W(dt)+') 마감 조장 없음'])});
-  for(let d=p.s-1;d<p.e;d++){const a=D(d),b=D(d+1),oa=cats(a),ob=cats(b);for(const n of R)if(res.clo!==false&&(oa[n]||[]).includes('close')&&(ob[n]||[]).includes('open'))items.push([a.getTime(),'🔁',esc(n)+' '+fm(a)+' 마감 → '+fm(b)+' 오픈 (클로픈)'])}
+  for(let d=p.s-1;d<p.e;d++){const a=D(d),b=D(d+1),oa=cats(a),ob=cats(b);for(const n of R)if((oa[n]||[]).includes('close')&&(ob[n]||[]).includes('open'))items.push([a.getTime(),'🔁',esc(n)+' '+fm(a)+' 마감 → '+fm(b)+' 오픈 (클로픈)'])}
   const s0=D(p.s),mon=new Date(s0);mon.setDate(mon.getDate()-((s0.getDay()+6)%7));
-  for(const n of R)for(let w=new Date(mon);w<=D(p.e);w.setDate(w.getDate()+7)){const ds=[0,1,2,3,4,5,6].map(i=>{const t=new Date(w);t.setDate(t.getDate()+i);return t});if(res.h52!==false&&ds.every(t=>(cats(t)[n]||[]).some(c=>c!=='off')))items.push([w.getTime(),'🔥',esc(n)+' '+fm(ds[0])+'(월)~'+fm(ds[6])+'(일) 한 주 7일 모두 근무'])}
+  for(const n of R)for(let w=new Date(mon);w<=D(p.e);w.setDate(w.getDate()+7)){const ds=[0,1,2,3,4,5,6].map(i=>{const t=new Date(w);t.setDate(t.getDate()+i);return t});{if(ds.every(t=>(cats(t)[n]||[]).some(c=>c!=='off')))items.push([w.getTime(),'🔥',esc(n)+' '+fm(ds[0])+'(월)~'+fm(ds[6])+'(일) 한 주 7일 모두 근무']);
+   let h=0;ds.forEach(t=>{if(!(cats(t)[n]||[]).some(c=>c!=='off'))return;h+=res.hr||8;const x=inside(t)&&by[t.getDate()];if(x)for(const q in x.n||{})if(q.endsWith('|'+n)){const m=/\+(\d+)/.exec(x.n[q]);if(m)h+=+m[1]}});
+   if(h>52)items.push([w.getTime(),'⏱️',esc(n)+' '+fm(ds[0])+'(월)~'+fm(ds[6])+'(일) 주 '+h+'시간 (52시간 초과)'])}}
   items.sort((a,b)=>a[0]-b[0]);
   return '<h3 class="sbh">📊 인원별 합계</h3><div class="scroll"><table class="sum"><thead><tr><th>이름</th><th>오픈</th><th>중간</th><th>마감</th><th>휴무</th><th>합계</th><th style="text-align:left">검증</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
    +'<h3 class="sbh">⚠️ 규칙 점검</h3>'+(items.length?'<div class="banner bad">'+items.length+'건 확인이 필요해요</div><ul class="wl">'+items.map(i=>'<li>'+i[1]+' '+i[2]+'</li>').join('')+'</ul>':'<div class="banner ok">규칙 위반이 없어요 🎉 (클로픈 · 주 7일 근무 · 인원 부족 · 조장 모두 통과)</div>')}
