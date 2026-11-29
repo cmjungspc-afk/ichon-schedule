@@ -712,12 +712,12 @@ function genWhy(p,h52){const D=genSolve.diag;if(!D||!Object.keys(D.fl).length)re
   const o=Object.keys(D.fl).map(Number).filter(k=>k!==d).sort((a,b)=>a-b);if(o.length)L.push('','※ 다른 막히는 날: '+o.map(k=>p.m+'/'+k).join(', '));
   return L.join('\n')}
 function supTip(f){const a=[];if(f.h52)a.push('⏱️ 주 52시간 준수를 OFF');if(!f.ext)a.push('🚨 연장 리미트 해제를 ON');return a.length?'💡 지원필요를 줄이려면 '+a.join(' 또는 ')+'으로 바꿔서 다시 만들어 보세요.':''}
-function showRules(box,tip){if(!box)return;const li=[...document.querySelectorAll(box+' .wl li')].map(x=>x.textContent.trim()).filter(Boolean);if(!li.length)return;const sh=tip&&li.some(t=>/부족|지원필요/.test(t));showWhy(li.map(t=>'· '+t).join('\n')+(sh?'\n\n'+tip:''),'⚠️ 규칙 점검 '+li.length+'건 확인이 필요해요')}
+function showRules(box,tip){if(!box)return;const li=[...document.querySelectorAll(box+' .wl li')].map(x=>x.textContent.trim()).filter(Boolean);if(!li.length)return;const sh=tip&&li.some(t=>/부족|지원필요/.test(t));showWhy(li.map(t=>'· '+t).join('\n'),'⚠️ 규칙 점검 '+li.length+'건 확인이 필요해요',sh?tip:'')}
 function busy(on){const o=$('#busyp');if(o)o.remove();if(!on)return;const el=document.createElement('div');el.id='busyp';el.className='fz gmm';el.style.zIndex=97;
   el.innerHTML='<div class="rkbox" role="alertdialog" aria-live="polite" style="text-align:center"><div style="font-size:42px;display:inline-block;animation:bsy 1s linear infinite">⏳</div><h3 style="margin:8px 0 4px">스케쥴 만드는 중…</h3><p class="hint" style="margin:0">조건을 맞추느라 몇 초 걸릴 수 있어요. 잠시만 기다려 주세요.</p></div><style>@keyframes bsy{to{transform:rotate(360deg)}}</style>';
   document.body.appendChild(el)}
-function showWhy(t,ttl){const o=$('#whyp');if(o)o.remove();const el=document.createElement('div');el.id='whyp';el.className='fz gmm';el.style.zIndex=96;
-  el.innerHTML='<div class="rkbox" role="dialog" style="max-height:80vh;overflow:auto"><h3>'+esc(ttl||'⚠️ 스케줄을 못 만든 이유')+'</h3><p style="margin:0 0 12px;white-space:pre-line;text-align:left">'+esc(t)+'</p><div class="bar" style="justify-content:center"><button type="button" class="yny">확인</button></div></div>';
+function showWhy(t,ttl,top){const o=$('#whyp');if(o)o.remove();const el=document.createElement('div');el.id='whyp';el.className='fz gmm';el.style.zIndex=96;
+  el.innerHTML='<div class="rkbox" role="dialog" style="max-height:80vh;overflow:auto"><h3>'+esc(ttl||'⚠️ 스케줄을 못 만든 이유')+'</h3>'+(top?'<div style="background:#fff3bf;border:3px solid #f08c00;border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:1.08em;font-weight:800;color:#7a3e00;line-height:1.5">'+esc(top)+'</div>':'')+'<p style="margin:0 0 12px;white-space:pre-line;text-align:left">'+esc(t)+'</p><div class="bar" style="justify-content:center"><button type="button" class="yny">확인</button></div></div>';
   document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.yny'))el.remove()})}
 /* 🚨 연장 리미트 해제: 빈자리를 오픈+4·마감+4(조기출근) 또는 +8(오마)로 메워요 */
 function genExt(out,cap,mon){const tot={},log=[];
@@ -775,7 +775,7 @@ function genRun(){
     snap();Object.keys(data).forEach(k=>delete data[k]);
     const sn={o:'오픈',m:'미들',c:'마감'};
     for(const x of r.out){
-      const shs=k=>(k==='o'&&x.nl&1||k==='c'&&x.nl&2?['조장급지원필요']:[]).concat(x.sh[k]>0?['지원필요('+sn[k]+x.sh[k]+'명)']:[]).concat(x.cv&&x.cv[k]>0?['연장대체('+sn[k]+x.cv[k]+'명)']:[]);
+      const shs=k=>(k==='o'&&x.nl&1||k==='c'&&x.nl&2?['조장급지원필요']:[]).concat(x.sh[k]>0?['지원필요('+sn[k]+x.sh[k]+'명)']:[]);
       const od=a=>a.slice().sort((p,q)=>names.indexOf(p)-names.indexOf(q)),rec={off:od(x.off).map(n=>ps.sx[n]&&ps.sx[n].has(x.d)?n+ps.sx[n].get(x.d):vk[n].has(x.d)?n+'휴':n).join(' '),open:od(x.open).concat(shs('o')).join(' '),mid:od(x.mid).concat(shs('m')).join(' '),close:od(x.close).concat(shs('c')).join(' ')};
       if(Object.keys(x.n).length)rec.n=x.n;data[x.d]=rec}
     save();draw();showRules('#chkb',supTip(f));
@@ -1951,7 +1951,7 @@ function sbGen(p,f){
   return{rows,msg,cnt,names,lo,lc,need,days,h52:f.h52,clo:f.clo!==false,hr}}
 function sbTables(p,res){
   const L=[['off','휴무','f'],['open','오전조','o'],['mid','중간조','m'],['close','마감조','c']],by={},sk={open:'o',mid:'m',close:'c'},sn={o:'오픈',m:'미들',c:'마감'};res.rows.forEach(x=>by[x.d]=x);
-  const cell=(x,c)=>x[c].map(n=>esc(n)+(c!=='off'&&x.n[c+'|'+n]?'<sup>'+esc(x.n[c+'|'+n])+'</sup>':'')).join(' ')+(c==='open'&&x.nl&1||c==='close'&&x.nl&2?' <span class="need">조장급지원필요</span>':'')+(sk[c]&&x.sh[sk[c]]?' <span class="need">지원필요('+sn[sk[c]]+x.sh[sk[c]]+'명)</span>':'')+(sk[c]&&x.cv&&x.cv[sk[c]]?' <span class="need">연장대체('+sn[sk[c]]+x.cv[sk[c]]+'명)</span>':'');
+  const cell=(x,c)=>x[c].map(n=>esc(n)+(c!=='off'&&x.n[c+'|'+n]?'<sup>'+esc(x.n[c+'|'+n])+'</sup>':'')).join(' ')+(c==='open'&&x.nl&1||c==='close'&&x.nl&2?' <span class="need">조장급지원필요</span>':'')+(sk[c]&&x.sh[sk[c]]?' <span class="need">지원필요('+sn[sk[c]]+x.sh[sk[c]]+'명)</span>':'');
   const b0=p.s-((new Date(p.y,p.m-1,p.s).getDay()+6)%7);let h='';
   for(let b=b0;b<=p.e;b+=7){const ds=[0,1,2,3,4,5,6].map(i=>b+i);
     h+='<div class="wk"><table class="grid"><thead><tr><th></th>'+ds.map((d,i)=>'<th class="'+(i>4?'we':'')+'">'+'월화수목금토일'[i]+'</th>').join('')+'</tr></thead><tbody><tr><td class="lb">날짜</td>'+ds.map((d,i)=>'<td class="dt '+(i>4?'we':'')+'">'+(by[d]?p.m+'월 '+d+'일':'')+'</td>').join('')+'</tr>';
