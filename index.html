@@ -381,7 +381,7 @@ function reqs(){const p=P();let sp='';try{sp=(JSON.parse(GENS[p.key]||'{}').sp)|
   let ps,v=null;try{ps=genParse(sp,p,R);v={off:{},work:{},sx:{}};for(const n of R){v.sx[n]=ps.sx[n];v.off[n]=new Set([...ps.vk[n],...ps.rq[n]]);v.work[n]=new Map([...ps.mw[n]].map(d=>[d,ps.fr[n].get(d)||'']))}}catch(e){v=null}
   REQC={k,v};return v}
 const SPXR=/(지원|교육|출장|파견|연수|워크샵|세미나)$/;
-function spx(d,nm,t){if(t&&!/^(지원필요|인원부족)/.test(t)&&SPXR.test(t.slice((nm||'').length)))return SPXR.exec(t)[1];const v=reqs();return v&&v.sx&&v.sx[nm]&&v.sx[nm].get(+d)||''}
+function spx(d,nm,t){{const v=reqs();if(v&&v.sx&&v.sx[nm]&&v.off[nm]&&v.off[nm].has(+d)&&!v.sx[nm].has(+d))return ''}if(t&&!/^(지원필요|인원부족)/.test(t)&&SPXR.test(t.slice((nm||'').length)))return SPXR.exec(t)[1];const v=reqs();return v&&v.sx&&v.sx[nm]&&v.sx[nm].get(+d)||''}
 function isReq(d,c,nm){const v=reqs();if(!v||!v.off[nm])return '';d=+d;
   if(c==='off')return v.sx[nm]&&v.sx[nm].has(d)?'':v.off[nm].has(d)?'휴무':'';
   if(c==='open'||c==='mid'||c==='close'){const w=v.work[nm];if(w&&w.has(d)){const r=w.get(d);if(!r||({o:'open',m:'mid',c:'close'})[r]===c)return '근무'}}return ''}
@@ -590,7 +590,11 @@ function genParse(txt,p,names){
   const vk={},rq={},mw={},fr={},pf={},sx={},items=[],warn=[],skip=[];names.forEach(n=>{vk[n]=new Set();rq[n]=new Set();mw[n]=new Set();fr[n]=new Map();pf[n]=new Map();sx[n]=new Map()});
   const mk=(mm,dd)=>{let y=p.y;if(mm<p.m-6)y++;else if(mm>p.m+6)y--;return new Date(y,mm-1,dd).getTime()};
   const rng=/^\s*(?:~|∼|〜|-|–|—|→|부터|에서|to)\s*$/i;
-  for(const raw of txt.split(/\n|;/)){const L=raw.replace(/[\[\]()（）]/g,' ').trim();if(!L)continue;
+  const KW=/휴가|연차|월차|병가|경조|반차|휴무|휴일|휴|쉬|오프|off|지원|교육|출장|파견|연수|워크샵|세미나|근무|출근|오픈|미들|중간|마감|오전|오후/i,LS=[];
+  for(const raw0 of txt.split(/\n|;/)){const L0=raw0.replace(/[\[\]()（）]/g,' ').trim();if(!L0)continue;const nm0=names.filter(n=>L0.includes(n));
+    const parts=L0.split(/[,，]/),gs=[];let cur=[];parts.forEach(x=>{cur.push(x);if(KW.test(names.reduce((t,n)=>t.split(n).join(' '),x))){gs.push(cur.join(','));cur=[]}});if(cur.length){if(gs.length)gs[gs.length-1]+=','+cur.join(',');else gs.push(cur.join(','))}
+    gs.forEach(g=>{const hn=names.some(n=>g.includes(n));LS.push(hn?g:nm0.join(' ')+' '+g)})}
+  for(const L of LS){
     const who=names.filter(n=>L.includes(n));if(!who.length){warn.push('이름을 못 찾았어요: '+L);continue}
     let rest=L;who.forEach(n=>{rest=rest.split(n).join(' ')});
     const xm=/지원|교육|출장|파견|연수|워크샵|세미나/.exec(rest);
