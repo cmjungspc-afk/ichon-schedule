@@ -785,7 +785,7 @@ function genRun(){
   const names=f.names.split(/[\s,]+/).filter(Boolean),tmp=tmParse(f.tm),lo=f.lo.split(/[\s,]+/).filter(Boolean),lc=f.lc.split(/[\s,]+/).filter(Boolean),boss=f.boss.trim();
   const msg=t=>{$('#genMsg').textContent=t};
   if(new Set(names).size!==names.length||!names.length){msg('⚠️ 인원 이름을 확인해 주세요 (중복 없이 입력)');return}
-  const tmN=new Set();for(const t of tmp.list)if(!names.includes(t.n)){names.push(t.n);tmN.add(t.n)}
+  const tmN=new Set();for(const t of tmp.list){tmN.add(t.n);if(!names.includes(t.n))names.push(t.n)}
   const unk=names.filter(n=>!R.includes(n));
   const days=[],need=[];
   for(let d=p.s;d<=p.e;d++){days.push(d);const w=new Date(p.y,p.m-1,d).getDay(),we=w===0||w===6;need.push(we?{o:f.eo,m:f.em,c:f.ec}:{o:f.wo,m:f.wm,c:f.wc})}
