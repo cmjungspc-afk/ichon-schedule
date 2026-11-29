@@ -645,9 +645,11 @@ function genParse(txt,p,names){
   return{vk,rq,mw,fr,pf,sx,items,warn,skip}}
 function gtmShow(v){const b=$('#gtmBox'),t=$('#gtmBtn');if(!b||!t)return;b.hidden=!v;t.classList.toggle('on',v);t.textContent='🕒 TM 넣기'+(v?' ▲':'')}
 $('#gtmBtn').addEventListener('click',()=>gtmShow($('#gtmBox').hidden));
-function genPrev(){const tv=$('#gtmprev');if(tv){const t=tmParse($('#gtm').value);tv.textContent=t.list.length?'인식: '+t.list.map(x=>x.n+' '+[...x.dw].sort().map(i=>'일월화수목금토'[i]).join('')+(x.ds.size?[...x.ds].sort((a,b)=>a-b).join(',')+'일':'')+(x.role?' '+{o:'오픈',m:'미들',c:'마감'}[x.role]:'')).join(' · ')+(t.warn.length?'\n⚠️ '+t.warn.join(' / '):''):''}const el=$('#gprev');if(!el)return;const names=$('#gnames').value.split(/[\s,]+/).filter(Boolean),r=genParse($('#gsp').value,P(),names);el.textContent=(r.items.length?'인식: '+r.items.join(' · '):'')+(r.warn.length?'\n⚠️ '+r.warn.join('\n⚠️ '):'')+(r.skip.length?'\n다른 기간이라 건너뜀: '+r.skip.join(' / '):'')}
-function tmParse(txt){const out=[],DW='일월화수목금토',warn=[];for(const raw of String(txt||'').split(/\n/)){const ln=raw.trim();if(!ln)continue;const m=/^(\S+)\s*(.*)$/.exec(ln);if(!m)continue;let r=m[2],role='';const rm=/오픈|미들|마감|오|미|마/.exec(r);if(rm){role={'오':'o','오픈':'o','미':'m','미들':'m','마':'c','마감':'c'}[rm[0]];r=r.replace(rm[0],'')}
-  const dw=new Set(),ds=new Set();r=r.replace(/(\d+)\s*일?\s*[~\-]\s*(\d+)\s*일?/g,(x,a,b)=>{for(let i=+a;i<=+b&&i<=31;i++)ds.add(i);return' '});r=r.replace(/\d+/g,x=>{ds.add(+x);return' '}).replace(/일(?=\s|$)/g,m=>ds.size?' ':m);if(/매일/.test(r))for(let i=0;i<7;i++)dw.add(i);if(/평일/.test(r))[1,2,3,4,5].forEach(i=>dw.add(i));if(/주말/.test(r)){dw.add(0);dw.add(6)}r=r.replace(/매일|평일|주말/g,'');for(const ch of r){const i=DW.indexOf(ch);if(i>=0)dw.add(i)}
+function genPrev(){const tv=$('#gtmprev');if(tv){const t=tmParse($('#gtm').value);tv.textContent=t.list.length?'인식: '+t.list.map(x=>x.n+' '+[...x.dw].sort().map(i=>'일월화수목금토'[i]).join('')+(x.ds.size?[...x.ds.keys()].sort((a,b)=>a-b).join(',')+'일':'')+(x.role?' '+{o:'오픈',m:'미들',c:'마감'}[x.role]:'')).join(' · ')+(t.warn.length?'\n⚠️ '+t.warn.join(' / '):''):''}const el=$('#gprev');if(!el)return;const names=$('#gnames').value.split(/[\s,]+/).filter(Boolean),r=genParse($('#gsp').value,P(),names);el.textContent=(r.items.length?'인식: '+r.items.join(' · '):'')+(r.warn.length?'\n⚠️ '+r.warn.join('\n⚠️ '):'')+(r.skip.length?'\n다른 기간이라 건너뜀: '+r.skip.join(' / '):'')}
+function tmParse(txt){const out=[],DW='일월화수목금토',warn=[],RM={'오':'o','오픈':'o','미':'m','미들':'m','마':'c','마감':'c'};for(const raw of String(txt||'').split(/\n/)){const ln=raw.trim();if(!ln)continue;const m=/^(\S+)\s*(.*)$/.exec(ln);if(!m)continue;let r=m[2],role='';const ds=new Map(),dw=new Set();
+  r=r.replace(/(\d+)\s*일?(오픈|미들|마감|오|미|마)(?![가-힣])/g,(x,a,b)=>{ds.set(+a,RM[b]);return' '});
+  const rm=/오픈|미들|마감|오|미|마/.exec(r);if(rm){role=RM[rm[0]];r=r.replace(rm[0],' ')}
+  r=r.replace(/(\d+)\s*일?\s*[~\-]\s*(\d+)\s*일?/g,(x,a,b)=>{for(let i=+a;i<=+b&&i<=31;i++)if(!ds.has(i))ds.set(i,'');return' '});r=r.replace(/\d+/g,x=>{if(!ds.has(+x))ds.set(+x,'');return' '}).replace(/일(?=\s|$)/g,' ');if(/매일/.test(r))for(let i=0;i<7;i++)dw.add(i);if(/평일/.test(r))[1,2,3,4,5].forEach(i=>dw.add(i));if(/주말/.test(r)){dw.add(0);dw.add(6)}r=r.replace(/매일|평일|주말/g,'');for(const ch of r){const i=DW.indexOf(ch);if(i>=0)dw.add(i)}
   if(!dw.size&&!ds.size){warn.push(m[1]+' 요일·날짜를 못 읽었어요');continue}out.push({n:m[1],dw,ds,role})}return{list:out,warn}}
 function genSolve(c){
   const{names,days,need,lo,lc,vac,init,h52,hr,dows,mw,fr,goff}=c,tm=c.tm||new Set(),pf=c.pf||{},rnd=()=>Math.random(),noRest=!h52,cl0=c.clo!==false,boss=c.ext?'':c.boss;
@@ -775,7 +777,8 @@ function genRun(){
   const days=[],need=[];
   for(let d=p.s;d<=p.e;d++){days.push(d);const w=new Date(p.y,p.m-1,d).getDay(),we=w===0||w===6;need.push(we?{o:f.eo,m:f.em,c:f.ec}:{o:f.wo,m:f.wm,c:f.wc})}
   const ps=genParse(f.sp,p,names),vk=ps.vk,rq=ps.rq,vac={};names.forEach(n=>vac[n]=new Set([...vk[n],...rq[n]]));const hr=f.hr,init=genPrevInit(p,names,hr),dows=days.map(d=>new Date(p.y,p.m-1,d).getDay());
-  for(const t of tmp.list){if(!tmN.has(t.n))continue;const n=t.n;days.forEach((d,i)=>{if(t.dw.has(dows[i])||t.ds.has(d)){if(!ps.mw[n])ps.mw[n]=new Set();if(!ps.fr[n])ps.fr[n]=new Map();ps.mw[n].add(d);if(t.role)ps.fr[n].set(d,t.role)}else vac[n].add(d)})}
+  {const cov={};for(const t of tmp.list){if(!tmN.has(t.n))continue;const c=cov[t.n]||(cov[t.n]=new Map());days.forEach((d,i)=>{if(t.ds.has(d))c.set(d,t.ds.get(d)||t.role);else if(t.dw.has(dows[i])&&!c.has(d))c.set(d,t.role)})}
+   for(const n in cov){if(!ps.mw[n])ps.mw[n]=new Set();if(!ps.fr[n])ps.fr[n]=new Map();days.forEach(d=>{if(cov[n].has(d)){ps.mw[n].add(d);if(cov[n].get(d))ps.fr[n].set(d,cov[n].get(d))}else vac[n].add(d)})}}
   names.forEach(n=>{if(!ps.mw[n])ps.mw[n]=new Set();if(!ps.fr[n])ps.fr[n]=new Map()});
   msg('⏳ 만드는 중…');
   busy(1);setTimeout(()=>{try{
