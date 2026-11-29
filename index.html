@@ -639,7 +639,7 @@ function genParse(txt,p,names){
   return{vk,rq,mw,fr,pf,sx,items,warn,skip}}
 function genPrev(){const el=$('#gprev');if(!el)return;const names=$('#gnames').value.split(/[\s,]+/).filter(Boolean),r=genParse($('#gsp').value,P(),names);el.textContent=(r.items.length?'인식: '+r.items.join(' · '):'')+(r.warn.length?'\n⚠️ '+r.warn.join('\n⚠️ '):'')+(r.skip.length?'\n다른 기간이라 건너뜀: '+r.skip.join(' / '):'')}
 function genSolve(c){
-  const{names,days,need,lo,lc,boss,vac,init,h52,hr,dows,mw,fr,goff}=c,pf=c.pf||{},rnd=()=>Math.random();
+  const{names,days,need,lo,lc,vac,init,h52,hr,dows,mw,fr,goff}=c,pf=c.pf||{},rnd=()=>Math.random(),noRest=!!c.ext&&!h52,boss=c.ext?'':c.boss;
   let best=null;const fl={},dg={};genSolve.diag=null;
   for(let it=0;it<1200;it++){
     const bp=rnd()*.55,st={};names.forEach(n=>st[n]={k:init.st[n]||0,o:0,m:0,c:0,w:0,p2:0,wh:init.wk[n]||0,wd:(init.wd||{})[n]||0,off:0,lc:!!init.cl[n],lo:false,oc:0});
@@ -647,8 +647,8 @@ function genSolve(c){
     for(let i=0;i<days.length&&!bad;i++){
       const d=days[i],rq=need[i],N=rq.o+rq.m+rq.c;
       if(dows[i]===1)names.forEach(n=>{st[n].wh=0;st[n].wd=0});
-      const av=names.filter(n=>!vac[n].has(d)),forced=new Set(av.filter(n=>st[n].wd>=6||(h52&&st[n].wh+hr>52)));
-      {const wi=(dows[i]+6)%7,Rm=7-wi,wkEnd=[];for(let j=i;j<days.length&&j<i+Rm;j++)wkEnd.push(days[j]);
+      const av=names.filter(n=>!vac[n].has(d)),forced=new Set(av.filter(n=>(!noRest&&st[n].wd>=6)||(h52&&st[n].wh+hr>52)));
+      if(!noRest){const wi=(dows[i]+6)%7,Rm=7-wi,wkEnd=[];for(let j=i;j<days.length&&j<i+Rm;j++)wkEnd.push(days[j]);
        if(wkEnd.length===Rm){const U=av.filter(n=>!forced.has(n)&&st[n].wd>=wi&&!wkEnd.some(x=>vac[n].has(x))&&!mw[n].has(d));const k=Math.ceil(U.length/Rm);
         U.sort((a,b)=>st[b].k-st[a].k+(rnd()-.5)*.8).slice(0,k).forEach(n=>forced.add(n))}}
       const fx=av.filter(n=>mw[n].has(d)&&!forced.has(n)).slice(0,N),NN=N-fx.length,frd={};fx.forEach(n=>{if(fr[n].has(d))frd[n]=fr[n].get(d)});
@@ -709,17 +709,20 @@ function genWhy(p,h52){const D=genSolve.diag;if(!D||!Object.keys(D.fl).length)re
   return L.join('\n')}
 function supTip(f){const a=[];if(f.h52)a.push('⏱️ 주 52시간 준수를 OFF');if(!f.ext)a.push('🚨 연장 리미트 해제를 ON');return a.length?'💡 지원필요를 줄이려면 '+a.join(' 또는 ')+'으로 바꿔서 다시 만들어 보세요.':''}
 function showRules(box,tip){if(!box)return;const li=[...document.querySelectorAll(box+' .wl li')].map(x=>x.textContent.trim()).filter(Boolean);if(!li.length)return;const sh=tip&&li.some(t=>/부족|지원필요/.test(t));showWhy(li.map(t=>'· '+t).join('\n')+(sh?'\n\n'+tip:''),'⚠️ 규칙 점검 '+li.length+'건 확인이 필요해요')}
+function busy(on){const o=$('#busyp');if(o)o.remove();if(!on)return;const el=document.createElement('div');el.id='busyp';el.className='fz gmm';el.style.zIndex=97;
+  el.innerHTML='<div class="rkbox" role="alertdialog" aria-live="polite" style="text-align:center"><div style="font-size:42px;display:inline-block;animation:bsy 1s linear infinite">⏳</div><h3 style="margin:8px 0 4px">스케쥴 만드는 중…</h3><p class="hint" style="margin:0">조건을 맞추느라 몇 초 걸릴 수 있어요. 잠시만 기다려 주세요.</p></div><style>@keyframes bsy{to{transform:rotate(360deg)}}</style>';
+  document.body.appendChild(el)}
 function showWhy(t,ttl){const o=$('#whyp');if(o)o.remove();const el=document.createElement('div');el.id='whyp';el.className='fz gmm';el.style.zIndex=96;
   el.innerHTML='<div class="rkbox" role="dialog" style="max-height:80vh;overflow:auto"><h3>'+esc(ttl||'⚠️ 스케줄을 못 만든 이유')+'</h3><p style="margin:0 0 12px;white-space:pre-line;text-align:left">'+esc(t)+'</p><div class="bar" style="justify-content:center"><button type="button" class="yny">확인</button></div></div>';
   document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.yny'))el.remove()})}
 /* 🚨 연장 리미트 해제: 빈자리를 오픈+4·마감+4(조기출근) 또는 +8(오마)로 메워요 */
-function genExt(out,cap,mon,boss){const tot={},log=[];
-  for(const x of out){x.n=x.n||{};x.cv={o:0,m:0,c:0};x.sh.m=0;const ex={};const key=(c,n)=>c+'|'+n,free=(c,n,h)=>!(h>=8&&n===boss)&&!x.n[key(c,n)]&&(ex[n]||0)+h<=cap,pick=(arr,c,h)=>arr.filter(n=>free(c,n,h)).sort((a,b)=>(tot[a]||0)-(tot[b]||0)+(Math.random()-.5)*.6)[0];
-    for(const k of ['o','c']){let m=x.sh[k];while(m>0){const a=pick(x.open,'open',4),b=pick(x.close.filter(n=>n!==a),'close',4);
-        if(a&&b){x.n[key('open',a)]='+4';x.n[key('close',b)]='+4(조기출근)';ex[a]=4;ex[b]=4;tot[a]=(tot[a]||0)+4;tot[b]=(tot[b]||0)+4;log.push(mon+'/'+x.d+' '+a+' 오픈+4 · '+b+' 마감+4(조기출근)')}
-        else if(cap>=8){const c=pick(x.open,'open',8)?'open':pick(x.close,'close',8)?'close':'';const w=c&&pick(x[c],c,8);if(!w)break;x.n[key(c,w)]='+8(오마)';ex[w]=8;tot[w]=(tot[w]||0)+8;log.push(mon+'/'+x.d+' '+w+' +8(오마)')}
-        else break;
-        x.sh[k]--;x.cv[k]++;m--}}}
+function genExt(out,cap,mon){const tot={},log=[];
+  for(const x of out){x.n=x.n||{};x.cv={o:0,m:0,c:0};const ex={};const key=(c,n)=>c+'|'+n,free=(c,n,h)=>!x.n[key(c,n)]&&(ex[n]||0)+h<=cap,pick=(arr,c,h)=>arr.filter(n=>free(c,n,h)).sort((a,b)=>(tot[a]||0)-(tot[b]||0)+(Math.random()-.5)*.6)[0];
+    /* 오픈·마감이 모자라면: 반대쪽 사람이 +8(오마)로 하루 종일 */
+    if(cap>=8)for(const [k,from] of [['o','close'],['c','open']]){while(x.sh[k]>0){const w=pick(x[from],from,8);if(!w)break;x.n[key(from,w)]='+8(오마)';ex[w]=8;tot[w]=(tot[w]||0)+8;log.push(mon+'/'+x.d+' '+w+' +8(오마)');x.sh[k]--;x.cv[k]++}}
+    /* 미들이 모자랄 때만: 오픈 +4 · 마감 +4(조기출근) */
+    while(x.sh.m>0){const a=pick(x.open,'open',4),b=pick(x.close.filter(n=>n!==a),'close',4);if(!a||!b)break;
+      x.n[key('open',a)]='+4';x.n[key('close',b)]='+4(조기출근)';ex[a]=4;ex[b]=4;tot[a]=(tot[a]||0)+4;tot[b]=(tot[b]||0)+4;log.push(mon+'/'+x.d+' '+a+' 오픈+4 · '+b+' 마감+4(조기출근)');x.sh.m--;x.cv.m++}}
   return log}
 /* 52시간 OFF일 때 마지막 수단: 규칙(클로픈·창민 마감 불가·주 7일 금지)은 지키고 못 채운 자리는 지원필요로 */
 function genForce(A,rq,st,lo,lc,boss){const R=()=>Math.random()-.5,pool=A.slice().sort((a,b)=>st[b].k-st[a].k+R()),op=[],mi=[],cl=[];
@@ -761,10 +764,10 @@ function genRun(){
   for(let d=p.s;d<=p.e;d++){days.push(d);const w=new Date(p.y,p.m-1,d).getDay(),we=w===0||w===6;need.push(we?{o:f.eo,m:f.em,c:f.ec}:{o:f.wo,m:f.wm,c:f.wc})}
   const ps=genParse(f.sp,p,names),vk=ps.vk,rq=ps.rq,vac={};names.forEach(n=>vac[n]=new Set([...vk[n],...rq[n]]));const hr=f.hr,init=genPrevInit(p,names,hr),dows=days.map(d=>new Date(p.y,p.m-1,d).getDay());
   msg('⏳ 만드는 중…');
-  setTimeout(()=>{
-    const r=genSolve({names,days,need,lo,lc,boss,vac,init,h52:f.h52,hr,dows,mw:ps.mw,fr:ps.fr,pf:ps.pf,goff:f.goff});
+  busy(1);setTimeout(()=>{try{
+    const r=genSolve({names,days,need,lo,lc,boss,vac,init,h52:f.h52,hr,dows,mw:ps.mw,fr:ps.fr,pf:ps.pf,goff:f.goff,ext:!!f.ext});if(r){const bo=r.out.filter(x=>x.open.includes(boss)).length,bm=r.out.filter(x=>x.mid.includes(boss)).length,bc=r.out.filter(x=>x.close.includes(boss)).length;r.bossDays=bo+bm+bc;r.bossOpen=bo;r.bossTxt='(미들 '+bm+' · 오픈 '+bo+(bc?' · 마감 '+bc:'')+')'}
     if(!r){const wy=genWhy(p,f.h52);msg('⚠️ 조건을 모두 지키는 스케줄을 찾지 못했어요.'+(wy?'\n'+wy:' 휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.'));showWhy(wy||'휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.');return}
-    const xlog=f.ext?genExt(r.out,f.extv||4,p.m,boss):[];
+    const xlog=f.ext?genExt(r.out,f.extv||4,p.m):[];
     snap();Object.keys(data).forEach(k=>delete data[k]);
     const sn={o:'오픈',m:'미들',c:'마감'};
     for(const x of r.out){
@@ -775,8 +778,8 @@ function genRun(){
     const nls=r.out.filter(x=>x.nl).map(x=>p.m+'/'+x.d+' '+[x.nl&1?'오픈':'',x.nl&2?'마감':''].filter(Boolean).join('·')+' 조장');const sl=r.out.filter(x=>x.sh.o+x.sh.m+x.sh.c>0).map(x=>p.m+'/'+x.d+' '+['o','m','c'].filter(k=>x.sh[k]).map(k=>sn[k]+x.sh[k]+'명').join(','));
     const unmet=[];for(const x of r.out)for(const n of names){if(!ps.mw[n].has(x.d))continue;const rl=ps.fr[n].get(x.d),w=x.open.includes(n)?'o':x.mid.includes(n)?'m':x.close.includes(n)?'c':'';if(!w||(rl&&rl!==w))unmet.push(n+' '+p.m+'/'+x.d+(rl?'('+({o:'오픈',m:'미들',c:'마감'}[rl])+')':'')+(w?' → 다른 자리':' → 못 넣음'))}
     const cnt=names.map(n=>n+' 오'+r.st[n].o+' 중'+r.st[n].m+' 마'+r.st[n].c+' 휴'+(days.length-r.st[n].w)).join('\n');
-    msg('✅ '+p.m+'월 '+p.s+'~'+p.e+'일 스케줄을 만들었어요. (주 52시간 '+(f.h52?'준수':'해제')+') '+(boss?boss+' 출근 '+r.bossDays+'일(미들 '+(r.bossDays-r.bossOpen)+' · 오픈 '+r.bossOpen+'). ':'')+(sl.length?'\n지원필요: '+sl.join(' / ')+(supTip(f)?'\n'+supTip(f):''):'\n지원필요 없음')+(xlog.length?'\n🚨 연장 배정: '+xlog.join(' / '):'')+(nls.length?'\n⚠️ 조장 없이 배정된 날: '+nls.join(' / ')+' (그 칸에 조장급지원필요로 적었어요)':'')+'\n'+cnt+(unk.length?'\n※ 명단에 없는 이름: '+unk.join(', '):'')+(ps.warn.length?'\n⚠️ 특이사항 확인: '+ps.warn.join(' / '):'')+(unmet.length?'\n⚠️ 반영 못한 근무 요청: '+unmet.join(', ')+' (규칙·휴가와 겹쳐요)':''));
-  },30)}
+    msg('✅ '+p.m+'월 '+p.s+'~'+p.e+'일 스케줄을 만들었어요. (주 52시간 '+(f.h52?'준수':'해제')+') '+(boss?boss+' 출근 '+r.bossDays+'일'+r.bossTxt+'. ':'')+(sl.length?'\n지원필요: '+sl.join(' / ')+(supTip(f)?'\n'+supTip(f):''):'\n지원필요 없음')+(xlog.length?'\n🚨 연장 배정: '+xlog.join(' / '):'')+(nls.length?'\n⚠️ 조장 없이 배정된 날: '+nls.join(' / ')+' (그 칸에 조장급지원필요로 적었어요)':'')+'\n'+cnt+(unk.length?'\n※ 명단에 없는 이름: '+unk.join(', '):'')+(ps.warn.length?'\n⚠️ 특이사항 확인: '+ps.warn.join(' / '):'')+(unmet.length?'\n⚠️ 반영 못한 근무 요청: '+unmet.join(', ')+' (규칙·휴가와 겹쳐요)':''));
+  }finally{busy(0)}},80)}
 $('#genGo').onclick=()=>gate(()=>{const p=P();const has=Object.values(data).some(r=>Object.values(r).some(v=>v&&(typeof v!=='object'||Object.keys(v).length)));if(has)askYN(plbl()+' 기간에 입력된 내용이 모두 새로 바뀝니다. 계속할까요?',genRun);else genRun()});
 $('#genClr').onclick=()=>gate(()=>askYN(plbl()+' 기간을 지우시겠습니까?',()=>{snap();Object.keys(data).forEach(k=>delete data[k]);save();draw();$('#genMsg').textContent='🧹 '+plbl()+' 기간을 지웠어요.'}));
 $('#genCopy').onclick=()=>gate(()=>{const num=k=>{const m=/(\d+)-(\d+)-(\d)/.exec(k);return m?(+m[1])*100+(+m[2])+(+m[3])/10:0};const cur=num(GK);const ks=Object.keys(GENS).filter(k=>k!==GK&&GENS[k]).sort((a,b)=>num(a)-num(b));const pk=ks.filter(k=>num(k)<cur).pop()||ks.pop();const m=$('#genMsg');if(!pk){m.textContent='불러올 이전 설정이 없어요.';return}let f={};try{f=JSON.parse(GENS[pk])}catch(e){}genFill(Object.assign({},GZERO,f,{sp:''}));genSaveForm();genHead();m.textContent='📋 '+pk.slice(4).replace(/-(\d)$/,' ($1반월)')+' 설정을 불러왔어요. (특이사항은 비워 뒀어요)'});
@@ -1929,15 +1932,15 @@ function sbGen(p,f){
   for(let d=p.s;d<=p.e;d++){days.push(d);const w=new Date(p.y,p.m-1,d).getDay(),we=w===0||w===6;need.push(we?{o:f.eo,m:f.em,c:f.ec}:{o:f.wo,m:f.wm,c:f.wc})}
   const ps=genParse(f.sp,p,names),vk=ps.vk,vac={};names.forEach(n=>vac[n]=new Set([...vk[n],...ps.rq[n]]));
   const hr=f.hr,init=genPrevInit(p,names,hr),dows=days.map(d=>new Date(p.y,p.m-1,d).getDay());
-  const r=genSolve({names,days,need,lo,lc,boss,vac,init,h52:f.h52,hr,dows,mw:ps.mw,fr:ps.fr,pf:ps.pf,goff:f.goff});
+  const r=genSolve({names,days,need,lo,lc,boss,vac,init,h52:f.h52,hr,dows,mw:ps.mw,fr:ps.fr,pf:ps.pf,goff:f.goff,ext:!!f.ext});if(r){const bo=r.out.filter(x=>x.open.includes(boss)).length,bm=r.out.filter(x=>x.mid.includes(boss)).length,bc=r.out.filter(x=>x.close.includes(boss)).length;r.bossDays=bo+bm+bc;r.bossOpen=bo;r.bossTxt='(미들 '+bm+' · 오픈 '+bo+(bc?' · 마감 '+bc:'')+')'}
   if(!r){const wy=genWhy(p,f.h52);showWhy(wy||'휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.');return{err:'⚠️ 조건을 모두 지키는 스케줄을 찾지 못했어요.'+(wy?'\n'+wy:' 휴가·신청 휴무가 겹치거나 조장 가능 인원이 부족한지 확인해 주세요.')}}
-  const xlog=f.ext?genExt(r.out,f.extv||4,p.m,boss):[];
+  const xlog=f.ext?genExt(r.out,f.extv||4,p.m):[];
   const sn={o:'오픈',m:'미들',c:'마감'},od=a=>a.slice().sort((x,y)=>names.indexOf(x)-names.indexOf(y)),rows=[];
   for(const x of r.out)rows.push({d:x.d,off:od(x.off).map(n=>ps.sx[n]&&ps.sx[n].has(x.d)?n+ps.sx[n].get(x.d):vk[n].has(x.d)?n+'휴':n),open:od(x.open),mid:od(x.mid),close:od(x.close),sh:x.sh,nl:x.nl||0,cv:x.cv||{},n:x.n||{}});
   const sl=r.out.filter(x=>x.sh.o+x.sh.m+x.sh.c>0).map(x=>p.m+'/'+x.d+' '+['o','m','c'].filter(k=>x.sh[k]).map(k=>sn[k]+x.sh[k]+'명').join(','));
   const nls=r.out.filter(x=>x.nl).map(x=>p.m+'/'+x.d+' '+[x.nl&1?'오픈':'',x.nl&2?'마감':''].filter(Boolean).join('·')+' 조장');
   const unmet=[];for(const x of r.out)for(const n of names){if(!ps.mw[n].has(x.d))continue;const rl=ps.fr[n].get(x.d),w=x.open.includes(n)?'o':x.mid.includes(n)?'m':x.close.includes(n)?'c':'';if(!w||(rl&&rl!==w))unmet.push(n+' '+p.m+'/'+x.d+(w?' → 다른 자리':' → 못 넣음'))}
-  const msg='✅ '+p.m+'월 '+p.s+'~'+p.e+'일 연습 스케줄이에요. (주 52시간 '+(f.h52?'준수':'해제')+') '+(names.includes(boss)?boss+' 출근 '+r.bossDays+'일(미들 '+(r.bossDays-r.bossOpen)+' · 오픈 '+r.bossOpen+')':'')+(sl.length?'\n지원필요: '+sl.join(' / ')+(supTip(f)?'\n'+supTip(f):''):'\n지원필요 없음')+(xlog.length?'\n🚨 연장 배정: '+xlog.join(' / '):'')+(nls.length?'\n⚠️ 조장 없이 배정된 날: '+nls.join(' / '):'')+(ps.items.length?'\n📝 반영한 특이사항: '+ps.items.join(' · '):'')+(ps.warn.length?'\n⚠️ 특이사항 확인: '+ps.warn.join(' / '):'')+(unmet.length?'\n⚠️ 반영 못한 근무 요청: '+unmet.join(', '):'');
+  const msg='✅ '+p.m+'월 '+p.s+'~'+p.e+'일 연습 스케줄이에요. (주 52시간 '+(f.h52?'준수':'해제')+') '+(names.includes(boss)?boss+' 출근 '+r.bossDays+'일'+r.bossTxt:'')+(sl.length?'\n지원필요: '+sl.join(' / ')+(supTip(f)?'\n'+supTip(f):''):'\n지원필요 없음')+(xlog.length?'\n🚨 연장 배정: '+xlog.join(' / '):'')+(nls.length?'\n⚠️ 조장 없이 배정된 날: '+nls.join(' / '):'')+(ps.items.length?'\n📝 반영한 특이사항: '+ps.items.join(' · '):'')+(ps.warn.length?'\n⚠️ 특이사항 확인: '+ps.warn.join(' / '):'')+(unmet.length?'\n⚠️ 반영 못한 근무 요청: '+unmet.join(', '):'');
   const cnt=names.map(n=>({n,o:r.st[n].o,m:r.st[n].m,c:r.st[n].c,f:days.length-r.st[n].w}));
   return{rows,msg,cnt,names,lo,lc,need,days}}
 function sbTables(p,res){
@@ -2010,7 +2013,7 @@ function openSandbox(){
   const rd=()=>({names:$('#sbn').value,wo:+$('#sbwo').value||0,wm:+$('#sbwm').value||0,wc:+$('#sbwc').value||0,eo:+$('#sbeo').value||0,em:+$('#sbem').value||0,ec:+$('#sbec').value||0,lo:$('#sblo').value,lc:$('#sblc').value,sp:$('#sbsp').value,goff:+$('#sbgo2').value||0,h52:$('#sb52').classList.contains('on'),hr:+$('#sbhr').value||8,ext:$('#sbext').classList.contains('on')?1:0,extv:+$('#sbextv').value||4});
   const keep=()=>{try{localStorage.setItem('sbf',JSON.stringify(rd()))}catch(e){}};
   function run(){keep();const p=sbPer(+$('#sby').value||cur.y,+$('#sbmo').value,$('#sbh').value),o=$('#sbres');o.innerHTML='<p class="hint">⏳ 만드는 중…</p>';
-    setTimeout(()=>{const r=sbGen(p,rd());o.innerHTML=r.err?'<div class="sbmsg">'+esc(r.err)+'</div>':'<div class="sbmsg">'+esc(r.msg)+'</div>'+sbTables(p,r);if(!r.err){sbZoom();showRules('#sbres',supTip(rd()))}const bx=o.closest('.sbbox'),tg=r.err?o:($('#sbgrid')&&$('#sbgrid').previousElementSibling)||o;if(bx)bx.scrollTo({top:Math.max(0,bx.scrollTop+tg.getBoundingClientRect().top-bx.getBoundingClientRect().top-8),behavior:'smooth'})},30)}
+    busy(1);setTimeout(()=>{try{const r=sbGen(p,rd());o.innerHTML=r.err?'<div class="sbmsg">'+esc(r.err)+'</div>':'<div class="sbmsg">'+esc(r.msg)+'</div>'+sbTables(p,r);if(!r.err){sbZoom();showRules('#sbres',supTip(rd()))}const bx=o.closest('.sbbox'),tg=r.err?o:($('#sbgrid')&&$('#sbgrid').previousElementSibling)||o;if(bx)bx.scrollTo({top:Math.max(0,bx.scrollTop+tg.getBoundingClientRect().top-bx.getBoundingClientRect().top-8),behavior:'smooth'})}finally{busy(0)}},80)}
   const sbInfo=()=>{const ns=$('#sbn').value.split(/[\s,]+/).filter(Boolean);$('#sbcnt').textContent=ns.length?'('+ns.length+'명)':'';const pv=$('#sbprev');if(!pv)return;const p=sbPer(+$('#sby').value||cur.y,+$('#sbmo').value,$('#sbh').value),r=genParse($('#sbsp').value,p,ns);pv.textContent=(r.items.length?'인식: '+r.items.join(' · '):'')+(r.warn.length?'\n⚠️ '+r.warn.join('\n⚠️ '):'')+(r.skip.length?'\n다른 기간이라 건너뜀: '+r.skip.join(' / '):'')};
   sbInfo();el.addEventListener('input',()=>{keep();sbInfo()});el.addEventListener('change',sbInfo);
   el.addEventListener('click',e=>{const t=e.target;
