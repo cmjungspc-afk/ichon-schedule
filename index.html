@@ -271,10 +271,10 @@ body:not(.unl) #genc>*:not(#sbBtn):not(#attBtn):not(#attHint):not(#attBtn2):not(
   <h2>🗓️ 스케줄 자동 생성</h2>
   <div class="gper"><b>📅 만들 기간 고르기</b><div class="gperr"><div><label for="gy">연도</label><input id="gy" type="number"></div><div><label for="gm">월</label><select id="gm"></select></div><div><label for="gh">기간</label><select id="gh"><option value="1">1일 ~ 15일</option><option value="2">16일 ~ 말일</option></select></div></div><div class="hint" style="margin:4px 0 0">선택한 기간: <b id="genper"></b> · 근무표도 이 기간으로 바뀌어요</div></div>
   <div class="gf" hidden><label for="gnames">인원 <small id="gcnt"></small></label><input id="gnames" placeholder="이름을 공백으로 구분"></div>
-  <div class="gslots"><b>평일</b><span>오픈<input type="number" min="0" max="9" id="gwo" class="gni"></span><span>미들<input type="number" min="0" max="9" id="gwm" class="gni"></span><span>마감<input type="number" min="0" max="9" id="gwc" class="gni"></span></div>
+  <div class="gslots gyb"><b>평일</b><span>오픈<input type="number" min="0" max="9" id="gwo" class="gni"></span><span>미들<input type="number" min="0" max="9" id="gwm" class="gni"></span><span>마감<input type="number" min="0" max="9" id="gwc" class="gni"></span></div>
   <div class="gslots"><button type="button" class="sec tog" id="govBtn">📅 세부 날짜 설정 (금요일처럼 바쁜 날)</button></div>
   <div class="gf" id="govBox" hidden><p class="hint" style="margin:0 0 4px">평일·주말 기본 인원과 다르게 만들 날을 추가하세요. <b>요일</b>(예: 금)을 켜고 그 요일의 오픈·미들·마감 인원을 넣어요. 요일이 겹치면 아래쪽 줄이 우선이에요. 추가하면 아래 <b>포지션 세부 설정</b>에도 그 요일 칸이 생겨요.</p><div id="govRows"></div><button type="button" class="sec" id="govAdd">＋ 날짜/요일 추가</button></div>
-  <div class="gslots"><b>주말</b><span>오픈<input type="number" min="0" max="9" id="geo" class="gni"></span><span>미들<input type="number" min="0" max="9" id="gem" class="gni"></span><span>마감<input type="number" min="0" max="9" id="gec" class="gni"></span></div>
+  <div class="gslots gyb"><b>주말</b><span>오픈<input type="number" min="0" max="9" id="geo" class="gni"></span><span>미들<input type="number" min="0" max="9" id="gem" class="gni"></span><span>마감<input type="number" min="0" max="9" id="gec" class="gni"></span></div>
   <div class="gf" hidden><label for="glo">오픈 조장 가능 (매일 오픈에 1명 이상)</label><input id="glo"></div>
   <div class="gf" hidden><label for="glc">마감 조장 가능 (매일 마감에 1명 이상)</label><input id="glc"></div>
   <button type="button" class="sec tog" id="gpBtn">🧩 포지션 세부 설정 (조장·서브·홀·포스·음료)</button>
@@ -2077,8 +2077,8 @@ function openSandbox(){
   el.innerHTML='<div class="sbbox" role="dialog" aria-label="나만의 스케쥴표"><button type="button" class="fzx gx" aria-label="닫기">✕</button><h3>🎨 나만의 스케쥴표</h3><p class="hint">실제 생성기와 똑같은 규칙으로 만들어 봐요. 연습용이라 진짜 스케쥴표에는 저장되지 않아요.</p>'
    +'<div class="sbper"><input id="sby" type="number" value="'+cur.y+'"><select id="sbmo">'+[1,2,3,4,5,6,7,8,9,10,11,12].map(i=>'<option value="'+i+'"'+(i===cur.m?' selected':'')+'>'+i+'월</option>').join('')+'</select><select id="sbh"><option value="1"'+(cur.h==='1'?' selected':'')+'>1~15일</option><option value="2"'+(cur.h==='2'?' selected':'')+'>16~말일</option></select></div>'
    +'<div class="gf"><label for="sbn">인원 <small id="sbcnt"></small></label><input id="sbn" placeholder="이름을 공백으로 구분" value="'+esc(f.names)+'"></div>'
-   +'<div class="gslots"><b>평일</b><span>오픈'+ni('sbwo',f.wo)+'</span><span>미들'+ni('sbwm',f.wm)+'</span><span>마감'+ni('sbwc',f.wc)+'</span></div>'
-   +'<div class="gslots"><b>주말</b><span>오픈'+ni('sbeo',f.eo)+'</span><span>미들'+ni('sbem',f.em)+'</span><span>마감'+ni('sbec',f.ec)+'</span></div>'
+   +'<div class="gslots gyb"><b>평일</b><span>오픈'+ni('sbwo',f.wo)+'</span><span>미들'+ni('sbwm',f.wm)+'</span><span>마감'+ni('sbwc',f.wc)+'</span></div>'
+   +'<div class="gslots gyb"><b>주말</b><span>오픈'+ni('sbeo',f.eo)+'</span><span>미들'+ni('sbem',f.em)+'</span><span>마감'+ni('sbec',f.ec)+'</span></div>'
    +'<div class="gf"><label for="sblo">오픈 조장 가능 (매일 오픈에 1명 이상)</label><input id="sblo" value="'+esc(f.lo)+'"></div>'
    +'<div class="gf"><label for="sblc">마감 조장 가능 (매일 마감에 1명 이상)</label><input id="sblc" value="'+esc(f.lc)+'"></div>'
    +'<div class="gf"><label for="sbsp">📝 특이사항 (대충 적어도 자동 인식해서 반영해요)</label><textarea id="sbsp" rows="5" placeholder="ex) 유진 12/16~20 휴가&#10;ex) 12월 5일 은주 휴무&#10;ex) 지윤 12일 출근&#10;ex) 예지 14일 마감">'+esc(f.sp||'')+'</textarea>'
@@ -2548,7 +2548,7 @@ html.lk,html.lk body{overflow:hidden!important;overscroll-behavior:none}body.lkb
 #crew .capsum .cs{white-space:nowrap}#crew .capsum .cs b{display:inline!important;font-size:11px!important}#crew .capbtn{box-shadow:none!important;white-space:nowrap}
 .ovr .ovd{width:96px;min-height:34px;font-size:14px}.ovr .ovn{font-size:13px;white-space:nowrap}.ovr .gni{width:40px!important}
 #govBtn,#govBtn.on{background:linear-gradient(#ffe45c,#ffc933)!important;color:#5a3d00!important;border-color:#8a5a00!important}
-#govBox{background:#fff3b8!important;border:2px solid #e0a800!important;border-radius:14px!important;padding:10px!important}#govBox .tmr{background:#fffbe0;border-color:#e0b100}#govBox .hint{color:#6b4a00}#govBox .tmb.on{background:#f5a300;border-color:#8a5a00;color:#fff}#govAdd{background:linear-gradient(#ffe45c,#ffc933)!important;color:#5a3d00!important;border-color:#8a5a00!important}
+html body .gslots.gyb{background:#fff3b8!important;border:2px solid #e0a800!important;border-radius:14px!important;padding:10px 12px!important;margin:8px 0!important}html body .gslots.gyb,html body .gslots.gyb b,html body .gslots.gyb span{color:#5a3d00!important}#govBox{background:#fff3b8!important;border:2px solid #e0a800!important;border-radius:14px!important;padding:10px!important}#govBox .tmr{background:#fffbe0;border-color:#e0b100}#govBox .hint{color:#6b4a00}#govBox .tmb.on{background:#f5a300;border-color:#8a5a00;color:#fff}#govAdd{background:linear-gradient(#ffe45c,#ffc933)!important;color:#5a3d00!important;border-color:#8a5a00!important}
 </style>
 <script>
 (function(){
