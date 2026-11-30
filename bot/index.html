@@ -820,7 +820,14 @@ function plDerive(){/* 회사 기준: 원가 = 제상품원가 = 본사·식유�
   PL.items[a]={...PL.items[a],name:'실금액',label:'본사·식유통·직사입 실금액',parent:'제상품원가',lv:2};
   PL.items.splice(a,0,{name:'제상품원가',label:'제상품원가(원가)',parent:'매출원가',lv:1});
   PL.v=PL.v.map(r=>{const x=[...r];x.splice(a,0,r[a]+r[b]);return x});
-  for(const it of PL.items)if(it.name==='출하마진변경'){it.parent='제상품원가';it.lv=2}}
+  for(const it of PL.items)if(it.name==='출하마진변경'){it.parent='제상품원가';it.lv=2}
+  /* 실금액을 본사 출하분 / 점포 구매분(식유통·직사입·주류)으로 나눠 보기 */
+  const ix=n=>PL.items.findIndex(x=>x.name===n);const add=(name,label,parts)=>{const I=parts.map(ix);if(I.some(i=>i<0))return;PL.items.push({name,label,parent:'실금액',lv:3});PL.v=PL.v.map(r=>{const vs=I.map(i=>r[i]);return [...r,vs.some(v=>v==null)?null:vs.reduce((a,b)=>a+b,0)]})};
+  add('본사출하분','본사 출하분 (제품·상품·본사원료·재료)',['제품','상품','본사원료','본사재료']);
+  add('점포구매분','점포 구매분 (식유통·직사입·주류)',['점포원료','점포재료']);
+  /* 정식 손익이 없는 달(점장 마감표로 넣은 달)은 월말 진행 실적의 식유통·직사입·주류로 나눔. 재고 증감은 본사 출하분 쪽에 포함 */
+  if(PG&&PG.weekly){const w=PG.weekly.filter(x=>x.final).pop(),k=w?PL.months.indexOf(w.report_date.slice(0,7)):-1,iB=ix('본사출하분'),iS=ix('점포구매분'),iR=ix('실금액');
+    if(k>=0&&iB>=0&&iS>=0&&PL.v[k][iB]==null&&PL.v[k][iR]!=null){const st=(w.food+w.direct+w.liquor)*1000;PL.v[k][iS]=st;PL.v[k][iB]=PL.v[k][iR]-st}}}
 const PLKEY=['순매출액','제상품원가','매출원가','제조기사','일반관리비','인건비','제조지원','임차료','소모품비','지급수수료','기타경비','물류비','점포이익'];
 const plIdx=n=>PL.items.findIndex(x=>x.name===n||norm(x.name)===norm(n));
 function plSum(i,m0,m1){let s=0,c=0,miss=0;PL.months.forEach((m,k)=>{if(m>=m0&&m<=m1){const x=PL.v[k][i];if(x==null)miss++;else s+=x;c++}});return c&&!miss?s:null}/* 값이 빈 달(11월 본부경비 등)이 끼면 '-' */
@@ -850,7 +857,8 @@ function localPL(q){
     const r1=v=>v==null?null:Math.round(v*10)/10,dp=x.ratio_cur!=null&&x.ratio_prev!=null?r1(x.ratio_cur-x.ratio_prev):null;
     const gc=v=>v==null?'':plGood(x.name,v);const ppS=v=>v==null?'-':(v>0?'+':'')+v.toFixed(1)+'%p';
     const miss=x.cur==null?`<p class="s" style="color:#b5542f">11월은 점장 마감표 기준이라 <b>${esc(x.label||x.name)}</b> 항목이 없어요. 정식 11월 손익이 나오면 채워져요. (10월까지 보려면 월 버튼에서 10월 이하를 골라 주세요)</p>`:'';
-    let h=miss+STAMP(dp==null?'flat':Math.abs(dp)<0.1?'flat':plGood(x.name,dp)==='up'?'good':'bad')+`<p class="it-t">${esc(per)} · <b>${esc(x.label||x.name)}</b></p>
+    const wk=(PG&&PG.weekly||[]).filter(w=>w.final);const extra=x.name==='점포구매분'&&wk.length?`<p class="s">손익표에는 식유통·직사입이 '점포원료' 한 줄로 합쳐져 있어서, 월별로 따로 나눠 볼 수는 없어요. 월말 보고에 적어 주신 달만 나눠 보여요 → ${wk.map(w=>`<b>${+w.report_date.slice(5,7)}월</b> 식유통 ${k1(w.food*1000)} · 직사입 ${k1(w.direct*1000)} · 주류 ${k1(w.liquor*1000)}천원`).join(' / ')}</p>`:x.name==='본사출하분'?'<p class="s">본사 출하분 = 제품 + 상품 + 본사원료 + 본사재료 (출하마진 빼기 전). 점장 마감표로 넣은 달은 실금액에서 식유통·직사입·주류를 뺀 값이라 재고 증감이 여기에 들어가 있어요.</p>':x.name==='소모품비'?'<p class="s">손익표의 소모품비는 26년 들어 전부 \'점포 매입\' 한 줄로만 잡혀 있어서 본사·식유통·직사입으로 나눠 볼 수 없어요. 나눠 보려면 기획에서 받는 소모품 원가 자료가 필요해요.</p>':'';
+    let h=miss+extra+STAMP(dp==null?'flat':Math.abs(dp)<0.1?'flat':plGood(x.name,dp)==='up'?'good':'bad')+`<p class="it-t">${esc(per)} · <b>${esc(x.label||x.name)}</b></p>
       <div class="rks"><div class="rk"><span>${rl} (26년)</span><b>${x.ratio_cur==null?'-':x.ratio_cur+'%'}</b><em>금액 ${cell(x.cur)}</em></div>
       <div class="rk"><span>${rl} (25년 같은 ${m0&&m0===m1?'달':'기간'})</span><b>${x.ratio_prev??'-'}%</b><em>금액 ${cell(x.prev)}</em></div>
       <div class="rk"><span>차이</span><b class="${gc(dp)}">${ppS(dp)}</b><em>금액 <span class="${gc(x.diff)}">${x.diff==null?'-':esc(dWon(x.diff))}</span>${x.yoy!=null&&x.prev>0&&x.cur>=0?` (${x.yoy>=0?'+':''}${x.yoy}%)`:''}</em></div></div>
@@ -1010,7 +1018,7 @@ function plItemBar(it){const el=$('#plItem');const stop=PLROWS.findIndex(x=>x[0]
   const key=r=>r[1].length===1?r[1][0]:r[0];const b=(v,l)=>`<button type="button" class="sb" data-pli="${esc(v)}" aria-pressed="${v===it}">${esc(l)}</button>`;
   const ic=PLROWS.findIndex(x=>x[0]==='점포비용'),ik=PLROWS.findIndex(x=>x[0]==='기타'),io=PLROWS.findIndex(x=>x[0]==='점포영업외수지');
   const CORE=[['','요약'],['제상품원가','원가'],['인건비','인건비'],['소모품비','소모품비'],['점포이익','점포이익']];
-  const G=[['매출원가',PLROWS.slice(1,ic).map(r=>[key(r),r[0]])],['점포비용',PLROWS.slice(ic,ik+1).map(r=>[key(r),r[0]])],['기타 세부',PLROWS.slice(ik+1,io).map(r=>[key(r),r[0]])],['영업외',PLROWS.slice(io,stop).map(r=>[key(r),r[0]])]];
+  const G=[['매출원가',(()=>{const L=PLROWS.slice(1,ic).map(r=>[key(r),r[0]]);const k=L.findIndex(x=>x[0]==='실금액');L.splice(k+1,0,['본사출하분','└ 본사 출하분'],['점포구매분','└ 식유통·직사입']);return L})()],['점포비용',PLROWS.slice(ic,ik+1).map(r=>[key(r),r[0]])],['기타 세부',PLROWS.slice(ik+1,io).map(r=>[key(r),r[0]])],['영업외',PLROWS.slice(io,stop).map(r=>[key(r),r[0]])]];
   if(UI.plGrp==null){const g=G.find(([n,L])=>it&&!CORE.some(c=>c[0]===it)&&L.some(x=>x[0]===it));UI.plGrp=g?g[0]:''}
   const open=G.find(g=>g[0]===UI.plGrp);
   el.innerHTML=`<div class="plcore"><span class="pigl">핵심</span>${CORE.map(([v,l])=>b(v,l)).join('')}</div>`+
