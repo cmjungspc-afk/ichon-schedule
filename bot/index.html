@@ -1620,7 +1620,7 @@ new ResizeObserver(drawHours).observe($('#hr'));
   }
   initPLSheet();
   decorate();
-  showView(location.hash.slice(1)||'prog');
+  showView('closed');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 }).catch(()=>{$('#warn').textContent='데이터를 불러오지 못했어요.'})}
 
 
