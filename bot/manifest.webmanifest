@@ -1,6 +1,8 @@
 {
+ "id": "/ichon-schedule/bot/",
  "name": "이촌봇",
  "short_name": "이촌봇",
+ "description": "PC이촌점 매출·로스·손익",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
@@ -19,6 +21,12 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
   }
  ]
 }
