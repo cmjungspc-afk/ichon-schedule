@@ -484,6 +484,17 @@ html.dark .togb{background:#4f6e3a!important;border-color:#a9c98f!important;box-
 .instb::before{filter:brightness(0) invert(1)}
 @keyframes instpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.instb{animation:none}}
+
+.plcore{display:flex;flex-wrap:nowrap;gap:5px;align-items:center;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;margin-bottom:4px}
+.plcore .sb{flex:none;font-size:14px!important;min-height:36px!important;padding:4px 11px!important;white-space:nowrap}
+.plcore .pigl,.plgrp .pigl{min-width:auto;margin-right:2px;flex:none}
+.plgrp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.plgrp .sb.grp{font-size:14px!important;min-height:36px!important;padding:4px 12px!important;background:#eef6e6;border-color:#6f9650}
+.plgrp .sb.grp i{font-style:normal;font-size:12px;color:#3f5f2c}
+.plgrp .sb.grp[aria-pressed="true"]{background:#6f9650!important;color:#fff!important}.plgrp .sb.grp[aria-pressed="true"] i{color:#fff}
+.plsub{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;padding:8px 10px;border:2.5px solid #6f9650;border-radius:16px;background:rgba(111,150,80,.08)}
+.plsub .sb{font-size:14px!important;min-height:36px!important;padding:4px 11px!important}
+html.dark .plgrp .sb.grp{background:#2c3a24}
 .lock{position:fixed;inset:0;z-index:9999;background:#f3ead9;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
 .lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc>*{max-width:100%}.lockc p{width:100%;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
@@ -995,13 +1006,18 @@ function plAll(m0,m1){const p0=(+m0.slice(0,4)-1)+m0.slice(4),p1=(+m1.slice(0,4)
   const head='<tr><th>항목</th><th class="n">금년</th><th class="n">매출비</th><th class="n">전년</th><th class="n">매출비</th><th class="n">증감액</th><th class="n">비중 증감</th></tr>';
   return `<div class="plall"><p class="sixt">전체 항목 <span>단위 천원 · 행을 누르면 월별 추이가 나와요</span></p><div class="scroll"><table class="pls">${head}${rows.map(tr).join('')}</table></div>
    <details class="plmore"><summary>점포이익 아래 (본부경비·사업부이익·영업이익) 보기</summary><div class="scroll"><table class="pls">${head}${more.map(tr).join('')}</table></div></details></div>`}
-function plItemBar(it){const el=$('#plItem');const stop=PLROWS.findIndex(x=>x[0]==='점포이익');const R=PLROWS.slice(1,stop+1);
+function plItemBar(it){const el=$('#plItem');const stop=PLROWS.findIndex(x=>x[0]==='점포이익');
   const key=r=>r[1].length===1?r[1][0]:r[0];const b=(v,l)=>`<button type="button" class="sb" data-pli="${esc(v)}" aria-pressed="${v===it}">${esc(l)}</button>`;
-  const G=[['핵심',[['','요약'],['제상품원가','원가'],['인건비','인건비'],['소모품비','소모품비'],['점포이익','점포이익']]],['매출원가',R.slice(0,5)],['점포비용',null],['기타 세부',null],['영업외',null]];
   const ic=PLROWS.findIndex(x=>x[0]==='점포비용'),ik=PLROWS.findIndex(x=>x[0]==='기타'),io=PLROWS.findIndex(x=>x[0]==='점포영업외수지');
-  G[1][1]=PLROWS.slice(1,ic).map(r=>[key(r),r[0]]);G[2][1]=PLROWS.slice(ic,ik+1).map(r=>[key(r),r[0]]);G[3][1]=PLROWS.slice(ik+1,io).map(r=>[key(r),r[0]]);G[4][1]=PLROWS.slice(io,stop).map(r=>[key(r),r[0]]);
-  el.innerHTML=G.map(([g,L])=>`<div class="pig"><span class="pigl">${g}</span>${L.map(([v,l])=>b(v,l)).join('')}</div>`).join('');
-  if(!el._pb){el._pb=1;el.addEventListener('click',e=>{const x=e.target.closest('[data-pli]');if(!x)return;UI.plItem=x.dataset.pli;renderPL()})}}
+  const CORE=[['','요약'],['제상품원가','원가'],['인건비','인건비'],['소모품비','소모품비'],['점포이익','점포이익']];
+  const G=[['매출원가',PLROWS.slice(1,ic).map(r=>[key(r),r[0]])],['점포비용',PLROWS.slice(ic,ik+1).map(r=>[key(r),r[0]])],['기타 세부',PLROWS.slice(ik+1,io).map(r=>[key(r),r[0]])],['영업외',PLROWS.slice(io,stop).map(r=>[key(r),r[0]])]];
+  if(UI.plGrp==null){const g=G.find(([n,L])=>it&&!CORE.some(c=>c[0]===it)&&L.some(x=>x[0]===it));UI.plGrp=g?g[0]:''}
+  const open=G.find(g=>g[0]===UI.plGrp);
+  el.innerHTML=`<div class="plcore"><span class="pigl">핵심</span>${CORE.map(([v,l])=>b(v,l)).join('')}</div>`+
+   `<div class="plgrp"><span class="pigl">더 보기</span>${G.map(([g])=>`<button type="button" class="sb grp" data-plg="${esc(g)}" aria-pressed="${g===UI.plGrp}">${esc(g)} <i>${g===UI.plGrp?'▲':'▼'}</i></button>`).join('')}</div>`+
+   (open?`<div class="plsub"><span class="pigl">${esc(open[0])}</span>${open[1].map(([v,l])=>b(v,l)).join('')}</div>`:'');
+  if(!el._pb){el._pb=1;el.addEventListener('click',e=>{const g=e.target.closest('[data-plg]');if(g){UI.plGrp=UI.plGrp===g.dataset.plg?'':g.dataset.plg;plItemBar(UI.plItem);return}
+    const x=e.target.closest('[data-pli]');if(!x)return;UI.plItem=x.dataset.pli;renderPL()})}}
 const PLITEMS=[['','요약'],['제상품원가','원가'],['인건비','인건비'],['소모품비','소모품비'],['점포이익','점포이익'],['제조기사','제조기사'],['제조지원','제조지원'],['임차료','임차료'],['지급수수료','지급수수료'],['물류비','물류비'],['전력비','전력비']];
 let plBound=false;function renderPL(){if(!PL)return;if(!plBound&&$('#plMain').addEventListener){plBound=true;$('#plMain').addEventListener('click',e=>{const r=e.target.closest('[data-pli]');if(!r)return;UI.plItem=r.dataset.pli;renderPL();try{$('#plMain').scrollIntoView({behavior:'smooth',block:'start'})}catch(err){}})}const ms=PL.months.filter(m=>m.startsWith('2026')),last=+ms[ms.length-1].slice(5);const v=UI.pl,it=UI.plItem;
   const o=[['ytd',`누적 1~${last}월`]];for(let m=last;m>=1;m--)o.push([String(m),`${m}월`]);
