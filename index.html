@@ -269,7 +269,7 @@ body:not(.unl) #genc>*:not(#sbBtn):not(#attBtn):not(#attHint):not(#attBtn2):not(
   <div id="genBody" hidden>
   <div class="gphd"><b>🗓️ 스케줄 자동 생성</b><button type="button" id="gpx">✕ 닫기</button></div>
   <h2>🗓️ 스케줄 자동 생성</h2>
-  <div class="gper"><b>📅 만들 기간 고르기</b><div class="gperr"><div><label for="gy">연도</label><input id="gy" type="number"></div><div><label for="gm">월</label><select id="gm"></select></div><div><label for="gh">기간</label><select id="gh"><option value="1">1일 ~ 15일</option><option value="2">16일 ~ 말일</option></select></div></div><div class="hint" style="margin:4px 0 0">선택한 기간: <b id="genper"></b> · 근무표도 이 기간으로 바뀌어요</div></div>
+  <div class="gper"><b>📅 만들 기간 고르기</b><div class="gperr"><div><label for="gy">연도</label><input id="gy" type="number"></div><div><label for="gmon">월</label><select id="gmon"></select></div><div><label for="gh">기간</label><select id="gh"><option value="1">1일 ~ 15일</option><option value="2">16일 ~ 말일</option></select></div></div><div class="hint" style="margin:4px 0 0">선택한 기간: <b id="genper"></b> · 근무표도 이 기간으로 바뀌어요</div></div>
   <div class="gf" id="gexBox"><label>👥 이번 스케줄에 넣을 인원 <small>(누르면 빼기 · 회색은 스케줄에서 제외)</small></label><div id="gexRows" class="gexr"></div></div>
   <div class="gf" hidden><label for="gnames">인원 <small id="gcnt"></small></label><input id="gnames" placeholder="이름을 공백으로 구분"></div>
   <div class="gslots gyb"><b>평일</b><span>오픈<input type="number" min="0" max="9" id="gwo" class="gni"></span><span>미들<input type="number" min="0" max="9" id="gwm" class="gni"></span><span>마감<input type="number" min="0" max="9" id="gwc" class="gni"></span></div>
@@ -680,7 +680,7 @@ $('#gtmAdd').addEventListener('click',()=>{TMR.push({n:'',dw:new Set(),role:''})
 $('#galAdd').addEventListener('click',()=>{let k=1;while(ALB.some(r=>r.n==='알바'+k)||roster().includes('알바'+k))k++;ALB.push({n:'알바'+k,ds:new Set(),role:''});albRender();tmSync()});
 $('#galRows').addEventListener('click',e=>{const row=e.target.closest('.alr');if(!row)return;const r=ALB[+row.dataset.i];const rb=e.target.closest('.alrb');if(rb){const k=rb.dataset.k,u=new Set(r.role.split(''));u.has(k)?u.delete(k):u.add(k);r.role='omc'.split('').filter(x=>u.has(x)).join('');rb.classList.toggle('on');tmSync();return}const b=e.target.closest('.dvb');if(b){const d=+b.dataset.dd;r.ds.has(d)?r.ds.delete(d):r.ds.add(d);b.classList.toggle('on');tmSync();return}if(e.target.closest('.tmx')){ALB.splice(+row.dataset.i,1);albRender();tmSync()}});
 $('#galRows').addEventListener('input',e=>{const row=e.target.closest('.alr');if(!row||!e.target.classList.contains('aln'))return;ALB[+row.dataset.i].n=e.target.value.replace(/\s+/g,'');e.stopPropagation();tmSync()});
-['#year','#month','#half','#gy','#gm','#gh'].forEach(i=>{const e=$(i);if(e)e.addEventListener('change',()=>setTimeout(albRender,0))});
+['#year','#month','#half','#gy','#gmon','#gh'].forEach(i=>{const e=$(i);if(e)e.addEventListener('change',()=>setTimeout(albRender,0))});
 $('#gtmx').addEventListener('input',()=>{$('#gtm').value=tmText()});
 let OVR=[];const GPK=['wo','wm','wc','eo','em','ec'],GPN={wo:'gwo',wm:'gwm',wc:'gwc',eo:'geo',em:'gem',ec:'gec'},GPL={wo:'평일 오픈',wm:'평일 미들',wc:'평일 마감',eo:'주말 오픈',em:'주말 미들',ec:'주말 마감'},GPP={l:'조장',s:'서브',h:'홀',p:'포스',b:'음료'};let GPS={};
 function gpKeys(all){const cl=v=>Math.max(0,Math.min(9,+v||0)),a=GPK.map(k=>({k,l:GPL[k],n:cl($('#'+GPN[k]).value)}));OVR.forEach((r,i)=>{if(!all&&(r.t==='d'?($('#gdvBox').hidden||!String(r.ds).trim()):($('#govBox').hidden||!r.dw.size)))return;const nm=(r.t==='d'?(String(r.ds).split(/[\s,]+/).filter(Boolean).sort((a,b)=>a-b).join('·')+(r.ds?'일':'')):TMO.filter(d=>r.dw.has(d)).map(d=>'일월화수목금토'[d]).join(''))||('세부'+(i+1));['o','m','c'].forEach((x,j)=>a.push({k:'v'+i+x,l:nm+' '+['오픈','미들','마감'][j],n:cl(r[x])}))});return a}
@@ -702,7 +702,7 @@ function ovPing(){if(!$('#gpBox').hidden)gpRender();$('#govBox').dispatchEvent(n
 $('#govBtn').addEventListener('click',()=>{const o=$('#govBox').hidden;if(o&&!OVR.some(r=>r.t!=='d')){OVR.push({t:'w',dw:new Set(),ds:'',o:+$('#gwo').value||0,m:+$('#gwm').value||0,c:+$('#gwc').value||0});ovRender()}ovShow(o)});
 $('#gdvBtn').addEventListener('click',()=>{const o=$('#gdvBox').hidden;if(o&&!OVR.some(r=>r.t==='d')){OVR.push({t:'d',dw:new Set(),ds:'',o:+$('#gwo').value||0,m:+$('#gwm').value||0,c:+$('#gwc').value||0});ovRender()}dvShow(o)});
 $('#gdvAdd').addEventListener('click',()=>{OVR.push({t:'d',dw:new Set(),ds:'',o:+$('#gwo').value||0,m:+$('#gwm').value||0,c:+$('#gwc').value||0});ovRender();ovPing()});
-['#year','#month','#half','#gy','#gm','#gh'].forEach(i=>{const e=$(i);if(e)e.addEventListener('change',()=>setTimeout(dvRender,0))});
+['#year','#month','#half','#gy','#gmon','#gh'].forEach(i=>{const e=$(i);if(e)e.addEventListener('change',()=>setTimeout(dvRender,0))});
 $('#govAdd').addEventListener('click',()=>{OVR.push({t:'w',dw:new Set(),ds:'',o:+$('#gwo').value||0,m:+$('#gwm').value||0,c:+$('#gwc').value||0});ovRender();ovPing()});
 $('#govRows').addEventListener('click',e=>{const row=e.target.closest('.ovr');if(!row)return;const r=OVR[+row.dataset.i];const b=e.target.closest('.tmb');if(b){const d=+b.dataset.d;r.dw.has(d)?r.dw.delete(d):r.dw.add(d);b.classList.toggle('on');ovPing();return}if(e.target.closest('.tmx'))ovDel(+row.dataset.i)});
 $('#govRows').addEventListener('ovdel',e=>ovDel(e.detail));
@@ -2207,9 +2207,9 @@ function attLbl(){try{const p=P(),RG=attRange(p),f=d=>(d.getMonth()+1)+'/'+d.get
 ['year','month','half'].forEach(id=>{const e=document.getElementById(id);if(e){e.addEventListener('change',()=>setTimeout(attLbl,0));e.addEventListener('input',()=>setTimeout(attLbl,0))}});attLbl();setTimeout(attLbl,800);
 function attAsk(){return confirm('다운로드 받으시겠습니까?')}
 
-function gpSync(){const y=$('#gy');if(!y)return;y.value=$('#year').value;if(!$('#gm').options.length)$('#gm').innerHTML=$('#month').innerHTML;$('#gm').value=$('#month').value;$('#gh').value=$('#half').value}
-function gpSet(){const y=+$('#gy').value;if(!y)return;$('#year').value=y;$('#month').value=$('#gm').value;$('#half').value=$('#gh').value;['input','change'].forEach(t=>$('#year').dispatchEvent(new Event(t,{bubbles:true})));['month','half'].forEach(i=>$('#'+i).dispatchEvent(new Event('change',{bubbles:true})))}
-['#gy','#gm','#gh'].forEach(i=>{$(i).addEventListener('input',e=>e.stopPropagation());$(i).addEventListener('change',e=>{e.stopPropagation();gpSet()})});
+function gpSync(){const y=$('#gy');if(!y)return;y.value=$('#year').value;if(!$('#gmon').options.length)$('#gmon').innerHTML=$('#month').innerHTML;$('#gmon').value=$('#month').value;$('#gh').value=$('#half').value}
+function gpSet(){const y=+$('#gy').value;if(!y)return;$('#year').value=y;$('#month').value=$('#gmon').value;$('#half').value=$('#gh').value;['input','change'].forEach(t=>$('#year').dispatchEvent(new Event(t,{bubbles:true})));['month','half'].forEach(i=>$('#'+i).dispatchEvent(new Event('change',{bubbles:true})))}
+['#gy','#gmon','#gh'].forEach(i=>{$(i).addEventListener('input',e=>e.stopPropagation());$(i).addEventListener('change',e=>{e.stopPropagation();gpSet()})});
 $('#genBtn').addEventListener('click',()=>{const b=$('#genBody'),o=b.hidden;if(o)gpSync();b.hidden=!o;b.classList.toggle('gpop',o);document.body.classList.toggle('gpopen',o);$('#genBtn').setAttribute('aria-expanded',String(o));if(o)b.scrollTop=0});
 $('#gpx').addEventListener('click',()=>{if(!$('#genBody').hidden)$('#genBtn').click()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#genBody').hidden&&!$('#yn')&&!$('#pw'))$('#genBtn').click()});
