@@ -2594,7 +2594,7 @@ html body #galRows .aln{width:120px;min-height:34px;font-size:14px;margin:0 6px 
     show('브라우저 메뉴 <b>⋮</b> → <b>홈 화면에 추가</b>(또는 앱 설치)를 눌러 주세요',false);
   };
   const install=async()=>{if(!dp)return guide();dp.prompt();try{await dp.userChoice}catch(e){}dp=null;bar.hidden=true};
-  btn.onclick=install;go.onclick=install;
+  btn.onclick=()=>window.openInstallChooser?window.openInstallChooser(dp?install:null):install();go.onclick=install;
   document.getElementById('insX').onclick=()=>{bar.hidden=true;try{localStorage.setItem('insOff','1')}catch(e){}};
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(!off)guide()});
   window.addEventListener('appinstalled',()=>{bar.hidden=true;btn.hidden=true});
