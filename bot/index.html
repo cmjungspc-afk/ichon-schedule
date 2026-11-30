@@ -495,6 +495,13 @@ html.dark .togb{background:#4f6e3a!important;border-color:#a9c98f!important;box-
 .plsub{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;padding:8px 10px;border:2.5px solid #6f9650;border-radius:16px;background:rgba(111,150,80,.08)}
 .plsub .sb{font-size:14px!important;min-height:36px!important;padding:4px 11px!important}
 html.dark .plgrp .sb.grp{background:#2c3a24}
+
+/* 탭: 3칸 × 2줄로 한눈에 */
+.tabin{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;overflow:visible!important}
+.tabin .tab{width:100%;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;white-space:normal;word-break:keep-all;line-height:1.15;text-align:center;padding:4px 6px!important;font-size:clamp(13px,3.9vw,18px)!important}
+.tabin .tab svg.ic{width:20px;height:20px}
+.tabin .tab svg{flex:none}
+@media(min-width:900px){.tabin{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
 .lock{position:fixed;inset:0;z-index:9999;background:#f3ead9;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
 .lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc>*{max-width:100%}.lockc p{width:100%;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
@@ -607,7 +614,7 @@ html.dark .plgrp .sb.grp{background:#2c3a24}
   <div id="plOut"></div>
   <p class="s">제상품원가 = 본사·식유통·직사입 실금액 + 출하마진. 빨간 글씨는 비용 증가·이익 감소(불리)예요. 월목표·재고·BEP는 원본에 없어 빠져 있어요.</p>
 </section>
-<p class="foot">데이터: 다차원분석(상품×시간대, 25년 연간 비교) · 일자별 매출 25년 1월~26년 11월 · 판매로스 25년 1월~26년 11월 · 손익 진행 실적 25년 1월~26년 10월 · 11/30은 오후 5시 30분경 추출</p>
+<p class="foot">데이터: 다차원분석(상품×시간대, 25년 연간 비교) · 일자별 매출 25년 1월~26년 11월 · 판매로스 25년 1월~26년 11월 · 손익 25년 1월~26년 11월 (11월은 점장 월 마감표 기준) · 11/30까지 마감 반영</p>
 <script>
 {
 const $=s=>document.querySelector(s);
