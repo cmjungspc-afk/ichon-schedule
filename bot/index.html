@@ -468,10 +468,10 @@ table.shr td:first-child{white-space:normal;min-width:90px}
 .shbar{display:inline-block;width:56px;height:8px;background:#efe3cc;border-radius:5px;margin-right:6px;vertical-align:middle;overflow:hidden}.shbar i{display:block;height:100%;background:#7aa6d6;border-radius:5px}
 #kpis[hidden]{display:none!important}
 .lock{position:fixed;inset:0;z-index:9999;background:#f3ead9;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
-.lockc{background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
-.lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc p{font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
-.lockc input{color:#5b4636!important;-webkit-text-fill-color:#5b4636;caret-color:#5b4636;width:100%;box-sizing:border-box;font-size:18px;padding:11px 14px;border:2.5px solid #5b4636;border-radius:14px;margin-bottom:10px;background:#fff}
-.lockc button{width:100%;font:inherit;font-size:19px;padding:10px;border:2.5px solid #5b4636;border-radius:14px;background:#f6c56b;color:#5b4636;box-shadow:2px 3px 0 #5b4636;cursor:pointer}
+.lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
+.lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc>*{max-width:100%}.lockc p{width:100%;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
+.lockc input{flex:none!important;display:block;min-height:50px;height:50px;font-family:"Noto Sans KR",sans-serif!important;letter-spacing:2px;color:#5b4636!important;-webkit-text-fill-color:#5b4636;caret-color:#5b4636;width:100%;box-sizing:border-box;font-size:18px;padding:11px 14px;border:2.5px solid #5b4636;border-radius:14px;margin-bottom:10px;background:#fff}
+.lockc button{flex:none!important;display:block;width:100%;font:inherit;font-size:19px;padding:10px;border:2.5px solid #5b4636;border-radius:14px;background:#f6c56b;color:#5b4636;box-shadow:2px 3px 0 #5b4636;cursor:pointer}
 .lockmsg{color:#d0453a!important;margin-top:10px!important;min-height:1em}
 .newdata{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:9000;font:inherit;font-family:"Jua",sans-serif;font-size:15px;padding:9px 16px;border:2.5px solid #5b4636;border-radius:16px;background:#fff3b8;color:#5b4636;box-shadow:2px 3px 0 #5b4636;cursor:pointer}.newdata[hidden]{display:none}
 </style>
