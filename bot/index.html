@@ -681,7 +681,7 @@ const daySpan=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00')
 function perLabel(d0,d1){const md=d=>d.slice(5).replace('-','/');if(d0===d1)return md(d0)+`(${WD[new Date(d0+'T00:00:00').getDay()]})`;const last=new Date(+d0.slice(0,4),+d0.slice(5,7),0).getDate();if(d0.endsWith('-01')&&d1.slice(0,7)===d0.slice(0,7)&&+d1.slice(8)>=last)return (+d0.slice(5,7))+'월';return md(d0)+'~'+md(d1)}
 function lossDates(q){
   const y='2026';let m;
-  if(/어제/.test(q))return['2026-11-29','2026-11-29'];
+  if(/어제/.test(q))return['2026-11-30','2026-11-30'];
   if(/지난\s*주|저번\s*주/.test(q))return['2026-11-23','2026-11-29'];
   if(/이번\s*주/.test(q))return['2026-11-30','2026-11-30'];
   {const w=q.match(/(\d{1,2})\s*월\s*(첫|둘|셋|넷|다섯|1|2|3|4|5)\s*(째|번째)?\s*주/);if(w){const n={첫:1,둘:2,셋:3,넷:4,다섯:5}[w[2]]||+w[2];const mm=w[1].padStart(2,'0');const last=new Date(2026,+w[1],0).getDate();const a=(n-1)*7+1,b=Math.min(n*7,last);return[`2026-${mm}-${String(a).padStart(2,'0')}`,`2026-${mm}-${String(b).padStart(2,'0')}`]}}
@@ -895,7 +895,7 @@ function decorate(){try{
   const TI={prog:'sheet',bot:'bot',share:'pie',sales:'sales',loss:'loss',pl:'pl',sheet:'sheet'};
   for(const b of document.querySelectorAll('.tab'))if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin',ICON[TI[b.dataset.v]]);
   document.querySelectorAll('.kpi').forEach(k=>{if(!k.querySelector('svg'))k.insertAdjacentHTML('afterbegin',ICON[k.dataset.ic||'coin'])});
-  {const d1=P_END,m=+d1.slice(5,7),dd=+d1.slice(8),last=new Date(+d1.slice(0,4),m,0).getDate();const rp=new Set((PG&&PG.weekly||[]).filter(x=>x.report_date.slice(0,7)===d1.slice(0,7)).map(x=>+x.report_date.slice(8)));const nx=reportSchedule(+d1.slice(0,4),m).find(x=>x.day>dd&&!rp.has(x.day));$('#ctaSub').textContent=`${m}/1~${m}/${dd} 데이터 · `+(nx?`다음 보고 ${m}/${nx.day}${nx.end?' 월말':'(수)'} D-${nx.day-dd}`:`${m}월 마감 보고 반영 완료`);}
+  {const d1=S_END,m=+d1.slice(5,7),dd=+d1.slice(8),last=new Date(+d1.slice(0,4),m,0).getDate();const rp=new Set((PG&&PG.weekly||[]).filter(x=>x.report_date.slice(0,7)===d1.slice(0,7)).map(x=>+x.report_date.slice(8)));const nx=reportSchedule(+d1.slice(0,4),m).find(x=>x.day>dd&&!rp.has(x.day));$('#ctaSub').textContent=`${m}/1~${m}/${dd} 데이터 · `+(nx?`다음 보고 ${m}/${nx.day}${nx.end?' 월말':'(수)'} D-${nx.day-dd}`:`${m}월 마감 보고 반영 완료`);}
   const d=new Date();$('#hello').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`;
 }catch(e){}}
 /* ---------- 버튼 UI ---------- */
@@ -904,7 +904,7 @@ function seg(el,opts,cur,cb){el.innerHTML=opts.map(([v,l,ic])=>`<button type="bu
 const UI={sales:'ytd',loss:'ytd',ltype:'',pl:'ytd',plItem:''};
 const monthEnd=m=>`2026-${String(m).padStart(2,'0')}-${String(new Date(2026,m,0).getDate()).padStart(2,'0')}`;
 function perOpts(maxM){const o=[['ytd',`누적 1~${maxM}월`]];for(let m=maxM;m>=1;m--)o.push([String(m),`${m}월`]);o.push(['yday','어제']);return o}
-function rangeOf(v){if(v==='ytd')return[null,null];if(v==='yday')return['2026-11-29','2026-11-29'];return[`2026-${v.padStart(2,'0')}-01`,monthEnd(+v)]}
+function rangeOf(v){if(v==='ytd')return[null,null];if(v==='yday')return['2026-11-30','2026-11-30'];return[`2026-${v.padStart(2,'0')}-01`,monthEnd(+v)]}
 const qOf=v=>v==='ytd'?'':v==='yday'?'어제 ':`${v}월 `;
 let HR=[null,null],HRF={};
 const PARTS=[['','전체 매장',null],['bread','제빵',['제빵']],['sand','샌드',['델리','케이터링']],['drink','음료',['음료']],['cake','케익',['케이크']],['hall','홀(선물)',['선물류','OEM','주류','와인','소모품','소모','재료','장비,기타']]];
@@ -997,7 +997,7 @@ const PQ=[['컷오프 추천','cut'],['줄일 상품','down'],['늘릴 상품','
 const PQTXT={cut:'컷오프 추천',down:'줄일 상품',up:'늘릴 상품',wd:'요일별 남는 수량',trend:'뜨는 지는 상품',guide:'생산 참고표',hour:'시간대별 판매',loss:'11월 폐기 로스',sales:'11월 매출',dec:'감소 상품'};
 let QP='';
 function partSummary(k){const [pk,pl,Ls]=partOf(k);if(!DS||!Ls)return '';
-  const d1=P_END,d0=d1.slice(0,8)+'01',m=+d1.slice(5,7),f={Ls};
+  const d1=S_END,d0=d1.slice(0,8)+'01',m=+d1.slice(5,7),f={Ls};
   const s=T.sales_daily({group:'L',date_from:d0,date_to:d1,filter:f}).total,w=T.sales_daily({group:'L',date_from:shiftD(d1,-6),date_to:d1,filter:f}).total;
   const l=T.loss_query({group:'L',date_from:d0,date_to:d1,filter:f}).total;
   const pr=T.sales_daily({group:'product',date_from:d0,date_to:d1,filter:f,limit:200}).items.filter(x=>x.prev_amt>0||x.amt>0);
@@ -1038,7 +1038,7 @@ const LEFT=['폐기·기부'];
 /* 주문 후 만드는 상품(미리 만들지 않음) → 생산 조정 대상에서 제외 */
 const NOPROD_L=['음료','케이터링','선물류','OEM','주류','와인','소모품','소모','재료','장비,기타'];/* 음료·케이터링=주문 후 제조, 선물류·OEM·주류 등=완제품 */
 const isMTO=p=>NOPROD_L.includes(p[0])||(p[0]==='델리'&&(p[1]==='브런치'||p[1]==='기타'))||/추가|사이즈업|변경|\(선택|토핑/.test(p[3]||'');// 남은 수량으로 보는 로스 유형
-const P_END='2026-11-29';
+const P_END='2026-11-29';/* 생산 판단: 최근 4주(월~일) */const S_END='2026-11-30';/* 매출·로스 마지막 날 */
 let FIRST=null;function firstSale(){if(FIRST)return FIRST;FIRST=new Map();for(const r of DS.r){const k=DS.k[r[1]],d=DS.days[r[0]];if(r[2]>0&&(!FIRST.has(k)||d<FIRST.get(k)))FIRST.set(k,d)}return FIRST}
 function prodCalc({Ls=null,weeks=4,end=P_END}={}){
   const d1=end,d0=shiftD(end,-7*weeks+1),q1=shiftD(d0,-1),q0=shiftD(d0,-7*weeks),y0=shiftD(d0,-364),y1=shiftD(d1,-364);
@@ -1186,7 +1186,7 @@ function progForecastHtml(){if(!PG||!PG.forecast||!PL)return '';const F=PG.forec
 /* 보고 일정: 매주 수요일, 단 월말이 낀 주(월~일)는 수요일 생략하고 월말 보고 */
 function reportSchedule(y,m){const last=new Date(y,m,0).getDate(),endDow=new Date(y,m-1,last).getDay();const wkStart=last-((endDow+6)%7);/* 월말이 속한 주의 월요일 */
   const out=[];for(let i=1;i<=last;i++)if(new Date(y,m-1,i).getDay()===3&&i<wkStart)out.push({day:i});out.push({day:last,end:true});return out}
-function progReport(asOf=P_END){
+function progReport(asOf=S_END){
   const y=+asOf.slice(0,4),m=+asOf.slice(5,7),d=+asOf.slice(8),mm=String(m).padStart(2,'0'),last=new Date(y,m,0).getDate();
   const d0=`${y}-${mm}-01`,d1=asOf,head=`${m}월 진행 점검`;
   const sch=reportSchedule(y,m);const rep=new Set((PG&&PG.month===`${y}-${mm}`?PG.weekly:[]).map(x=>+x.report_date.slice(8)));
@@ -1292,7 +1292,7 @@ function followHtml(k){const g=k.startsWith('why_')?(k==='why_l'?'l':k==='why_co
 const QB={part:'',per:'m11',topic:'sales',q:null,date:null};
 const QB_PER=[['yday','어제'],['lastwk','지난주'],['m11','이번 달(11월)'],['m10','지난달(10월)'],['ytd','1~11월 누적']];
 const QB_TOPIC=[['sales','매출'],['loss','로스'],['prod','생산 조정'],['time','시간·요일'],['pl','손익·원가']];
-function qbRange(){if(QB.per==='date'&&QB.date)return[QB.date,QB.date];return{yday:['2026-11-29','2026-11-29'],lastwk:['2026-11-23','2026-11-29'],m11:['2026-11-01','2026-11-30'],m10:['2026-10-01','2026-10-31'],ytd:[null,null]}[QB.per]||[null,null]}
+function qbRange(){if(QB.per==='date'&&QB.date)return[QB.date,QB.date];return{yday:['2026-11-30','2026-11-30'],lastwk:['2026-11-23','2026-11-29'],m11:['2026-11-01','2026-11-30'],m10:['2026-10-01','2026-10-31'],ytd:[null,null]}[QB.per]||[null,null]}
 function qbPerLabel(){if(QB.per==='date'&&QB.date)return perLabel(QB.date,QB.date);const o=QB_PER.find(x=>x[0]===QB.per);return o?o[1]:''}
 function qbQuestions(){const P=partOf(QB.part),np=P[2]&&P[2].every(l=>NOPROD_L.includes(l));
   return{
@@ -1551,7 +1551,7 @@ new ResizeObserver(drawHours).observe($('#hr'));
   const o=T.overview(),t=o.total;
   const st=DS?T.sales_daily({group:'L'}):null;
   if(st){const a=st.total;$('#kpis').innerHTML=`<div class="krow ks"><span class="krl">매출</span><div class="kpi" data-ic="coin"><b>${esc(won(a.amt))}</b><span>1~11월 매출</span></div><div class="kpi" data-ic="up"><b class="${a.yoy>=0?'up':'dn'}">${a.yoy>=0?'+':''}${a.yoy}%</b><span>전년 동기간 대비</span></div><div class="kpi" data-ic="sales"><b class="${a.diff>=0?'up':'dn'}">${esc(dWon(a.diff))}</b><span>전년 동기간 증감액</span></div></div>`;
-    $('#warn').textContent=`26년 1/1~11/30 vs 25년 1/1~11/30 (같은 날짜). 하루·요일 단위는 전년 동요일(364일 전)과 비교해요. 11/30은 오후 5시 34분 추출이라 확정 전 값이에요.`;
+    $('#warn').textContent=`26년 1/1~11/30 vs 25년 1/1~11/30 (같은 날짜). 하루·요일 단위는 전년 동요일(364일 전)과 비교해요.`;
     $('#cats').innerHTML=st.items.filter(c=>c.amt>0).map(c=>`<div class="br"><span>${esc(c.key)}</span><span class="t"><i style="width:${(c.amt/st.items[0].amt*100).toFixed(1)}%"></i></span><span class="v">${esc(won(c.amt))} ${yoyH(c.amt,c.prev_amt)}</span></div>`).join('')}
   else $('#kpis').innerHTML=[[won(t.amt),'금년 누적 매출'],[t.qty.toLocaleString()+'개','금년 판매 수량'],[prog(t.amt,t.prev_amt).toFixed(1)+'%','25년 연간 대비 진행률',1],[dWon(t.amt-t.prev_amt),'진행 증감 (금년 누적 − 25년 연간)',1]]
     .map(([v,l,d])=>`<div class="kpi"><b class="${d?'d':''}">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
