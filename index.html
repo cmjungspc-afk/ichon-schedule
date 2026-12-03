@@ -345,8 +345,8 @@ html body main .hero p.play.play2 .p1{left:42%;bottom:18%;animation:pop 3.2s eas
 html body main .hero p.play.play2 .p2{left:51%;bottom:18%;animation:pop 3.2s ease-out 1.6s infinite}
 @keyframes pop{0%,39%{opacity:0;transform:scale(.2)}42%{opacity:1;transform:scale(1)}58%,100%{opacity:0;transform:scale(1.7)}}
 /* 썰매: 화면을 가로질러 쌩 */
-html body main .hero p.play.play2 .r-sled{animation:sled 7s cubic-bezier(.55,0,.35,1) infinite;left:-12%!important}
-@keyframes sled{0%{left:-12%}55%{left:112%}100%{left:112%}}
+html body main .hero p.play.play2 .r-sled{animation:sled 9s ease-in-out infinite;left:22%!important;z-index:61!important}
+@keyframes sled{0%{left:22%;rotate:y 0deg}44%{left:76%;rotate:y 0deg}50%{left:76%;rotate:y 180deg}94%{left:22%;rotate:y 180deg}100%{left:22%;rotate:y 0deg}}
 html body main .hero p.play.play2 .r-sled .bd{animation:sbob .45s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes sbob{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(3deg) translateY(-3px)}}
 html body main .hero p.play.play2 .sld{position:absolute;left:-8px;right:-8px;bottom:-4px;height:8px;border-radius:2px 10px 10px 2px;background:#c8553d;box-shadow:0 0 0 1.6px #5b4636,inset 0 -2px 0 #8f3726;z-index:-1}
