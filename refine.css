@@ -1,0 +1,287 @@
+/* 세련 테마 — 손그림 일러스트는 그대로 두고, 굵은 외곽선·3D 버튼·쨍한 색·동글 폰트를 정돈
+   (cozy.css 뒤에 불러옴. 게임 창 #gm 은 건드리지 않음) */
+:root{
+  --rf-paper:#f6f2ea;
+  --rf-card:#fffdf9;
+  --rf-ink:#3a2f27;
+  --rf-mute:#8b7b6b;
+  --rf-line:rgba(58,47,39,.11);
+  --rf-line2:rgba(58,47,39,.18);
+  --rf-forest:#3d5a47;
+  --rf-rose:#a8616b;
+  --rf-ochre:#a97f34;
+  --rf-slate:#4b6077;
+  --rf-plum:#6f5f93;
+  --rf-serif:"Gowun Batang","Noto Serif KR",Georgia,serif;
+  --rf-shadow:0 1px 2px rgba(58,40,28,.05),0 10px 30px -12px rgba(58,40,28,.16);
+}
+
+/* 배경: 점박이 눈 무늬 대신 은은한 종이색 (캔버스 눈은 그대로) */
+html:root:root:root:root:root body{
+  background-color:var(--rf-paper)!important;
+  background-image:radial-gradient(1200px 600px at 50% -200px,#fff 0,rgba(255,255,255,0) 70%)!important;
+  color:var(--rf-ink);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── 카드 ── */
+html:root:root body main .card{
+  background:var(--rf-card)!important;
+  border:1px solid var(--rf-line)!important;
+  border-radius:20px!important;
+  box-shadow:var(--rf-shadow)!important;
+  color:var(--rf-ink);
+}
+html:root:root body main .card::before,
+html:root:root body main .card::after{display:none!important}
+html:root:root body main .card h2,
+html:root:root body main .card h3{
+  font-family:var(--rf-serif)!important;
+  font-weight:700!important;
+  color:var(--rf-ink)!important;
+  letter-spacing:-.01em;
+}
+html:root:root body main .card h2{
+  font-size:19px!important;
+  border-bottom:1px solid var(--rf-line)!important;
+  padding-bottom:10px!important;
+  margin-bottom:14px!important;
+}
+html:root:root body main .card h3{font-size:16px!important}
+html:root:root body main .hint,
+html:root:root body main label{color:var(--rf-mute)!important;font-family:"Noto Sans KR",system-ui,sans-serif!important}
+
+/* 입력칸 */
+html:root:root body main input:not([type=checkbox]):not([type=radio]),
+html:root:root body main select,
+html:root:root body main textarea{
+  background:#fff!important;
+  border:1px solid var(--rf-line2)!important;
+  border-radius:10px!important;
+  box-shadow:none!important;
+  color:var(--rf-ink)!important;
+  transition:border-color .15s,box-shadow .15s;
+}
+html:root:root body main input:focus,
+html:root:root body main select:focus,
+html:root:root body main textarea:focus{
+  outline:none!important;border-color:var(--rf-forest)!important;
+  box-shadow:0 0 0 3px rgba(61,90,71,.14)!important;
+}
+
+/* ── 상단 그림 ── */
+html:root:root body main .hero{
+  border:1px solid var(--rf-line2)!important;
+  border-radius:24px!important;
+  box-shadow:var(--rf-shadow)!important;
+}
+html:root:root body main .hero h1{
+  font-family:var(--rf-serif)!important;
+  font-weight:700!important;
+  letter-spacing:.02em!important;
+  color:#fff8ec!important;
+  -webkit-text-fill-color:#fff8ec!important;
+  background:linear-gradient(180deg,#7a5a40,#5e4330)!important;
+  border:1px solid rgba(40,26,16,.45)!important;
+  border-radius:12px!important;
+  box-shadow:0 6px 18px -6px rgba(40,26,16,.45),inset 0 1px 0 rgba(255,255,255,.18)!important;
+  text-shadow:0 1px 0 rgba(0,0,0,.25)!important;
+}
+html:root:root body main .hero h1::before{
+  border-color:rgba(201,214,223,.7)!important;
+}
+
+/* 상태 알림 칩(서버 설정, 수정 잠금) */
+html:root:root body main .sync,
+html:root:root body main .lockb{
+  font-family:"Noto Sans KR",system-ui,sans-serif!important;
+  font-weight:500!important;
+  font-size:12px!important;
+  background:rgba(255,253,249,.85)!important;
+  border:1px solid var(--rf-line2)!important;
+  box-shadow:none!important;
+  color:var(--rf-ink)!important;
+}
+html:root:root body main .sync.live{background:#eef6ee!important;color:#2f5d3a!important}
+
+/* 설치 버튼 */
+html:root:root body main #insBtn{
+  border:1px solid var(--rf-line2)!important;
+  background:var(--rf-card)!important;
+  box-shadow:var(--rf-shadow)!important;
+  color:var(--rf-ink)!important;
+}
+html:root:root body main #insBtn .it,html:root:root body main #insBtn .it b{color:var(--rf-ink)!important;-webkit-text-fill-color:var(--rf-ink)!important;background:none!important}
+html:root:root body main #insBtn .ia{background:var(--rf-forest)!important;box-shadow:none!important}
+
+/* ── 버튼 공통: 3D 그림자 없애고 얇은 선 ── */
+html:root:root body main button:not(.stx-cp):not(.ico):not(.fzx),
+html:root:root body main .btn{
+  font-family:"Noto Sans KR",system-ui,sans-serif!important;
+  font-weight:500!important;
+  text-shadow:none!important;
+  box-shadow:0 1px 2px rgba(58,40,28,.06)!important;
+}
+html:root:root body main .bar button,
+html:root:root body main button.sec,
+html:root:root body main .zbar button{
+  background:#fff!important;
+  border:1px solid var(--rf-line2)!important;
+  border-radius:10px!important;
+  color:var(--rf-ink)!important;
+}
+html:root:root body main .bar button:hover,
+html:root:root body main button.sec:hover,
+html:root:root body main .zbar button:hover{background:#f7f3ec!important}
+html:root:root body main button:active{transform:translateY(1px)!important}
+
+/* 큰 메뉴 버튼(스케쥴 만들기, 나만의 스케쥴표, 엑셀 받기, MBTI) */
+html:root:root body main .sbgo{
+  font-family:var(--rf-serif)!important;
+  font-weight:700!important;
+  border-radius:14px!important;
+  border:1px solid transparent!important;
+  box-shadow:0 1px 2px rgba(58,40,28,.08),0 8px 20px -10px rgba(58,40,28,.35)!important;
+  letter-spacing:.01em;
+  transition:transform .15s,box-shadow .15s,filter .15s;
+}
+html:root:root body main .sbgo:hover{transform:translateY(-1px);filter:brightness(1.03)}
+html:root:root body main #genBtn{background:var(--rf-forest)!important;color:#fbf6ec!important;-webkit-text-fill-color:#fbf6ec!important}
+html:root:root body main #sbBtn{background:#f6e9ea!important;border-color:rgba(168,97,107,.28)!important;color:#7e3f49!important;-webkit-text-fill-color:#7e3f49!important}
+html:root:root body main #attBtn{background:#f7efdc!important;border-color:rgba(169,127,52,.3)!important;color:#6d5020!important;-webkit-text-fill-color:#6d5020!important}
+html:root:root body main #attBtn2{background:#e8eff5!important;border-color:rgba(75,96,119,.28)!important;color:#33475c!important;-webkit-text-fill-color:#33475c!important}
+html:root:root body main #mbBtn.sbgo.mbgo,
+html:root:root:root body main #mbBtn.sbgo.mbgo{background:#ece8f3!important;border-color:rgba(111,95,147,.28)!important;color:#4c3f6b!important;-webkit-text-fill-color:#4c3f6b!important;font-family:var(--rf-serif)!important;font-weight:700!important;text-shadow:none!important}
+html:root:root body main .sbgo small{color:inherit!important;-webkit-text-fill-color:currentColor!important;opacity:.7}
+
+/* 오늘의 근무자 */
+html:root:root body main .tday{border:1px solid var(--rf-line)!important;background:#fff!important;border-radius:12px!important}
+html:root:root body main .tday.td0{border-color:rgba(169,127,52,.45)!important;background:#fffaf0!important}
+html:root:root body main #telBtn{
+  font-family:"Noto Sans KR",system-ui,sans-serif!important;font-weight:700!important;font-size:12px!important;
+  background:#fff!important;color:#a23b3b!important;-webkit-text-fill-color:#a23b3b!important;
+  border:1px solid rgba(162,59,59,.35)!important;border-radius:999px!important;box-shadow:none!important;
+}
+html:root:root body main #today .cheer:not(.gmline),
+html:root:root body main #today .fzline:not(.gmline){
+  background:#f4f1f8!important;border:1px solid rgba(111,95,147,.18)!important;border-radius:14px!important;box-shadow:none!important;
+}
+html:root:root body main #today .fzline:not(.gmline)>span{font-family:var(--rf-serif)!important;font-weight:700!important;color:var(--rf-ink)!important}
+html:root:root body main #today .fzline:not(.gmline) .fzgo{
+  font-family:"Noto Sans KR",system-ui,sans-serif!important;font-weight:700!important;
+  background:var(--rf-plum)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+  border:0!important;border-radius:999px!important;box-shadow:0 6px 14px -8px rgba(111,95,147,.8)!important;
+}
+/* 게임 배너: 숲 그림은 유지, 테두리·글씨만 정돈 */
+html:root:root body main #today .gmline{
+  border:1px solid rgba(40,55,28,.25)!important;border-radius:16px!important;box-shadow:0 10px 24px -14px rgba(40,55,28,.6)!important;
+}
+html:root:root body main #today .gmline>span{font-family:var(--rf-serif)!important;font-weight:700!important;text-shadow:0 1px 3px rgba(20,30,14,.55)!important}
+html:root:root body main #today .gmline .v2{border:0!important;background:rgba(255,248,230,.92)!important;box-shadow:none!important;font-family:"Noto Sans KR",sans-serif!important;font-weight:700!important;color:#4f6b3a!important;-webkit-text-fill-color:#4f6b3a!important}
+html:root:root body main #today .gmline .gmgo{
+  font-family:"Noto Sans KR",system-ui,sans-serif!important;font-weight:700!important;
+  background:#fff8ea!important;color:#3d5a2f!important;-webkit-text-fill-color:#3d5a2f!important;
+  border:0!important;border-radius:999px!important;box-shadow:0 6px 16px -8px rgba(20,30,14,.7)!important;
+}
+
+/* ── 스케쥴 표 ── */
+html:root:root body main #grid{background:transparent!important}
+html:root:root body main table:is(.grid,.sum){
+  border:1px solid var(--rf-line2)!important;
+  border-radius:14px!important;
+  border-collapse:separate!important;border-spacing:0!important;
+  overflow:hidden;background:#fff!important;
+}
+html:root:root body main table:is(.grid,.sum) th{
+  background:#f5f0e7!important;color:var(--rf-ink)!important;
+  border-color:var(--rf-line)!important;font-weight:700!important;
+}
+html:root:root body main table:is(.grid,.sum) td{border-color:var(--rf-line)!important}
+html:root:root body main table:is(.grid,.sum) td.lb{background:#faf6ef!important;color:var(--rf-mute)!important;font-weight:700!important}
+html:root:root body main table:is(.grid,.sum) td.dt{background:#fbf8f3!important}
+html:root:root body main table:is(.grid,.sum) tr.rf td:not(.lb){background:#f4f3f1!important}
+html:root:root body main table:is(.grid,.sum) tr.ro td:not(.lb){background:#fbf5e6!important}
+html:root:root body main table:is(.grid,.sum) tr.rm td:not(.lb){background:#eef5f3!important}
+html:root:root body main table:is(.grid,.sum) tr.rc td:not(.lb){background:#f1eff7!important}
+html:root:root body main table:is(.grid,.sum) td.lb.o{color:#9a6a1f!important}
+html:root:root body main table:is(.grid,.sum) td.lb.m{color:#2f6b62!important}
+html:root:root body main table:is(.grid,.sum) td.lb.c{color:#5a4a86!important}
+
+/* 결과 배너 */
+html:root:root body main .banner{border-radius:12px!important;border-width:1px!important;box-shadow:none!important}
+html:root:root body main .banner.ok{background:#eef6ef!important;border-color:rgba(61,90,71,.25)!important;color:#2f4f3a!important}
+
+/* 직원 카드 */
+html:root:root body main .crew>div{
+  background:#fff!important;
+  border:1px solid var(--rf-line)!important;
+  border-left:3px solid var(--k)!important;
+  border-radius:14px!important;
+  box-shadow:0 1px 2px rgba(58,40,28,.05)!important;
+}
+html:root:root body main .crew b{font-family:var(--rf-serif)!important;font-weight:700!important}
+
+/* 다가오는 생일 */
+html:root:root body main .nextbd{
+  font-family:var(--rf-serif)!important;font-weight:700!important;
+  background:linear-gradient(90deg,#fbf1f0,#fbf6ea)!important;color:var(--rf-ink)!important;
+}
+
+/* 떠 있는 소리/다크 버튼 */
+html:root:root body .sndbar button,
+html:root:root body #dkB{
+  font-family:"Noto Sans KR",system-ui,sans-serif!important;font-weight:600!important;font-size:12px!important;
+  background:rgba(255,253,249,.88)!important;color:var(--rf-ink)!important;-webkit-text-fill-color:var(--rf-ink)!important;
+  border:1px solid var(--rf-line2)!important;border-radius:999px!important;
+  box-shadow:0 6px 18px -8px rgba(58,40,28,.35)!important;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);text-shadow:none!important;
+}
+
+/* ── 다크 모드 ── */
+:root[data-theme="dark"]{
+  --rf-paper:#12161d;--rf-card:#1a1f28;--rf-ink:#e6e1d8;--rf-mute:#a39a8c;
+  --rf-line:rgba(255,255,255,.08);--rf-line2:rgba(255,255,255,.14);
+  --rf-shadow:0 1px 2px rgba(0,0,0,.3),0 12px 30px -14px rgba(0,0,0,.6);
+}
+html:root:root:root:root:root[data-theme="dark"] body{background-image:radial-gradient(1200px 600px at 50% -200px,#1d2430 0,rgba(29,36,48,0) 70%)!important}
+html:root:root[data-theme="dark"] body main input:not([type=checkbox]):not([type=radio]),
+html:root:root[data-theme="dark"] body main select,
+html:root:root[data-theme="dark"] body main textarea,
+html:root:root[data-theme="dark"] body main table:is(.grid,.sum),
+html:root:root[data-theme="dark"] body main .crew>div,
+html:root:root[data-theme="dark"] body main .tday,
+html:root:root[data-theme="dark"] body main .bar button,
+html:root:root[data-theme="dark"] body main button.sec,
+html:root:root[data-theme="dark"] body main .zbar button{background:#141921!important;color:var(--rf-ink)!important}
+html:root:root[data-theme="dark"] body main table:is(.grid,.sum) th,
+html:root:root[data-theme="dark"] body main table:is(.grid,.sum) td.lb,
+html:root:root[data-theme="dark"] body main table:is(.grid,.sum) td.dt{background:#20262f!important;color:var(--rf-ink)!important}
+html:root:root[data-theme="dark"] body main table:is(.grid,.sum) tr.rf td:not(.lb){background:#1b1f26!important}
+html:root:root[data-theme="dark"] body main table:is(.grid,.sum) tr.ro td:not(.lb){background:#2a251a!important}
+html:root:root[data-theme="dark"] body main table:is(.grid,.sum) tr.rm td:not(.lb){background:#18262a!important}
+html:root:root[data-theme="dark"] body main table:is(.grid,.sum) tr.rc td:not(.lb){background:#211f2c!important}
+html:root:root[data-theme="dark"] body main .tday.td0{background:#272216!important}
+html:root:root[data-theme="dark"] body main #today .cheer:not(.gmline),
+html:root:root[data-theme="dark"] body main #today .fzline:not(.gmline){background:#211e2a!important}
+html:root:root[data-theme="dark"] body main .nextbd{background:linear-gradient(90deg,#2a1f22,#2a2519)!important}
+html:root:root[data-theme="dark"] body main .banner.ok{background:#17251c!important;color:#bfe0c8!important}
+html:root:root[data-theme="dark"] body main .sync,
+html:root:root[data-theme="dark"] body main .lockb,
+html:root:root[data-theme="dark"] body main #insBtn,
+html:root:root[data-theme="dark"] body .sndbar button,
+html:root:root[data-theme="dark"] body #dkB{background:rgba(26,31,40,.88)!important}
+html:root:root[data-theme="dark"] body main #sbBtn{background:#2c1f23!important;color:#f0c4ca!important;-webkit-text-fill-color:#f0c4ca!important}
+html:root:root[data-theme="dark"] body main #attBtn{background:#2b2517!important;color:#ecd29a!important;-webkit-text-fill-color:#ecd29a!important}
+html:root:root[data-theme="dark"] body main #attBtn2{background:#1a2430!important;color:#bcd0e4!important;-webkit-text-fill-color:#bcd0e4!important}
+html:root:root:root[data-theme="dark"] body main #mbBtn.sbgo.mbgo{background:#231f2e!important;color:#d3c7f0!important;-webkit-text-fill-color:#d3c7f0!important}
+
+/* 큰 버튼: id 규칙의 3D 그림자까지 덮기 */
+html:root:root body main :is(#genBtn,#sbBtn,#attBtn,#attBtn2,#mbBtn){
+  box-shadow:0 1px 2px rgba(58,40,28,.08),0 8px 20px -10px rgba(58,40,28,.35)!important;
+  border-width:1px!important;border-bottom-width:1px!important;
+}
+html:root:root body main #genBtn{border-color:rgba(0,0,0,.12)!important}
+/* 설치 안내 띠 */
+html:root:root body #insBar{border:1px solid var(--rf-line2)!important;border-radius:16px!important;box-shadow:0 14px 34px -14px rgba(58,40,28,.45)!important;background:rgba(255,253,249,.96)!important}
+html:root:root[data-theme="dark"] body main #telBtn{background:transparent!important;color:#f0a3a3!important;-webkit-text-fill-color:#f0a3a3!important;border-color:rgba(240,163,163,.35)!important}
+html:root:root[data-theme="dark"] body #insBar{background:rgba(26,31,40,.96)!important}
