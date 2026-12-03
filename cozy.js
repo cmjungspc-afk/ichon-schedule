@@ -388,6 +388,29 @@
     '</svg>';
   var sceneURL = svgURL(scene);
   var winterURL = svgURL(winterScene);
+  // 🌙 다크 모드: 겨울밤 숲 (달·반짝이는 별·오로라·불 켜진 오두막)
+  function npine(x, y, s) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0 -60 L22 -28 H12 L30 0 H17 L38 30 H-38 L-17 0 H-30 L-12 -28 H-22 Z" fill="#24493f" stroke="#0f1f2a" stroke-width="2.4" stroke-linejoin="round"/><path d="M0 -60 L9 -47 Q4 -43 0 -46 Q-4 -43 -9 -47 Z M-12 -28 L-22 -28 L-17 -21 Q-8 -17 0 -21 Q8 -17 17 -21 L22 -28 L12 -28 Q0 -24 -12 -28 Z M-17 0 L-30 0 L-24 8 Q-12 12 0 8 Q12 12 24 8 L30 0 L17 0 Q0 4 -17 0 Z" fill="#dfe8f7" stroke="#8fa3c4" stroke-width="1.4" stroke-linejoin="round"/><rect x="-5" y="30" width="10" height="10" fill="#4a3a2e" stroke="#0f1f2a" stroke-width="2"/></g>'; }
+  function star(x, y, r, d) { return '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 -' + r * 2.2 + ' L' + r * .45 + ' -' + r * .45 + ' L' + r * 2.2 + ' 0 L' + r * .45 + ' ' + r * .45 + ' L0 ' + r * 2.2 + ' L-' + r * .45 + ' ' + r * .45 + ' L-' + r * 2.2 + ' 0 L-' + r * .45 + ' -' + r * .45 + ' Z" fill="#fff6d6"><animate attributeName="opacity" values="1;.25;1" dur="' + d + 's" repeatCount="indefinite"/></path></g>'; }
+  var winterNight = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 210" preserveAspectRatio="xMidYMax slice"><defs>' +
+    '<linearGradient id="ns" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1330"/><stop offset=".6" stop-color="#1b2d5c"/><stop offset="1" stop-color="#2d4478"/></linearGradient>' +
+    '<radialGradient id="mg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff4c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff4c4" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="au" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5effc8" stop-opacity="0"/><stop offset=".35" stop-color="#5effc8" stop-opacity=".28"/><stop offset=".7" stop-color="#7fb0ff" stop-opacity=".2"/><stop offset="1" stop-color="#7fb0ff" stop-opacity="0"/></linearGradient>' +
+    '<radialGradient id="wg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf6a" stop-opacity=".6"/><stop offset="1" stop-color="#ffcf6a" stop-opacity="0"/></radialGradient></defs>' +
+    '<rect width="400" height="210" fill="url(#ns)"/>' +
+    '<path d="M-20 58 C60 30 120 70 200 46 C270 26 330 60 420 36 L420 62 C330 86 270 52 200 74 C120 96 60 56 -20 84 Z" fill="url(#au)"><animate attributeName="opacity" values=".7;1;.7" dur="7s" repeatCount="indefinite"/></path>' +
+    '<circle cx="62" cy="40" r="34" fill="url(#mg)"/><circle cx="62" cy="40" r="15" fill="#fff4c4"/><circle cx="69" cy="35" r="13" fill="#1b2d5c" opacity=".0"/><circle cx="57" cy="36" r="2.6" fill="#ecdca0"/><circle cx="66" cy="46" r="1.8" fill="#ecdca0"/>' +
+    '<g fill="#fff" opacity=".8">' + [[120,22],[170,40],[205,16],[250,34],[290,14],[318,40],[360,24],[388,52],[140,58],[230,60],[20,70],[100,80]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.1"/>'; }).join('') + '</g>' +
+    star(150, 30, 1.6, 2.6) + star(272, 22, 1.9, 3.4) + star(345, 44, 1.5, 2.2) + star(222, 48, 1.3, 3.9) + star(30, 18, 1.4, 3.1) +
+    '<path d="M-10 150 C60 120 120 135 190 125 C260 115 330 130 410 118 V210 H-10 Z" fill="#b9c8e2" stroke="#8fa3c4" stroke-width="2"/>' +
+    npine(30, 120, .75) + npine(78, 112, .6) + npine(330, 108, .62) + npine(374, 118, .8) +
+    '<circle cx="290" cy="104" r="26" fill="url(#wg)"><animate attributeName="opacity" values=".8;1;.75;1" dur="3s" repeatCount="indefinite"/></circle>' +
+    '<g transform="translate(300 118)"><path d="M-30 0 V-26 H30 V0 Z" fill="#8a5a34" stroke="#2a1d14" stroke-width="2.4"/><path d="M-36 -24 L0 -48 L36 -24 Z" fill="#5e3c22" stroke="#2a1d14" stroke-width="2.4" stroke-linejoin="round"/><path d="M-37 -24 L0 -49 L37 -24 Q30 -18 22 -23 Q10 -16 0 -22 Q-12 -16 -22 -23 Q-30 -18 -37 -24 Z" fill="#e6eefb" stroke="#8fa3c4" stroke-width="1.4"/><rect x="-22" y="-18" width="12" height="10" rx="2" fill="#ffcf6a" stroke="#2a1d14" stroke-width="2"/><path d="M-16 -18 V-8 M-22 -13 H-10" stroke="#2a1d14" stroke-width="1.2"/><rect x="8" y="-18" width="12" height="18" rx="2" fill="#5e3c22" stroke="#2a1d14" stroke-width="2"/><circle cx="17" cy="-9" r="1.2" fill="#ffcf6a"/><rect x="16" y="-56" width="8" height="14" fill="#6e4a2e" stroke="#2a1d14" stroke-width="2"/><g fill="#c9d6ea" opacity=".55"><circle cx="22" cy="-64" r="4"/><circle cx="27" cy="-73" r="5"/><circle cx="24" cy="-84" r="6"/></g></g>' +
+    '<path d="M-10 178 C70 160 150 172 220 164 C290 156 350 168 410 160 V210 H-10 Z" fill="#dbe5f5" stroke="#8fa3c4" stroke-width="2"/>' +
+    npine(120, 172, .85) + npine(170, 182, .55) + npine(250, 176, .7) +
+    '<path d="M268 166 q10 -3 22 0" stroke="#ffcf6a" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+    '</svg>';
+  var winterNightURL = svgURL(winterNight);
+
   function petal(x, y, r, c) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="3.2" ry="5.2" transform="rotate(' + r + ' ' + x + ' ' + y + ')" fill="' + c + '" stroke="#5b4636" stroke-width="1" opacity=".85"/>'; }
   function leaf(x, y, r) { return '<path d="M' + x + ' ' + y + ' q6 -6 12 0 q-6 6 -12 0 Z" transform="rotate(' + r + ' ' + x + ' ' + y + ')" fill="#b8d98a" stroke="#4f6b3a" stroke-width="1" opacity=".9"/>'; }
   var petals = svgURL('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">' + petal(30, 40, 30, '#fbd3dc') + leaf(150, 20, -20) + petal(200, 120, -40, '#fff4f0') + leaf(60, 160, 40) + petal(120, 210, 70, '#fbd3dc') + petal(220, 220, 10, '#fff4f0') + '</svg>');
@@ -432,7 +455,7 @@
     for (var i = 0; i < ms.length; i++) { var m = ms[i]; if (m.type === 'characterData') convert(m.target.parentNode); else if (m.type === 'attributes') applyMulti(m.target); else for (var j = 0; j < m.addedNodes.length; j++) { var a = m.addedNodes[j]; convert(a.nodeType === 3 ? a.parentNode : a); if (a.nodeType === 1) scanMulti(a); } }
   });
   var watched = null;
-  function setVars(el) { el.style.setProperty('--cz-scene', 'url("' + sceneURL + '")'); el.style.setProperty('--cz-petal', 'url("' + petals + '")'); el.style.setProperty('--cz-cro', 'url("' + charURL('cro') + '")'); el.style.setProperty('--cz-winter', 'url("' + winterURL + '")'); Object.keys(FRAME).forEach(function (k) { el.style.setProperty('--fr-' + k, 'url("' + frameURL(k) + '")'); }); }
+  function setVars(el) { el.style.setProperty('--cz-scene', 'url("' + sceneURL + '")'); el.style.setProperty('--cz-petal', 'url("' + petals + '")'); el.style.setProperty('--cz-cro', 'url("' + charURL('cro') + '")'); el.style.setProperty('--cz-winter', 'url("' + winterURL + '")'); el.style.setProperty('--cz-winter-night', 'url("' + winterNightURL + '")'); Object.keys(FRAME).forEach(function (k) { el.style.setProperty('--fr-' + k, 'url("' + frameURL(k) + '")'); }); }
   setVars(document.documentElement);
   // 꾸미기를 캐릭터가 착용: 자리(머리·머리핀·눈·손·옆에 둥실)
   ICON.w_halo = '<ellipse cx="12" cy="12" rx="9" ry="3.4" fill="none" stroke="#f9d25a" stroke-width="3.4"/><ellipse cx="12" cy="12" rx="9" ry="3.4" fill="none" stroke-width="1"/>';
