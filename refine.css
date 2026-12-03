@@ -289,3 +289,38 @@ html:root:root[data-theme="dark"] body #insBar{background:rgba(26,31,40,.96)!imp
 /* 본문 글꼴: Pretendard (게임 창 제외) */
 html:root:root body main,html:root:root body main :is(p,span,div,td,th,label,input,select,textarea,small,b,em){font-family:var(--rf-serif)}
 html:root:root body main .sbgo{letter-spacing:-.01em!important;font-weight:700!important}
+
+/* ── 섹션 구분: 숲마을 (카드 머리 색띠 + 카드 사이 작은 소나무 + 배경 대비) ── */
+html:root:root:root:root:root body{background-color:#ecefe6!important}
+html:root:root:root:root:root[data-theme="dark"] body{background-color:#0f1318!important}
+html:root:root body main section.card{
+  --cap:#4e7a5a;
+  border-top:4px solid var(--cap)!important;
+  margin-top:34px!important;
+  box-shadow:0 1px 2px rgba(40,50,35,.06),0 14px 34px -16px rgba(40,50,35,.28)!important;
+  overflow:visible!important;
+}
+html:root:root body main section.card:nth-of-type(5n+2){--cap:#3d5a47}
+html:root:root body main section.card:nth-of-type(5n+3){--cap:#8a6a4a}
+html:root:root body main section.card:nth-of-type(5n+4){--cap:#5f7f93}
+html:root:root body main section.card:nth-of-type(5n+5){--cap:#9a6b4f}
+html:root:root body main section.card#chkc{--cap:#b4564f}
+/* 카드 사이 소나무 세 그루 */
+html:root:root body main section.card::before{
+  display:block!important;content:""!important;position:absolute!important;left:50%!important;right:auto!important;top:-30px!important;
+  width:54px!important;height:20px!important;transform:translateX(-50%)!important;filter:none!important;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 20'%3E%3Cg fill='%236f8f74'%3E%3Cpath d='M9 2l6 9h-3l4 6H2l4-6H3z'/%3E%3Cpath d='M27 0l7 10h-3.5l5 7H18.5l5-7H20z' fill='%234e7a5a'/%3E%3Cpath d='M45 2l6 9h-3l4 6H38l4-6h-3z'/%3E%3C/g%3E%3Cg fill='%238a6a4a'%3E%3Crect x='8' y='17' width='2' height='3'/%3E%3Crect x='26' y='17' width='2' height='3'/%3E%3Crect x='44' y='17' width='2' height='3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat!important;
+  opacity:.75;
+}
+html:root:root[data-theme="dark"] body main section.card::before{opacity:.45}
+/* 섹션 제목: 색띠와 같은 색 점 + 굵게 */
+html:root:root body main section.card>h2{
+  display:flex!important;align-items:center;gap:8px;
+  font-size:20px!important;letter-spacing:-.02em!important;
+  padding:2px 14px 12px!important;
+  border-bottom:1px solid var(--rf-line)!important;
+}
+html:root:root body main section.card>h2::before{
+  content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--cap);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--cap) 18%,transparent);
+}
