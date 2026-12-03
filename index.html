@@ -379,7 +379,11 @@ html body main .hero p.play.play2 .r-wav .bd{animation:wav 1.4s ease-in-out infi
 @keyframes wav{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) translateY(-2px)}}
 html body main .hero p.play.play2 .r-dnc .bd{animation:dnc 1.6s ease-in-out infinite}
 @keyframes dnc{0%,100%{transform:translateX(-4px) rotate(-10deg)}25%{transform:translateY(-6px)}50%{transform:translateX(4px) rotate(10deg)}75%{transform:translateY(-6px)}}
-/* 눈사람 만들기 */
+/* 눈사람 만들기 (미니 눈사람은 왼쪽 가운데) */
+html body main .hero p.play.play2 .smn.mini{scale:.68;transform-origin:50% 100%;z-index:22}
+html body main .hero p.play.play2 .smn.mini b{animation-delay:-3.5s!important}
+html body main .hero p.play.play2 .r-mbl .bd{animation:bld .7s ease-in-out .2s infinite}
+html body main .hero p.play.play2 .r-mbl{rotate:y 180deg}
 html body main .hero p.play.play2 .r-bld .bd{animation:bld .8s ease-in-out infinite}
 @keyframes bld{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(9deg) translateY(-3px) scale(1.03,.97)}}
 @media (min-width:700px){html body main .hero p.play.play2 .act img.czi,html body main .hero p.play.play2 .act svg{width:54px!important;height:54px!important}html body main .hero p.play.play2 .sh{width:42px;margin-left:-21px}}
@@ -1112,9 +1116,9 @@ function czStaffDeco(e){try{if(!window.PX)return '';const ns=roster().filter(n=>
 function heroIcons(){try{applyIcons();const R=roster(),P=$('.hero p');P.style.gridTemplateColumns='';P.classList.add('play');
 P.classList.add('play2');
 /* 역동적인 눈놀이: [역할, 왼쪽%, 바닥%, 크기] — 뒤쪽(바닥%↑)일수록 작게 */
-const L=[['thw',10,3,1.1],['dge',42,5,1.08],['sled',0,1,1.1],['psh',62,3,1.05],['bld',46,27,.92],['hop',80,30,.9],['skt',22,20,.92],['thb',90,3,1.1],['wav',70,50,.78],['spn',36,47,.8],['hop2',6,38,.86],['dnc',88,52,.74]];
+const L=[['thw',10,3,1.1],['dge',42,5,1.08],['mbl',13,37,.9],['psh',62,3,1.05],['bld',46,27,.92],['hop',80,30,.9],['skt',22,20,.92],['thb',90,3,1.1],['wav',70,50,.78],['spn',36,47,.8],['hop2',6,38,.86],['dnc',88,52,.74]];
 const ch=n=>{const e=(STAFF[n]||{e:'🙂'}).e;let se='';try{se=window.PX?seList(pgGet(n).se).filter(k=>{const it=SKG.find(x=>x.k===k);return it&&['fx','hat'].includes(skGrp(skSlot(it)))}).join(','):''}catch(_){}return '<span class="hico"'+(se?' data-sk="'+seEmo(se)+'"':'')+'>'+e+'</span>'};
-let h='<i class="smn" style="left:55%;bottom:27%"><b></b><b></b><b></b></i><i class="pond"></i><i class="ball b1"></i><i class="ball b2"></i><i class="pop p1"></i><i class="pop p2"></i>';
+let h='<i class="smn" style="left:55%;bottom:27%"><b></b><b></b><b></b></i><i class="smn mini" style="left:20.5%;bottom:37%"><b></b><b></b><b></b></i><i class="pond"></i><i class="ball b1"></i><i class="ball b2"></i><i class="pop p1"></i><i class="pop p2"></i>';
 R.slice(0,L.length*2).forEach((n,i)=>{const r=L[i%L.length],k=Math.floor(i/L.length),dl=((i*0.37)%1.3).toFixed(2);
   h+='<span class="act r-'+r[0]+'" style="left:'+Math.min(94,r[1]+k*6)+'%;bottom:'+(r[2]+k*6)+'%;--s:'+r[3]+';--d:'+dl+'s;z-index:'+(60-r[2])+'"><i class="sh"></i><span class="bd">'+(r[0]==='psh'?'<i class="big"></i>':'')+(r[0]==='sled'?'<i class="sld"></i><i class="spr"></i>':'')+ch(n)+'</span></span>'});
 P.innerHTML=h}catch(e){}}heroIcons();
