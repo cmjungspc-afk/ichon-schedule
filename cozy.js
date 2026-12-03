@@ -383,7 +383,6 @@
     wpine(30, 120, .75) + wpine(78, 112, .6) + wpine(330, 108, .62) + wpine(374, 118, .8) +
     '<g transform="translate(300 118)"><path d="M-30 0 V-26 H30 V0 Z" fill="#d9944e" stroke="#5b4636" stroke-width="2.4"/><path d="M-36 -24 L0 -48 L36 -24 Z" fill="#a8672e" stroke="#5b4636" stroke-width="2.4" stroke-linejoin="round"/><path d="M-37 -24 L0 -49 L37 -24 Q30 -18 22 -23 Q10 -16 0 -22 Q-12 -16 -22 -23 Q-30 -18 -37 -24 Z" fill="#fff" stroke="#c9d6df" stroke-width="1.4"/><rect x="-22" y="-18" width="12" height="10" rx="2" fill="#ffd77a" stroke="#5b4636" stroke-width="2"/><rect x="8" y="-18" width="12" height="18" rx="2" fill="#a8672e" stroke="#5b4636" stroke-width="2"/><rect x="16" y="-56" width="8" height="14" fill="#b07a4f" stroke="#5b4636" stroke-width="2"/><g fill="#fff" opacity=".85"><circle cx="22" cy="-64" r="4"/><circle cx="27" cy="-73" r="5"/><circle cx="24" cy="-84" r="6"/></g></g>' +
     '<path d="M-10 178 C70 160 150 172 220 164 C290 156 350 168 410 160 V210 H-10 Z" fill="#ffffff" stroke="#c9d6df" stroke-width="2"/>' +
-    wpine(120, 172, .85) + wpine(170, 182, .55) + wpine(250, 176, .7) +
     '<g fill="#fff">' + [[40,30],[90,60],[150,20],[210,50],[260,25],[340,45],[380,20],[120,95],[230,90],[60,100]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.4"/>'; }).join('') + '</g>' +
     '</svg>';
   var sceneURL = svgURL(scene);
@@ -406,7 +405,6 @@
     '<circle cx="290" cy="104" r="26" fill="url(#wg)"><animate attributeName="opacity" values=".8;1;.75;1" dur="3s" repeatCount="indefinite"/></circle>' +
     '<g transform="translate(300 118)"><path d="M-30 0 V-26 H30 V0 Z" fill="#8a5a34" stroke="#2a1d14" stroke-width="2.4"/><path d="M-36 -24 L0 -48 L36 -24 Z" fill="#5e3c22" stroke="#2a1d14" stroke-width="2.4" stroke-linejoin="round"/><path d="M-37 -24 L0 -49 L37 -24 Q30 -18 22 -23 Q10 -16 0 -22 Q-12 -16 -22 -23 Q-30 -18 -37 -24 Z" fill="#e6eefb" stroke="#8fa3c4" stroke-width="1.4"/><rect x="-22" y="-18" width="12" height="10" rx="2" fill="#ffcf6a" stroke="#2a1d14" stroke-width="2"/><path d="M-16 -18 V-8 M-22 -13 H-10" stroke="#2a1d14" stroke-width="1.2"/><rect x="8" y="-18" width="12" height="18" rx="2" fill="#5e3c22" stroke="#2a1d14" stroke-width="2"/><circle cx="17" cy="-9" r="1.2" fill="#ffcf6a"/><rect x="16" y="-56" width="8" height="14" fill="#6e4a2e" stroke="#2a1d14" stroke-width="2"/><g fill="#c9d6ea" opacity=".55"><circle cx="22" cy="-64" r="4"/><circle cx="27" cy="-73" r="5"/><circle cx="24" cy="-84" r="6"/></g></g>' +
     '<path d="M-10 178 C70 160 150 172 220 164 C290 156 350 168 410 160 V210 H-10 Z" fill="#dbe5f5" stroke="#8fa3c4" stroke-width="2"/>' +
-    npine(120, 172, .85) + npine(170, 182, .55) + npine(250, 176, .7) +
     '<path d="M268 166 q10 -3 22 0" stroke="#ffcf6a" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/>' +
     '</svg>';
   var winterNightURL = svgURL(winterNight);
