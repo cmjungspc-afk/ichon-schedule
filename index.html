@@ -336,12 +336,12 @@ html body main .hero p.play.play2 .r-dge .sh{animation:dgs 3.2s cubic-bezier(.25
 @keyframes dgs{0%,24%,62%,100%{transform:none;opacity:1}40%{transform:scale(.5);opacity:.4}}
 /* 눈덩이 포물선 + 팡 */
 html body main .hero p.play.play2 .ball{position:absolute;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 40%,#dfe9f2);box-shadow:0 0 0 1.6px #5b4636;opacity:0;z-index:70;translate:-50% 0;offset-rotate:0deg}
-html body main .hero p.play.play2 .b1{offset-path:path('M0 0 Q60 -70 120 -6');left:13%;bottom:22%;animation:fly 3.2s cubic-bezier(.35,.1,.6,1) infinite}
+html body main .hero p.play.play2 .b1{offset-path:path('M0 0 Q60 -70 118 -6');left:11%;bottom:22%;animation:fly 3.2s cubic-bezier(.35,.1,.6,1) infinite}
 html body main .hero p.play.play2 .b2{offset-path:path('M0 0 Q-70 -80 -150 -4');left:87%;bottom:22%;animation:fly 3.2s cubic-bezier(.35,.1,.6,1) 1.6s infinite}
 @keyframes fly{0%,16%{offset-distance:0%;opacity:0}17%{opacity:1}40%{offset-distance:100%;opacity:1}41%,100%{offset-distance:100%;opacity:0}}
 html body main .hero p.play.play2 .pop{position:absolute;width:34px;height:34px;translate:-50% 0;border-radius:50%;opacity:0;z-index:70;pointer-events:none;
  background:radial-gradient(circle,#fff 0 22%,transparent 24%),radial-gradient(circle at 15% 40%,#fff 0 10%,transparent 12%),radial-gradient(circle at 85% 35%,#fff 0 10%,transparent 12%),radial-gradient(circle at 50% 8%,#fff 0 9%,transparent 11%),radial-gradient(circle at 30% 85%,#fff 0 8%,transparent 10%),radial-gradient(circle at 75% 85%,#fff 0 8%,transparent 10%)}
-html body main .hero p.play.play2 .p1{left:42%;bottom:18%;animation:pop 3.2s ease-out infinite}
+html body main .hero p.play.play2 .p1{left:40%;bottom:18%;animation:pop 3.2s ease-out infinite}
 html body main .hero p.play.play2 .p2{left:51%;bottom:18%;animation:pop 3.2s ease-out 1.6s infinite}
 @keyframes pop{0%,39%{opacity:0;transform:scale(.2)}42%{opacity:1;transform:scale(1)}58%,100%{opacity:0;transform:scale(1.7)}}
 /* 썰매: 화면을 가로질러 쌩 */
@@ -367,12 +367,12 @@ html body main .hero p.play.play2 .r-hop .sh,html body main .hero p.play.play2 .
 html body main .hero p.play.play2 .r-spn .bd{animation:spn 3s cubic-bezier(.5,0,.3,1) var(--d,0s) infinite}
 @keyframes spn{0%,40%,100%{transform:none}60%{transform:translateY(-16px) rotateY(360deg)}72%{transform:translateY(0) scale(1.1,.9)}80%{transform:none}}
 /* 얼음 연못 위 스케이트: 연못을 따라 부드럽게 8자로 돌며 커브에서 기울기 */
-html body main .hero p.play.play2 .pond{position:absolute;left:22%;bottom:13%;width:92px;height:24px;translate:-50% 0;border-radius:50%;z-index:1;
+html body main .hero p.play.play2 .pond{position:absolute;left:26%;bottom:9%;width:76px;height:20px;translate:-50% 0;border-radius:50%;z-index:1;
  background:radial-gradient(ellipse at 40% 35%,#ffffffd0 0 18%,transparent 40%),linear-gradient(180deg,#bfe3f5,#8ec9e8);box-shadow:0 0 0 2px #7fb3d1,inset 0 -3px 0 #75aed0}
 :root[data-theme="dark"] html body main .hero p.play.play2 .pond,:root[data-theme="dark"] .hero p.play.play2 .pond{background:radial-gradient(ellipse at 40% 35%,#ffffff70 0 16%,transparent 40%),linear-gradient(180deg,#5d86b8,#3a5f94);box-shadow:0 0 0 2px #2f4d7a,inset 0 -3px 0 #2a4672}
 html body main .hero p.play.play2 .r-skt{z-index:5!important}
 html body main .hero p.play.play2 .r-skt .bd{animation:skt 4.8s linear infinite,sktl 4.8s ease-in-out infinite}
-@keyframes skt{0.00%{translate:0.0px 0.0px}6.25%{translate:13.0px 4.2px}12.50%{translate:24.0px 6.0px}18.75%{translate:31.4px 4.2px}25.00%{translate:34.0px 0.0px}31.25%{translate:31.4px -4.2px}37.50%{translate:24.0px -6.0px}43.75%{translate:13.0px -4.2px}50.00%{translate:0.0px -0.0px}56.25%{translate:-13.0px 4.2px}62.50%{translate:-24.0px 6.0px}68.75%{translate:-31.4px 4.2px}75.00%{translate:-34.0px 0.0px}81.25%{translate:-31.4px -4.2px}87.50%{translate:-24.0px -6.0px}93.75%{translate:-13.0px -4.2px}100.00%{translate:-0.0px -0.0px}}
+@keyframes skt{0.00%{translate:0.0px 0.0px}6.25%{translate:8.4px 2.8px}12.50%{translate:15.6px 4.0px}18.75%{translate:20.3px 2.8px}25.00%{translate:22.0px 0.0px}31.25%{translate:20.3px -2.8px}37.50%{translate:15.6px -4.0px}43.75%{translate:8.4px -2.8px}50.00%{translate:0.0px -0.0px}56.25%{translate:-8.4px 2.8px}62.50%{translate:-15.6px 4.0px}68.75%{translate:-20.3px 2.8px}75.00%{translate:-22.0px 0.0px}81.25%{translate:-20.3px -2.8px}87.50%{translate:-15.6px -4.0px}93.75%{translate:-8.4px -2.8px}100.00%{translate:-0.0px -0.0px}}
 @keyframes sktl{0%,50%,100%{rotate:0deg}25%{rotate:12deg}75%{rotate:-12deg}}
 html body main .hero p.play.play2 .r-skt .sh{display:none}
 html body main .hero p.play.play2 .r-wav .bd{animation:wav 1.4s ease-in-out infinite}
@@ -1116,9 +1116,9 @@ function czStaffDeco(e){try{if(!window.PX)return '';const ns=roster().filter(n=>
 function heroIcons(){try{applyIcons();const R=roster(),P=$('.hero p');P.style.gridTemplateColumns='';P.classList.add('play');
 P.classList.add('play2');
 /* 역동적인 눈놀이: [역할, 왼쪽%, 바닥%, 크기] — 뒤쪽(바닥%↑)일수록 작게 */
-const L=[['thw',10,3,1.1],['dge',42,5,1.08],['mbl',13,37,.9],['psh',62,3,1.05],['bld',46,27,.92],['hop',80,30,.9],['skt',22,20,.92],['thb',90,3,1.1],['wav',70,50,.78],['spn',36,47,.8],['hop2',6,38,.86],['dnc',88,52,.74]];
+const L=[['thw',8,2,1.1],['dge',40,4,1.05],['mbl',12,42,.86],['psh',62,3,1.05],['bld',46,27,.92],['hop',80,30,.9],['skt',26,15,.9],['thb',90,3,1.1],['wav',70,50,.78],['spn',36,47,.8],['hop2',6,38,.86],['dnc',88,52,.74]];
 const ch=n=>{const e=(STAFF[n]||{e:'🙂'}).e;let se='';try{se=window.PX?seList(pgGet(n).se).filter(k=>{const it=SKG.find(x=>x.k===k);return it&&['fx','hat'].includes(skGrp(skSlot(it)))}).join(','):''}catch(_){}return '<span class="hico"'+(se?' data-sk="'+seEmo(se)+'"':'')+'>'+e+'</span>'};
-let h='<i class="smn" style="left:55%;bottom:27%"><b></b><b></b><b></b></i><i class="smn mini" style="left:20.5%;bottom:37%"><b></b><b></b><b></b></i><i class="pond"></i><i class="ball b1"></i><i class="ball b2"></i><i class="pop p1"></i><i class="pop p2"></i>';
+let h='<i class="smn" style="left:55%;bottom:27%"><b></b><b></b><b></b></i><i class="smn mini" style="left:19%;bottom:42%"><b></b><b></b><b></b></i><i class="pond"></i><i class="ball b1"></i><i class="ball b2"></i><i class="pop p1"></i><i class="pop p2"></i>';
 R.slice(0,L.length*2).forEach((n,i)=>{const r=L[i%L.length],k=Math.floor(i/L.length),dl=((i*0.37)%1.3).toFixed(2);
   h+='<span class="act r-'+r[0]+'" style="left:'+Math.min(94,r[1]+k*6)+'%;bottom:'+(r[2]+k*6)+'%;--s:'+r[3]+';--d:'+dl+'s;z-index:'+(60-r[2])+'"><i class="sh"></i><span class="bd">'+(r[0]==='psh'?'<i class="big"></i>':'')+(r[0]==='sled'?'<i class="sld"></i><i class="spr"></i>':'')+ch(n)+'</span></span>'});
 P.innerHTML=h}catch(e){}}heroIcons();
