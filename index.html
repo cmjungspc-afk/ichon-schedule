@@ -2355,9 +2355,9 @@ function myDay(dt,name,R){
   const y=dt.getFullYear(),m=dt.getMonth()+1,d=dt.getDate(),r=(getData('sch:'+y+'-'+m+'-'+(d<=15?1:2))[d])||{};
   for(const c of ['open','mid','close','off'])for(const t of String(r[c]||'').split(/[\s,]+/).filter(Boolean)){if(who(t,R)===name){const suf=t.slice(name.length),v=attCell(c,suf),ot=otVal((r.n||{})[c+'|'+name]);
     if(c==='off'){const pp=P(),same=pp.y===y&&pp.m===m&&(d<=15?'1':'2')===pp.h;let xl='';try{xl=same?spx(d,name,t):(SPXR.test(suf)?SPXR.exec(suf)[1]:'')}catch(e){}
-      if(xl)return{c:'x',lab:xl,h:xl==='지원'?8:0};
+      if(xl)return{c:'x',lab:xl,h:(xl==='지원'||xl==='교육')?8:0};
       return{c:'f',lab:suf&&!/^\d+$/.test(suf)&&!/^(휴|휴무)$/.test(suf)?suf:'휴무',h:0}}
-    const h=v[1]-v[0]-((v[1]-v[0])>=9?1:(v[1]-v[0])>=4.5?.5:0)+ot;return{c:c==='open'?'o':c==='mid'?'m':'c',lab:c==='open'?'오픈':c==='mid'?'미들':'마감',s:v[0],e:v[1],h,ot}}}
+    const len=v[1]-v[0],dl=ATT[c][1]-ATT[c][0],ex=Math.max(0,len-dl),ext=Math.max(ot,ex)/* 시간표기(예: 마감12)에 이미 반영된 연장은 한 번만 셈 */,h=len-(len>=9?1:len>=4.5?.5:0)+Math.max(0,ot-ex);return{c:c==='open'?'o':c==='mid'?'m':'c',lab:c==='open'?'오픈':c==='mid'?'미들':'마감',s:v[0],e:v[1],h,ot:ext}}}
   return null;
 }
 const myHM=v=>String(Math.floor(v)).padStart(2,'0')+':'+String(Math.round((v%1)*60)).padStart(2,'0');
