@@ -2337,7 +2337,7 @@ function myDay(dt,name,R){
   for(const c of ['open','mid','close','off'])for(const t of String(r[c]||'').split(/[\s,]+/).filter(Boolean)){if(who(t,R)===name){const suf=t.slice(name.length),v=attCell(c,suf),ot=otVal((r.n||{})[c+'|'+name]);
     if(c==='off'){const pp=P(),same=pp.y===y&&pp.m===m&&(d<=15?'1':'2')===pp.h;let xl='';try{xl=same?spx(d,name,t):(SPXR.test(suf)?SPXR.exec(suf)[1]:'')}catch(e){}
       if(xl)return{c:'x',lab:xl,h:0};
-      return{c:'f',lab:suf&&!/^\d+$/.test(suf)&&!/^(휴|휴무|휴가)$/.test(suf)?suf:'휴무',h:0}}
+      return{c:'f',lab:suf&&!/^\d+$/.test(suf)&&!/^(휴|휴무)$/.test(suf)?suf:'휴무',h:0}}
     const h=v[1]-v[0]-((v[1]-v[0])>=9?1:(v[1]-v[0])>=4.5?.5:0)+ot;return{c:c==='open'?'o':c==='mid'?'m':'c',lab:c==='open'?'오픈':c==='mid'?'미들':'마감',s:v[0],e:v[1],h,ot}}}
   return null;
 }
