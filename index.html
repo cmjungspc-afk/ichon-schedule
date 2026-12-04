@@ -2878,6 +2878,11 @@ html body #galRows .aln{width:120px;min-height:34px;font-size:14px;margin:0 6px 
 <script>
 (function(){
   if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* 🔄 새 버전 알림: 앱을 열어 둔 채로 업데이트가 올라오면 눌러서 새로고침 */
+(function(){let h0=null,t0=0;const hs=t=>{let x=0;for(let i=0;i<t.length;i++)x=(x*31+t.charCodeAt(i))|0;return x+':'+t.length};
+  async function chk(){if(Date.now()-t0<45000)return;t0=Date.now();try{const r=await fetch(location.href.split('#')[0],{cache:'no-store'});if(!r.ok)return;const h=hs(await r.text());if(h0===null){h0=h;return}
+    if(h!==h0&&!document.getElementById('newver')){const b=document.createElement('button');b.id='newver';b.type='button';b.textContent='🔄 새 버전이 있어요 — 눌러서 새로고침';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:9500;padding:12px 18px;border-radius:99px;border:2px solid #fff;background:#1c7ed6;color:#fff;font:800 14px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer';b.onclick=()=>location.reload();document.body.appendChild(b)}}catch(e){}}
+  window.addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,120000)})();
   const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   if(sa)return;
   const btn=document.getElementById('insBtn');btn.hidden=false;
