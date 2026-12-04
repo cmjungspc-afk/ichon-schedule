@@ -248,6 +248,8 @@ body:not(.unl) #genc>*:not(.qk4):not(.qkd):not(#genBody){display:none!important}
 #genc #qkAtt2 .qkgo{background:#d0ebff}#genc #qkSb .qkgo{background:#f7c3d2}
 @keyframes qkin{from{opacity:0;transform:translateY(-4px)}}
 body.dark #genc .qkd,html.dark #genc .qkd{background:rgba(0,0,0,.25)}
+:root[data-theme="dark"] #genc .qkd{background:#1a2231;border-color:rgba(255,255,255,.2)}:root[data-theme="dark"] #genc .qkd .hint{color:#c9d1de}:root[data-theme="dark"] #genc .qkd .hint b{color:#f1f4f9}:root[data-theme="dark"] #genc .qkd .hint b[style*="b08900"]{color:#ffd43b!important}:root[data-theme="dark"] #genc .qkd .hint b[style*="1c7ed6"]{color:#74c0fc!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #genc .qkd{background:#1a2231;border-color:rgba(255,255,255,.2)}:root:not([data-theme="light"]) #genc .qkd .hint{color:#c9d1de}:root:not([data-theme="light"]) #genc .qkd .hint b{color:#f1f4f9}}
 #chips .hc{display:inline-flex;align-items:center;gap:2px;vertical-align:-3px}#chips .hc b{font-size:12px;font-weight:800}
 .gh{width:17px;height:16px;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(176,0,42,.45)) drop-shadow(0 0 4px rgba(255,80,120,.55));animation:ghs 2.8s ease-in-out infinite}
 .gh.gh0{filter:drop-shadow(0 1px 1px rgba(80,90,110,.3));animation:none}
@@ -419,7 +421,7 @@ html body main .hero p.play.play2 .r-bld .bd{animation:bld .8s ease-in-out infin
 
 <section class="card" id="genc">
   <div class="qk4"><button type="button" class="sbgo genbtn qkb" id="genBtn" aria-expanded="false"><span class="qki">🗓️</span>스케쥴 만들기<small>관리자용</small></button><button type="button" class="sbgo qkb" aria-expanded="false" id="sbBtn"><span class="qki">🎨</span>나만의 스케쥴표</button><button type="button" class="sbgo attgo attY qkb" aria-expanded="false" id="attBtn"><i class="shn"></i><svg class="xli" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3.5" fill="#1f9d55" stroke="#fff" stroke-width="1.6"/><rect x="5" y="7" width="14" height="10" rx="1" fill="#fff"/><path d="M5 10.3h14M5 13.6h14M9.7 7v10M14.3 7v10" stroke="#1f9d55" stroke-width="1.2"/><rect x="5" y="7" width="14" height="3.3" fill="#c3f0d2"/></svg>52시간 시트<small class="attP"></small></button><button type="button" class="sbgo attgo qkb" aria-expanded="false" id="attBtn2"><i class="shn"></i><svg class="xli" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3.5" fill="#1f9d55" stroke="#fff" stroke-width="1.6"/><rect x="5" y="7" width="14" height="10" rx="1" fill="#fff"/><path d="M5 10.3h14M5 13.6h14M9.7 7v10M14.3 7v10" stroke="#1f9d55" stroke-width="1.2"/><rect x="5" y="7" width="14" height="3.3" fill="#c3f0d2"/></svg>SPC IN 2.0<small class="attP"></small></button></div>
-  <div class="qkd" id="qkSb" hidden><p class="hint" id="sbHint">🙌 누구나 자유롭게 연습해 보는 공간이에요. 여기서 만들고 바꾼 건 <b>실제 스케쥴표나 설정에 저장되지 않아요.</b></p><button type="button" class="qkgo" id="sbGo">▶ 시작하기</button></div>
+  <div class="qkd" id="qkSb" hidden><p class="hint" id="sbHint">🙋 <b>내 이름만 골라서</b> 내 근무(오픈·미들·마감·휴무)와 시간, 주별 합계를 한눈에 모아 보고 <b>스크린샷으로 저장</b>할 수 있어요.</p><button type="button" class="qkgo" id="sbGo">▶ 내 스케쥴 보기</button></div>
   <div class="qkd" id="qkAtt" hidden><p class="hint" id="attHint"><b style="color:#b08900">🟨 52시간 시트</b> · 급여 기준으로 항상 <b>16일 ~ 다음 달 15일 한 달 전체</b>가 담겨요 (16일이 주 중간이면 그 주 월요일부터). 받은 파일에서 직원 이름 옆 <b>노란 2줄 행 2개를 잡고 Ctrl+C</b> → 출근부의 그 직원 <b>노란 2줄 행 2개를 잡고 Ctrl+V → 값 붙여넣기</b> 하세요. 받은 파일 왼쪽 위에도 방법이 적혀 있어요.</p><button type="button" class="qkgo" id="attGo">⬇️ 52시간 시트 엑셀 다운받기</button></div>
   <div class="qkd" id="qkAtt2" hidden><p class="hint" id="attHint2"><b style="color:#1c7ed6">🟦 SPC IN 2.0</b> · 항상 <b>16일 ~ 다음 달 15일</b>(16일이 있는 주 월요일부터) 빈 열 없이 이어져요. 직원마다 <b>근무/휴무 · 출근 · 퇴근</b> 파란 3줄(휴무는 00:00, 스케쥴 없는 날은 미정) 아래에 <b>하루 근무시간</b>(휴게 제외), <b>주별 합계(52시간 검증)</b>, 오른쪽에 <b>총휴무 · 총근무</b>가 나와요. 파란 3줄을 <b>16일 칸부터</b> 드래그해서 SPC IN 2.0에 붙여넣으세요. 받은 파일 왼쪽 위에도 방법이 적혀 있어요.</p><button type="button" class="qkgo" id="attGo2">⬇️ SPC IN 2.0 엑셀 다운받기</button></div>
   <div id="genBody" hidden>
@@ -2321,7 +2323,85 @@ function openSandbox(){
 }
 {const QK=[['sbBtn','qkSb'],['attBtn','qkAtt'],['attBtn2','qkAtt2']];const qkSet=on=>{for(const [b,d] of QK){const x=document.getElementById(d),y=document.getElementById(b);const o=on===d&&x.hidden;x.hidden=!o;y.setAttribute('aria-expanded',o)}};
  for(const [b,d] of QK)document.getElementById(b).addEventListener('click',()=>qkSet(d));$('#genBtn').addEventListener('click',()=>qkSet(null));
- $('#sbGo').addEventListener('click',()=>{qkSet(null);openSandbox()});}
+ $('#sbGo').addEventListener('click',()=>{qkSet(null);openMy()});}
+
+/* 🙋 나만의 스케쥴표: 이름을 고르면 그 사람 근무만 모아서 보여주고 스크린샷으로 저장 */
+const MYCSS='body:has(#mym) #insBar{display:none!important}.mybox{position:relative;margin:auto;width:min(96vw,560px);max-height:92vh;overflow:auto;padding:14px 12px 16px;border-radius:18px;background:var(--card);color:var(--ink)}.mybox h3{margin:0 0 8px;padding-right:34px}.mynm{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.mynm button{padding:7px 13px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}.mynm button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}.mypr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}.mypr b{font-size:14.5px}.mypr button{width:38px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;cursor:pointer}.mysum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.mysum div{padding:8px 4px;border-radius:12px;background:var(--bg);border:1px solid var(--line);text-align:center}.mysum b{display:block;font-size:19px;line-height:1.1}.mysum small{font-size:11px;color:var(--mute)}.mywk{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.mywk .h{text-align:center;font-size:11px;font-weight:700;color:var(--mute);padding:2px 0}.mywk .c{min-height:62px;padding:3px 2px;border-radius:8px;background:var(--bg);border:1px solid var(--line);text-align:center;font-size:10px;line-height:1.25;overflow:hidden}.mywk .c.x{opacity:.25}.mywk .c.td{outline:2px solid #fbbf24}.mywk .c i{display:block;font-style:normal;font-size:10px;color:var(--mute)}.mywk .c b{display:block;font-size:12px;margin-top:1px}.mywk .c.o b{color:#f59f00}.mywk .c.m b{color:#37b24d}.mywk .c.c b{color:#748ffc}.mywk .c.f b{color:#fa5252}.mywt{margin:10px 0 0;display:flex;flex-direction:column;gap:4px}.mywt div{display:flex;justify-content:space-between;font-size:13px;padding:6px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}.mywt .w{color:#ff8787;font-weight:800}.myact{display:flex;gap:8px;margin-top:12px}.myact button{flex:1;padding:12px 8px;font:inherit;font-weight:800;font-size:15px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.myact .pri{background:var(--ink);color:var(--card);border-color:var(--ink)}.mymsg{padding:20px;text-align:center;color:var(--mute)}';
+function myRangeDef(){const t=new Date(),d=t.getDate();let y=t.getFullYear(),m=t.getMonth()+1;if(d<16){m--;if(m<1){m=12;y--}}return{y,m}}
+function myDay(dt,name,R){
+  const y=dt.getFullYear(),m=dt.getMonth()+1,d=dt.getDate(),r=(getData('sch:'+y+'-'+m+'-'+(d<=15?1:2))[d])||{};
+  for(const c of ['open','mid','close','off'])for(const t of String(r[c]||'').split(/[\s,]+/).filter(Boolean)){if(who(t,R)===name){const suf=t.slice(name.length),v=attCell(c,suf);
+    if(c==='off')return{c:'f',lab:suf&&!/^\d+$/.test(suf)?suf:'휴무',h:0};
+    const h=v[1]-v[0]-((v[1]-v[0])>=9?1:(v[1]-v[0])>=4.5?.5:0);return{c:c==='open'?'o':c==='mid'?'m':'c',lab:c==='open'?'오픈':c==='mid'?'미들':'마감',s:v[0],e:v[1],h}}}
+  return null;
+}
+const myHM=v=>String(Math.floor(v)).padStart(2,'0')+':'+String(Math.round((v%1)*60)).padStart(2,'0');
+const myTm=x=>x&&x.s!=null?myHM(x.s)+'–'+myHM(x.e):'';
+async function myBuild(name,y,m){
+  const R=roster(),st=new Date(y,m-1,16),en=new Date(y,m,15);
+  if(DB){const ks=new Set();for(let d=new Date(st);d<=en;d.setDate(d.getDate()+1))ks.add(keyFor(d.getFullYear(),d.getMonth()+1,d.getDate()));ks.forEach(watch);for(let t=0;t<30&&[...ks].some(k=>!ready[k]);t++)await new Promise(r=>setTimeout(r,100))}
+  const mon=new Date(st);mon.setDate(st.getDate()-((st.getDay()+6)%7));const weeks=[],tot={work:0,off:0,und:0,o:0,m:0,c:0,h:0};
+  for(let d=new Date(mon);d<=en;d.setDate(d.getDate()+7)){const wk={days:[],h:0,any:0};for(let i=0;i<7;i++){const t=new Date(d);t.setDate(d.getDate()+i);const inP=t>=st&&t<=en,v=inP?myDay(t,name,R):null;
+    if(inP){if(!v)tot.und++;else if(v.c==='f')tot.off++;else{tot.work++;tot[v.c]++;tot.h+=v.h;wk.h+=v.h}if(v)wk.any=1}wk.days.push({t,inP,v})}weeks.push(wk)}
+  return{name,y,m,st,en,weeks,tot};
+}
+const myF=d=>(d.getMonth()+1)+'/'+d.getDate();
+function myHTML(D){
+  const T=D.tot,td=new Date();td.setHours(0,0,0,0);
+  const sum='<div class="mysum"><div><b>'+T.work+'</b><small>근무일</small></div><div><b>'+T.off+'</b><small>휴무</small></div><div><b>'+(Math.round(T.h*10)/10)+'</b><small>총 근무시간</small></div><div><b>'+T.o+'·'+T.m+'·'+T.c+'</b><small>오픈·미들·마감</small></div></div>';
+  let g='<div class="mywk">'+'월화수목금토일'.split('').map(x=>'<div class="h">'+x+'</div>').join('');
+  for(const w of D.weeks)for(const c of w.days){const v=c.v;g+=c.inP?'<div class="c '+(v?v.c:'')+(+c.t===+td?' td':'')+'"><i>'+myF(c.t)+'</i>'+(v?'<b>'+esc(v.lab)+'</b>'+(v.s!=null?'<span>'+myTm(v)+'</span>':''):'<span style="color:var(--mute)">미정</span>')+'</div>':'<div class="c x"></div>'}
+  g+='</div>';
+  const wt='<div class="mywt">'+D.weeks.map((w,i)=>w.any?'<div><span>'+(i+1)+'주차 · '+myF(w.days[0].t)+'~'+myF(w.days[6].t)+'</span><b'+(w.h>52?' class="w"':'')+'>'+(Math.round(w.h*10)/10)+'시간'+(w.h>52?' ⚠ 52시간 초과':'')+'</b></div>':'').join('')+'</div>';
+  return sum+g+wt;
+}
+function myShot(D){
+  const W=1080,pad=40,cw=(W-pad*2-6*8)/7,ch=150,rows=D.weeks.length,H=pad+200+36+rows*(ch+8)+(rows*54)+90;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#10151f';x.fillRect(0,0,W,H);
+  const rr=(a,b,w,h,r,f,st)=>{x.beginPath();x.roundRect(a,b,w,h,r);if(f){x.fillStyle=f;x.fill()}if(st){x.strokeStyle=st;x.lineWidth=2;x.stroke()}};
+  const F='"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+  x.fillStyle='#e8ecf3';x.font='800 54px '+F;x.textBaseline='top';x.fillText(D.name+'의 스케쥴표',pad,pad);
+  x.fillStyle='#9aa4b5';x.font='600 28px '+F;x.fillText('PC이촌점 · '+myF(D.st)+' ~ '+myF(D.en)+' (급여 기준)',pad,pad+76);
+  const T=D.tot,items=[[T.work,'근무일'],[T.off,'휴무'],[Math.round(T.h*10)/10,'총 근무시간'],[T.o+'·'+T.m+'·'+T.c,'오픈·미들·마감']],sw=(W-pad*2-3*10)/4;
+  items.forEach((it,i)=>{const a=pad+i*(sw+10),b=pad+124;rr(a,b,sw,90,16,'#18202e','#2a3447');x.fillStyle='#e8ecf3';x.font='800 36px '+F;x.textAlign='center';x.fillText(String(it[0]),a+sw/2,b+8);x.fillStyle='#9aa4b5';x.font='600 20px '+F;x.fillText(it[1],a+sw/2,b+58)});
+  x.textAlign='center';let y0=pad+240;
+  '월화수목금토일'.split('').forEach((d,i)=>{x.fillStyle=i>4?(i===5?'#74c0fc':'#ff8787'):'#9aa4b5';x.font='700 24px '+F;x.fillText(d,pad+i*(cw+8)+cw/2,y0)});y0+=36;
+  const col={o:'#fbbf24',m:'#51cf66',c:'#91a7ff',f:'#ff8787'};
+  D.weeks.forEach(w=>{w.days.forEach((d,i)=>{const a=pad+i*(cw+8);if(!d.inP){rr(a,y0,cw,ch,14,'#131a26');return}
+    rr(a,y0,cw,ch,14,'#18202e','#2a3447');x.fillStyle='#9aa4b5';x.font='600 22px '+F;x.fillText(myF(d.t),a+cw/2,y0+10);
+    if(d.v){x.fillStyle=col[d.v.c];x.font='800 34px '+F;x.fillText(d.v.lab,a+cw/2,y0+46);if(d.v.s!=null){x.fillStyle='#e8ecf3';x.font='600 19px '+F;x.fillText(myTm(d.v),a+cw/2,y0+96)}}
+    else{x.fillStyle='#667085';x.font='700 26px '+F;x.fillText('미정',a+cw/2,y0+60)}});y0+=ch+8;
+    if(w.any){x.textAlign='left';x.fillStyle=w.h>52?'#ff8787':'#9aa4b5';x.font='700 24px '+F;x.fillText(myF(w.days[0].t)+'~'+myF(w.days[6].t)+' 주간 합계  '+(Math.round(w.h*10)/10)+'시간'+(w.h>52?'  ⚠ 52시간 초과':''),pad+4,y0+4);x.textAlign='center'}y0+=46});
+  x.textAlign='right';x.fillStyle='#667085';x.font='600 20px '+F;x.fillText('ichon-schedule',W-pad,H-50);
+  return c;
+}
+async function openMy(){
+  const old=$('#mym');if(old)old.remove();
+  if(!document.getElementById('mycss')){const st=document.createElement('style');st.id='mycss';st.textContent=MYCSS;document.head.appendChild(st)}
+  const R=roster(),el=document.createElement('div');el.id='mym';el.className='fz gmm';
+  let nm='';try{nm=localStorage.getItem('myname')||''}catch(e){}if(!R.includes(nm))nm='';
+  let{y,m}=myRangeDef(),D=null;
+  el.innerHTML='<div class="mybox" role="dialog" aria-label="나만의 스케쥴표"><button type="button" class="fzx gx" aria-label="닫기">✕</button><h3>🙋 나만의 스케쥴표</h3><div class="mynm"></div><div class="mypr"><button type="button" data-d="-1" aria-label="이전 달">◀</button><b></b><button type="button" data-d="1" aria-label="다음 달">▶</button></div><div class="myb"></div><div class="myact"><button type="button" class="pri" id="myshot" disabled>📸 스크린샷 저장</button><button type="button" id="mysb">🎨 연습용 만들기</button></div></div>';
+  document.body.appendChild(el);
+  const box=el.querySelector('.mybox'),nmEl=box.querySelector('.mynm'),pr=box.querySelector('.mypr b'),body=box.querySelector('.myb'),shot=$('#myshot');
+  nmEl.innerHTML=R.map(n=>'<button type="button" data-n="'+esc(n)+'"'+(n===nm?' class="on"':'')+'>'+esc(n)+'</button>').join('');
+  async function draw(){
+    pr.textContent=y+'년 '+m+'월 16일 ~ '+(m===12?y+1:y)+'년 '+(m===12?1:m+1)+'월 15일';
+    nmEl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.n===nm));
+    if(!nm){body.innerHTML='<div class="mymsg">위에서 이름을 눌러 주세요 👆</div>';shot.disabled=true;D=null;return}
+    body.innerHTML='<div class="mymsg">불러오는 중…</div>';const my=y,mm=m,mn=nm;
+    const d=await myBuild(nm,y,m);if(my!==y||mm!==m||mn!==nm)return;D=d;body.innerHTML=myHTML(D);shot.disabled=false}
+  el.addEventListener('click',async e=>{const t=e.target;
+    if(t===el||t.closest('.fzx')){el.remove();return}
+    const b=t.closest('.mynm button');if(b){nm=b.dataset.n;try{localStorage.setItem('myname',nm)}catch(_){}draw();return}
+    const p=t.closest('.mypr button');if(p){m+=+p.dataset.d;if(m<1){m=12;y--}if(m>12){m=1;y++}draw();return}
+    if(t.closest('#mysb')){el.remove();openSandbox();return}
+    if(t.closest('#myshot')&&D){try{const c=myShot(D);const bl=await new Promise(r=>c.toBlob(r,'image/png'));const fn=D.name+'_스케쥴_'+D.m+'월.png',f=new File([bl],fn,{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:D.name+' 스케쥴표'});return}catch(er){if(er&&er.name==='AbortError')return}}
+      const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('ok','📸 스크린샷을 저장했어요\n('+fn+')')}catch(er){toast('bad','⚠️ 스크린샷을 만들지 못했어요\n(눌러서 닫기)')}}});
+  draw();
+}
 /* 📤 출근부(52시간 취합) 엑셀 만들기: 노란 칸(출근/퇴근 2행)만 원본과 같은 위치에 채움 */
 const ATT={open:[7,16],mid:[9,18],close:[14,23]};
 const OFFC={'휴':['휴','가'],'휴가':['휴','가'],'연차':['연','차'],'반차':['반','차'],'보건':['보','건'],'공가':['공','가'],'경조':['경','조']};
