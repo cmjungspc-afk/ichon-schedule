@@ -740,7 +740,7 @@ let AUTH=null;const FRESH=()=>FBON&&liveOnce&&!settingsExists;
 function pwOk(v){return hsh('ichon-lock|'+v)===PWH}
 function updateLock(){document.body.classList.toggle('unl',!!UNL);const b=$('#lockb');if(!b)return;b.hidden=!CANWRITE;applyLockState();b.className='lockb '+(UNL?'on':'');b.textContent=UNL?'🔓 수정 가능 · 눌러서 잠그기':'🔒 수정 잠김 · 눌러서 비밀번호 입력'}
 function gate(fn){if(!CANWRITE||UNL){fn();return}openPw(fn)}
-function setUnl(v){UNL=v;try{v?sessionStorage.setItem('unl','1'):sessionStorage.removeItem('unl')}catch(e){}updateLock();if(v&&window._lastS)setTimeout(()=>{repairSettings(window._lastS);hashRestore()},0)}
+function setUnl(v){UNL=v;try{v?sessionStorage.setItem('unl','1'):sessionStorage.removeItem('unl')}catch(e){}updateLock();if(v)flushSetPend();if(v&&window._lastS)setTimeout(()=>{repairSettings(window._lastS);hashRestore()},0)}
 function openPw(then){
   const old=$('#pw');if(old)old.remove();
   const el=document.createElement('div');el.id='pw';el.className='fz pwm';
@@ -2008,8 +2008,12 @@ function repairSettings(s){
   const DT=STORE?{}:{유림:'부점장',은주:'부점장 ',유진:'조장',지은:'조장',지윤:'막냉이',창민:'점장'};for(const k in DT){const r=(s&&s.tags)||{};if(r[k]===undefined&&p['tags.'+k]===undefined)p['tags.'+k]=DT[k]}
   if(Object.keys(p).length)sref.update(p).then(()=>toast('ok','✅ 생일·소개 문구를 서버에 다시 채웠어요')).catch(()=>{});
 }
+let SETPEND=null,_lkT=0;
+function mergeP(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])){a[k]=a[k]&&typeof a[k]==='object'?a[k]:{};mergeP(a[k],b[k])}else a[k]=b[k]}return a}
+function flushSetPend(){if(SETPEND){const q=SETPEND;SETPEND=null;pushSetting(q)}}
 function pushSetting(patch){
   if(!DB||!CANWRITE||!sref)return;
+  if(typeof UNL!=='undefined'&&!UNL){/* 잠금 상태: 입력은 이 기기에만 두고, 서버 저장은 비밀번호를 넣은 뒤에 */SETPEND=mergeP(SETPEND||{},clone(patch));if(Date.now()-_lkT>15000){_lkT=Date.now();toast('bad','🔒 저장하려면 비밀번호가 필요해요\n(🔒 버튼 또는 스케줄 생성을 누르면 입력창이 떠요)')}return}
   const p=clone(patch);
   setQ=setQ.then(async()=>{
     try{
@@ -2382,7 +2386,7 @@ async function openMy(){
   const R=roster(),el=document.createElement('div');el.id='mym';el.className='fz gmm';
   let nm='';try{nm=localStorage.getItem('myname')||''}catch(e){}if(!R.includes(nm))nm='';
   let{y,m}=myRangeDef(),D=null;
-  el.innerHTML='<div class="mybox" role="dialog" aria-label="나만의 스케쥴표"><button type="button" class="fzx gx" aria-label="닫기">✕</button><h3>🙋 나만의 스케쥴표</h3><div class="mynm"></div><div class="mypr"><button type="button" data-d="-1" aria-label="이전 달">◀</button><b></b><button type="button" data-d="1" aria-label="다음 달">▶</button></div><div class="myb"></div><div class="myact"><button type="button" class="pri" id="myshot" disabled>📸 스크린샷 저장</button><button type="button" id="mysb">🎨 연습용 만들기</button></div></div>';
+  el.innerHTML='<div class="mybox" role="dialog" aria-label="나만의 스케쥴표"><button type="button" class="fzx gx" aria-label="닫기">✕</button><h3>🙋 나만의 스케쥴표</h3><div class="mynm"></div><div class="mypr"><button type="button" data-d="-1" aria-label="이전 달">◀</button><b></b><button type="button" data-d="1" aria-label="다음 달">▶</button></div><div class="myb"></div><div class="myact"><button type="button" class="pri" id="myshot" disabled>📸 스크린샷 저장</button></div></div>';
   document.body.appendChild(el);
   const box=el.querySelector('.mybox'),nmEl=box.querySelector('.mynm'),pr=box.querySelector('.mypr b'),body=box.querySelector('.myb'),shot=$('#myshot');
   nmEl.innerHTML=R.map(n=>'<button type="button" data-n="'+esc(n)+'"'+(n===nm?' class="on"':'')+'>'+esc(n)+'</button>').join('');
@@ -2396,7 +2400,6 @@ async function openMy(){
     if(t===el||t.closest('.fzx')){el.remove();return}
     const b=t.closest('.mynm button');if(b){nm=b.dataset.n;try{localStorage.setItem('myname',nm)}catch(_){}draw();return}
     const p=t.closest('.mypr button');if(p){m+=+p.dataset.d;if(m<1){m=12;y--}if(m>12){m=1;y++}draw();return}
-    if(t.closest('#mysb')){el.remove();openSandbox();return}
     if(t.closest('#myshot')&&D){try{const c=myShot(D);const bl=await new Promise(r=>c.toBlob(r,'image/png'));const fn=D.name+'_스케쥴_'+D.m+'월.png',f=new File([bl],fn,{type:'image/png'});
       if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:D.name+' 스케쥴표'});return}catch(er){if(er&&er.name==='AbortError')return}}
       const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('ok','📸 스크린샷을 저장했어요\n('+fn+')')}catch(er){toast('bad','⚠️ 스크린샷을 만들지 못했어요\n(눌러서 닫기)')}}});
