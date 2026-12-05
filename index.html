@@ -1983,7 +1983,7 @@ function check(){
   {const s0=D(p.m,p.s),mon=new Date(s0);mon.setDate(mon.getDate()-((s0.getDay()+6)%7));
   for(const n of R)for(let w=new Date(mon);w<=hi;w.setDate(w.getDate()+7)){let k=0;const ds=[0,1,2,3,4,5,6].map(i=>{const t=new Date(w);t.setDate(t.getDate()+i);return t});ds.forEach(t=>{if((dayCats(t)[n]||[]).some(c=>c!=='off'))k++});
     if(k===7){items.push([w.getTime(),'🔥',esc(n)+' '+f(ds[0])+'(월)~'+f(ds[6])+'(일) 한 주 7일 모두 근무']);ds.forEach(t=>{if(inPd(t))bad.add(t.getDate())})}
-    {const HR=+$('#ghr').value||8;let h=0;ds.forEach(t=>{if(!(dayCats(t)[n]||[]).some(c=>c!=='off'))return;h+=HR;if(inPd(t)){const nn=(data[t.getDate()]||{}).n||{};for(const q in nn)if(q.endsWith('|'+n)){const m=/\+(\d+)/.exec(nn[q]);if(m)h+=+m[1]}}});
+    {const HR=+$('#ghr').value||8;let h=0;ds.forEach(t=>{if(!(dayCats(t)[n]||[]).some(c=>c!=='off'))return;let dh=HR,enc=false;try{const v=attDay(t,n,R);if(v&&typeof v[0]==='number'){const q=v[1]-v[0];dh=q-(q>=9?1:q>=4.5?.5:0);enc=dh>HR}}catch(e){}h+=dh;if(!enc&&inPd(t)){const nn=(data[t.getDate()]||{}).n||{};for(const q in nn)if(q.endsWith('|'+n)){const m=/\+(\d+(?:\.\d+)?)/.exec(nn[q]);if(m)h+=+m[1]}}});h=Math.round(h*10)/10;
      if(h>52){items.push([w.getTime(),'⏱️',esc(n)+' '+f(ds[0])+'(월)~'+f(ds[6])+'(일) 주 '+h+'시간 (52시간 초과)']);ds.forEach(t=>{if(inPd(t))bad.add(t.getDate())})}}}}
   {const v=reqs();if(v)for(const n of R){const sd=[...(v.off[n]||[])].map(d=>[d,'휴무']).concat([...(v.work[n]||new Map())].map(([d,r])=>[d,r]));
     for(const [d,r] of sd){if(d<p.s||d>p.e)continue;const dt=D(p.m,d),cs=dayCats(dt)[n]||[];if(!Object.keys(dayCats(dt)).length)continue;
