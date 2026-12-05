@@ -1962,7 +1962,7 @@ function report(){
 }
 
 function check(){
-  const p=P(),R=roster(),items=[],bad=new Set();
+  const p=P(),R=roster(),items=[],bad=new Set();try{const _s=new Date(p.y,p.m-1,p.s);_s.setDate(_s.getDate()-((_s.getDay()+6)%7));const _e=new Date(p.y,p.m-1,p.e);_e.setDate(_e.getDate()+7);for(let t=new Date(_s);t<=_e;t.setDate(t.getDate()+1))watch(keyFor(t.getFullYear(),t.getMonth()+1,t.getDate()))}catch(e){}
   const D=(m,d)=>new Date(p.y,m-1,d),f=dt=>(dt.getMonth()+1)+'/'+dt.getDate(),W=dt=>WD[dt.getDay()];
   const lo=D(p.m,p.s),hi=D(p.m,p.e),inPd=dt=>dt>=lo&&dt<=hi;
   for(let d=p.s;d<=p.e;d++){
@@ -1983,7 +1983,7 @@ function check(){
   {const s0=D(p.m,p.s),mon=new Date(s0);mon.setDate(mon.getDate()-((s0.getDay()+6)%7));
   for(const n of R)for(let w=new Date(mon);w<=hi;w.setDate(w.getDate()+7)){let k=0;const ds=[0,1,2,3,4,5,6].map(i=>{const t=new Date(w);t.setDate(t.getDate()+i);return t});ds.forEach(t=>{if((dayCats(t)[n]||[]).some(c=>c!=='off'))k++});
     if(k===7){items.push([w.getTime(),'🔥',esc(n)+' '+f(ds[0])+'(월)~'+f(ds[6])+'(일) 한 주 7일 모두 근무']);ds.forEach(t=>{if(inPd(t))bad.add(t.getDate())})}
-    {const HR=+$('#ghr').value||8;let h=0;ds.forEach(t=>{if(!(dayCats(t)[n]||[]).some(c=>c!=='off'))return;let dh=HR,enc=false;try{const v=attDay(t,n,R);if(v&&typeof v[0]==='number'){const q=v[1]-v[0];dh=q-(q>=9?1:q>=4.5?.5:0);enc=dh>HR}}catch(e){}h+=dh;if(!enc&&inPd(t)){const nn=(data[t.getDate()]||{}).n||{};for(const q in nn)if(q.endsWith('|'+n)){const m=/\+(\d+(?:\.\d+)?)/.exec(nn[q]);if(m)h+=+m[1]}}});h=Math.round(h*10)/10;
+    {const HR=+$('#ghr').value||8;let h=0;ds.forEach(t=>{if(!(dayCats(t)[n]||[]).some(c=>c!=='off'))return;let dh=HR,enc=false;try{const v=attDay(t,n,R);if(v&&typeof v[0]==='number'){const q=v[1]-v[0];dh=q-(q>=9?1:q>=4.5?.5:0);enc=dh>HR}}catch(e){}h+=dh;if(!enc){const nn=((getData('sch:'+t.getFullYear()+'-'+(t.getMonth()+1)+'-'+(t.getDate()<=15?1:2))[t.getDate()])||{}).n||{};for(const q in nn)if(q.endsWith('|'+n)){const m=/\+(\d+(?:\.\d+)?)/.exec(nn[q]);if(m)h+=+m[1]}}});h=Math.round(h*10)/10;
      if(h>52){items.push([w.getTime(),'⏱️',esc(n)+' '+f(ds[0])+'(월)~'+f(ds[6])+'(일) 주 '+h+'시간 (52시간 초과)']);ds.forEach(t=>{if(inPd(t))bad.add(t.getDate())})}}}}
   {const v=reqs();if(v)for(const n of R){const sd=[...(v.off[n]||[])].map(d=>[d,'휴무']).concat([...(v.work[n]||new Map())].map(([d,r])=>[d,r]));
     for(const [d,r] of sd){if(d<p.s||d>p.e)continue;const dt=D(p.m,d),cs=dayCats(dt)[n]||[];if(!Object.keys(dayCats(dt)).length)continue;
@@ -2078,7 +2078,7 @@ function applySnap(key,snap){
     delete sent[sk];
   });
   const first=!ready[key];ready[key]=true;
-  if(key===P().key){if(first||changed)onRemote(key)}else if(changed)sum();
+  if(key===P().key){if(first||changed)onRemote(key)}else if(changed){sum();try{check()}catch(e){}}
 }
 function watch(key){
   if(!DB||subs[key])return;
