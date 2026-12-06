@@ -2599,7 +2599,9 @@ function attRange(p){/* 급여 기준: 항상 16일 ~ 다음 달 15일 한 달 �
 function attWeeks(p){const{st,en}=attRange(p);const mon=new Date(st);mon.setDate(st.getDate()-((st.getDay()+6)%7));const w=[];for(let d=new Date(mon);d<=en;d.setDate(d.getDate()+7)){w.push([0,1,2,3,4,5,6].map(i=>{const t=new Date(d);t.setDate(t.getDate()+i);return t}))}return w}
 function attDay(dt,name,R){
   const y=dt.getFullYear(),m=dt.getMonth()+1,d=dt.getDate(),r=(getData('sch:'+y+'-'+m+'-'+(d<=15?1:2))[d])||{};
-  for(const c of ['open','mid','close','off'])for(const t of String(r[c]||'').split(/[\s,]+/).filter(Boolean)){if(who(t,R)===name)return attCell(c,t.slice(name.length))}
+  for(const c of ['open','mid','close','off'])for(const t of String(r[c]||'').split(/[\s,]+/).filter(Boolean)){if(who(t,R)===name){const v=attCell(c,t.slice(name.length));
+    if(ATT_X8&&c!=='off'&&typeof v[0]==='number'&&typeof v[1]==='number'){const ot=otVal((r.n||{})[c+'|'+name]),tot=v[1]-v[0],h=tot-(tot>=9?1:tot>=4.5?.5:0);if(ot>0&&h<=8)return[v[0],v[1]+ot]}/* 연장 +N 메모는 퇴근 시간에 더함(이미 시간으로 적은 날은 중복 안 함) */
+    return v}}
   return null;
 }
 function loadXLSX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';s.onload=()=>ok();s.onerror=()=>no(new Error('load'));document.head.appendChild(s)})}
