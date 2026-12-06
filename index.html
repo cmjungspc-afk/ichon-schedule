@@ -2796,9 +2796,9 @@ async function attFull(){
       put(B2,r,col.ot+w,hv?o.ot:'',VD,'0.#','IF('+a+'+'+b+'=0,"",'+q(r0,gG+w)+')')}
     const avg=a=>{const x=a.filter(v=>typeof v==='number');return x.length?x.reduce((s,v)=>s+v,0)/x.length:''};
     const sm=a=>r1(a.filter(v=>typeof v==='number').reduce((s,v)=>s+v,0)),nn=a=>a.filter(v=>typeof v==='number').length;
-    put(B2,r,col.offAvg,avg(offV)===''?'':r1(avg(offV)),V1,'0.0','IFERROR(AVERAGE('+rr(r,col.off,col.off+N-1)+'),"")');
+    put(B2,r,col.offAvg,avg(offV),V1,'0.0','IFERROR(AVERAGE('+rr(r,col.off,col.off+N-1)+'),"")');
     put(B2,r,col.offTot,sm(offV),V1,'0','SUM('+rr(r,col.off,col.off+N-1)+')');
-    put(B2,r,col.hrAvg,avg(hrV)===''?'':r1(avg(hrV)),V1,'0','IFERROR(AVERAGE('+rr(r,col.hr,col.hr+N-1)+'),"")');
+    put(B2,r,col.hrAvg,avg(hrV),V1,'0','IFERROR(AVERAGE('+rr(r,col.hr,col.hr+N-1)+'),"")');
     put(B2,r,col.ovT,sm(ovV),V1,'0','SUM('+rr(r,col.ov,col.ov+N-1)+')');
     put(B2,r,col.ovC,sm(ovV)>0?'초과':'',V1,'0','IF('+ref(r,col.ovT)+'>0,"초과","")');
     put(B2,r,col.ovN,nn(ovV),V1,'0','COUNT('+rr(r,col.ov,col.ov+N-1)+')');
