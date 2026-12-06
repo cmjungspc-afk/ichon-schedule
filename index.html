@@ -2604,6 +2604,9 @@ function attDay(dt,name,R){
     return v}}
   return null;
 }
+function attAll(dt,name,R){const y=dt.getFullYear(),m=dt.getMonth()+1,d=dt.getDate(),r=(getData('sch:'+y+'-'+m+'-'+(d<=15?1:2))[d])||{},out=[];
+  for(const c of ['open','mid','close','off'])for(const t of String(r[c]||'').split(/[\s,]+/).filter(Boolean)){if(who(t,R)===name)out.push({c,t,suf:t.slice(name.length),note:(r.n||{})[c+'|'+name]||''})}
+  return out}
 function loadXLSX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';s.onload=()=>ok();s.onerror=()=>no(new Error('load'));document.head.appendChild(s)})}
 async function attExport(mode){const SPC=mode==='spc',ST=SPC?6:7,CS=9;
   const p=P(),R=roster(),W=attWeeks(p),RG=attRange(p);
@@ -2692,7 +2695,7 @@ async function attFull(){
   /* 주차 라벨 */
   for(let w=0;w<N;w++){put(A,6,cw(w),(w+1)+'주',S('00B050',{sz:11,b:0,c:'FFFF00',nb:1}));const wk=W[w];if(wk&&w>0){const f1=wk.find(d=>d.getDate()===1);if(f1)put(A,6,cw(w)+1,(f1.getMonth()+1)+'월',S(null,{sz:11,nb:1,h:'left'}))}}
   /* 직원 블록 */
-  const emp=[],cf=[];let pri=1;
+  const emp=[],cf=[],aud=[];let pri=1;
   const cntr=(rg,t)=>'COUNTIF('+rg+',"'+t+'")';
   ATT_X8=true;
   try{
@@ -2717,6 +2720,13 @@ async function attFull(){
         if(v&&(v[1]==='무'||v[1]==='가'||v[1]==='차'||v[1]==='건'||v[1]==='조'||(typeof v[1]==='number'&&v[1]===0)))o.off++;
         if(v){if(v[1]==='무'||(typeof v[1]==='number'&&v[1]===0))info.tOff++;if(v[0]==='휴'&&v[1]==='가')info.tVac++;if(v[0]==='연'&&v[1]==='차')info.tAnn++;if(v[1]==='건')info.tHl++;if(v[0]==='공'&&v[1]==='가')info.tPub++;if(v[1]==='조')info.tCond++}
         const ot=Math.max(0,hh-8);o.h+=hh;o.ot+=ot;o.nt+=nt;
+        if(inP){const al=attAll(dt,n,R0),f=[],CL={open:'오픈',mid:'미들',close:'마감',off:'휴무'};
+          if(!al.length)f.push('⚠ 스케줄에 이름이 없음 (빈칸)');
+          if(al.length>1)f.push('⚠ 같은 날 '+al.map(x=>CL[x.c]).join('·')+' '+al.length+'곳에 있음 (첫 칸만 반영)');
+          if(v&&typeof v[0]!=='number'&&!/^(휴무|휴가|연차|반차|보건|공가|경조)$/.test(String(v[0])+String(v[1])))f.push('⚠ 표기 확인: "'+al[0].t+'"');
+          if(al.length&&al[0].note){const nOt=otVal(al[0].note);if(!nOt)f.push('⚠ 메모 확인: "'+al[0].note+'" (연장으로 읽지 못함)');else{const bs=attCell(al[0].c,al[0].suf);if(!v||typeof v[0]!=='number')f.push('⚠ 휴무일에 연장 메모 +'+nOt);else if(v[1]===bs[1])f.push('참고: 연장 +'+nOt+'는 적힌 시간에 이미 포함으로 봄')}}
+          const hmx=x=>typeof x==='number'?String(Math.floor(x%24+(Math.round(x*60)%60===60?1:0))).padStart(2,'0')+':'+String(Math.round((x%1)*60)%60).padStart(2,'0')+(x>=24?' (다음날)':''):(x||'');
+          aud.push([n,(dt.getMonth()+1)+'/'+dt.getDate(),WD[dt.getDay()],al.map(x=>CL[x.c]).join('·'),al.map(x=>x.t).join(' '),al.map(x=>x.note).filter(Boolean).join(' / '),v?hmx(v[0]):'',v?hmx(v[1]):'',hh,ot,nt,f.join(' / ')])}
         const a=ref(r0,c),b=ref(r0+1,c),Tt='ROUND(('+b+'-'+a+'+('+b+'<'+a+'))*24,4)';
         put(A,r0+2,c,hh,GN,'0.0','IF(AND(ISNUMBER('+a+'),ISNUMBER('+b+')),ROUND('+Tt+'-IF('+Tt+'>=9,1,IF('+Tt+'>=4.5,0.5,0)),1),0)');
         put(A,r0+3,c,ot,GN,'0.0','MAX(0,'+ref(r0+2,c)+'-8)');
@@ -2804,6 +2814,12 @@ async function attFull(){
     put(B2,r,col.ovN,nn(ovV),V1,'0','COUNT('+rr(r,col.ov,col.ov+N-1)+')');
     [e.tVac,e.tAnn,e.tHl,e.tPub,e.tCond].forEach((v,k)=>{const x=q(r0,gE+1+k);put(B2,r,col.vac+k,v||'',V1,'0','IF('+x+'=0,"",'+x+')')});
     put(B2,r,col.otT,sm(otV),V1,'0','SUM('+rr(r,col.ot,col.ot+N-1)+')')}
+  /* ③검증: 계산에 쓴 스케줄 원문을 사람·날짜별로 그대로 보여줌 */
+  const C3=mk(),nWarn=aud.filter(r=>r[11].indexOf('⚠')>=0).length;
+  put(C3,0,0,'③검증 · 스케줄 원문 → 계산 결과 (급여 확인용)  ·  ⚠ 확인할 곳 '+nWarn+'건',S(null,{sz:13,b:1,h:'left',nb:1,c:nWarn?'C00000':'000000'}));
+  ['직원','날짜','요일','칸','스케줄 원문','메모','출근','퇴근','근로시간','연장','야간','확인사항'].forEach((t,k)=>put(C3,2,k,t,S('404040',{sz:10,b:1,c:'FFFFFF'})));
+  aud.forEach((r,i)=>{const warn=r[11].indexOf('⚠')>=0,st=S(warn?'FFF2CC':null,{sz:10,c:warn?'C00000':'000000'}),stl=S(warn?'FFF2CC':null,{sz:10,h:'left',c:warn?'C00000':'000000'});r.forEach((v,k)=>{if(k>=8&&k<=10)put(C3,3+i,k,v,st,'0.0');else put(C3,3+i,k,v,k===11?stl:st)})});
+  C3.ws['!ref']=X.utils.encode_range({s:{r:0,c:0},e:{r:C3.mx[0],c:11}});C3.ws['!cols']=[8,7,5,9,14,14,12,12,9,6,6,60].map(w=>({wch:w}));C3.ws['!rows']=[{hpt:24}];C3.ws['!views']=[{state:'frozen',ySplit:3}];
   /* 마무리 */
   const fin=(sh,cols)=>{sh.ws['!ref']=X.utils.encode_range({s:{r:0,c:0},e:{r:sh.mx[0],c:sh.mx[1]}});sh.ws['!cols']=cols;const rows=[];for(let r=0;r<=sh.mx[0];r++)rows.push(sh.rows[r]?{hpt:sh.rows[r]}:undefined);sh.ws['!rows']=rows};
   A.rows[0]=34;A.rows[1]=A.rows[2]=22;A.rows[6]=18;
@@ -2818,7 +2834,7 @@ async function attFull(){
   const bw={0:4.6,1:7,2:10,3:9,4:8.6,5:6.4,6:7,7:10.6,8:10.6};
   const colsB=Array.from({length:B2.mx[1]+1},(_,c)=>({wch:bw[c]!==undefined?bw[c]:(c===col.offAvg||c===col.offTot||c===col.hrAvg)?8.5:(c===col.ovT||c===col.ovC||c===col.ovN)?9:c===col.otT?9.5:c>=col.vac&&c<col.vac+5?6.6:6.4}));
   fin(B2,colsB);
-  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,A.ws,'①근무표');X.utils.book_append_sheet(wb,B2.ws,'②종합장');wb.Workbook={CalcPr:{fullCalcOnLoad:true}};
+  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,A.ws,'①근무표');X.utils.book_append_sheet(wb,B2.ws,'②종합장');X.utils.book_append_sheet(wb,C3.ws,'③검증');wb.Workbook={CalcPr:{fullCalcOnLoad:true}};
   const f2=d=>(d.getMonth()+1)+'.'+d.getDate(),F0=W[0][0],fn='출근부_'+F0.getFullYear()+'_'+f2(F0)+'-'+f2(RG.en)+'.xlsx';
   const MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   let blob;
@@ -2834,7 +2850,7 @@ async function attFull(){
     blob=await z.generateAsync({type:'blob',mimeType:MIME})}
   else blob=new Blob([X.write(wb,{type:'array',bookType:'xlsx'})],{type:MIME});
   attSave(blob,fn);
-  toast('ok','✅ 출근부(①근무표 · ②종합장) 파일을 받았어요\n('+(RG.st.getMonth()+1)+'/'+RG.st.getDate()+' ~ '+(RG.en.getMonth()+1)+'/'+RG.en.getDate()+')');
+  toast(nWarn?'bad':'ok',(nWarn?'⚠ 확인할 곳 '+nWarn+'건 — 파일의 ③검증 시트에서 ⚠ 표시를 먼저 보세요\n':'✅ ')+'출근부(①근무표 · ②종합장 · ③검증) 파일을 받았어요\n('+(RG.st.getMonth()+1)+'/'+RG.st.getDate()+' ~ '+(RG.en.getMonth()+1)+'/'+RG.en.getDate()+')');
 }
 function attLbl(){try{const p=P(),RG=attRange(p),f=d=>(d.getMonth()+1)+'/'+d.getDate();document.querySelectorAll('.attP').forEach(e=>e.textContent='('+f(RG.st)+' ~ '+f(RG.en)+' 기간)')}catch(e){}}
 ['year','month','half'].forEach(id=>{const e=document.getElementById(id);if(e){e.addEventListener('change',()=>setTimeout(attLbl,0));e.addEventListener('input',()=>setTimeout(attLbl,0))}});attLbl();setTimeout(attLbl,800);
