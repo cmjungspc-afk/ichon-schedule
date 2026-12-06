@@ -551,7 +551,7 @@ function(){if(sk)sk.textContent='🔊 화면을 터치하면 소리와 함께 �
 <button type="button" id="insBtn" hidden><img src="icon-192.png" alt=""><span class="it"><b>앱으로 설치하기</b></span><span class="ia">›</span></button>
 
 <div id="attrow"><div class="qk4"><button type="button" class="sbgo attgo attY qkb" aria-expanded="false" id="attBtn"><i class="shn"></i><svg class="xli" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3.5" fill="#1f9d55" stroke="#fff" stroke-width="1.6"/><rect x="5" y="7" width="14" height="10" rx="1" fill="#fff"/><path d="M5 10.3h14M5 13.6h14M9.7 7v10M14.3 7v10" stroke="#1f9d55" stroke-width="1.2"/><rect x="5" y="7" width="14" height="3.3" fill="#c3f0d2"/></svg>52시간 시트<small class="attP"></small></button><button type="button" class="sbgo attgo qkb" aria-expanded="false" id="attBtn2"><i class="shn"></i><svg class="xli" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3.5" fill="#1f9d55" stroke="#fff" stroke-width="1.6"/><rect x="5" y="7" width="14" height="10" rx="1" fill="#fff"/><path d="M5 10.3h14M5 13.6h14M9.7 7v10M14.3 7v10" stroke="#1f9d55" stroke-width="1.2"/><rect x="5" y="7" width="14" height="3.3" fill="#c3f0d2"/></svg>SPC IN 2.0<small class="attP"></small></button></div>
-  <div class="qkd" id="qkAtt" hidden><p class="hint" id="attHint"><b style="color:#b08900">🟨 52시간 시트</b> · 급여 기준으로 항상 <b>16일 ~ 다음 달 15일 한 달 전체</b>가 담겨요 (16일이 주 중간이면 그 주 월요일부터). 받은 파일에서 직원 이름 옆 <b>노란 칸을 처음부터 끝까지 드래그해서 복사(Ctrl+C)</b> → 출근부의 그 직원 <b>노란 칸 첫 칸을 누르고 붙여넣기(Ctrl+V)</b> 하세요. 받은 파일 왼쪽 위에도 방법이 적혀 있어요.</p><button type="button" class="qkgo" id="attGo">⬇️ 52시간 시트 엑셀 다운받기</button></div>
+  <div class="qkd" id="qkAtt" hidden><p class="hint" id="attHint"><b style="color:#b08900">🟨 52시간 시트</b> · 회사 출근부와 같은 모양의 엑셀(<b>①근무표 · ②종합장</b>)이 통째로 나와요. 급여 기준 <b>16일 ~ 다음 달 15일</b>(16일이 주 중간이면 그 주 월요일부터). 노란 출근·퇴근 칸만 값이고 <b>근로시간 · 연장 · 야간 · 휴무일수(COUNTIF) · 52시간 초과 · 종합장 합계는 전부 엑셀 함수</b>라 칸을 고치면 자동 계산돼요. <b>사번</b>은 이름 카드에, <b>직급·직책</b>은 카드의 직급 선택에서 가져와요 (TM은 제외, 특이사항 · 퇴사일은 비워 둬요).</p><button type="button" class="qkgo" id="attGo">⬇️ 52시간 시트(①근무표·②종합장) 다운받기</button></div>
   <div class="qkd" id="qkAtt2" hidden><p class="hint" id="attHint2"><b style="color:#1c7ed6">🟦 SPC IN 2.0</b> · 항상 <b>16일 ~ 다음 달 15일</b>(16일이 있는 주 월요일부터) 빈 열 없이 이어져요. 직원마다 <b>근무/휴무 · 출근 · 퇴근</b> 파란 3줄(휴무는 00:00, 스케쥴 없는 날은 미정) 아래에 <b>하루 근무시간</b>(휴게 제외), <b>주별 합계(52시간 검증)</b>, 오른쪽에 <b>총휴무 · 총근무</b>가 나와요. 파란 3줄을 <b>16일 칸부터</b> 드래그해서 SPC IN 2.0에 붙여넣으세요. 받은 파일 왼쪽 위에도 방법이 적혀 있어요.</p><button type="button" class="qkgo" id="attGo2">⬇️ SPC IN 2.0 엑셀 다운받기</button></div>
 </div>
 <section class="card notice">
@@ -726,7 +726,7 @@ function reqMissing(d,c,oldV,newV){const R=roster(),keep=new Set((newV||'').spli
   for(const t of (oldV||'').split(/[\s,]+/).filter(Boolean)){const nm=who(t,R)||t,k=isReq(d,c,nm);if(k&&!keep.has(nm))out.push(nm+' '+P().m+'/'+d+' 신청 '+k)}return out}
 function pv(t){const R=roster();return srt((t||'').split(/[\s,]+/).filter(Boolean),R).map(z=>z.x).map(x=>{const n=who(x,R),s=STAFF[n]||{e:'',k:'#888'};return '<span class="ch" style="--k:'+s.k+'"><i>'+s.e+'</i>'+esc(n||x)+(n&&x.length>n.length?'<s>'+esc(x.slice(n.length))+'</s>':'')+'</span>'}).join('')}
 function lsj(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}}
-let TAGS=lsj('tags'),STK=lsj('stk'),BDAY=lsj('bday'),ICONS=lsj('icons'),MBTI=lsj('mbti'),RANKS=lsj('rank'),CAPS=lsj('cap'),DN=lsj('dn');const RKL=['점장','부점장','FM','SM','JM','파트너','TM'];
+let TAGS=lsj('tags'),STK=lsj('stk'),BDAY=lsj('bday'),ICONS=lsj('icons'),MBTI=lsj('mbti'),SAB=lsj('sab'),RANKS=lsj('rank'),CAPS=lsj('cap'),DN=lsj('dn');const RKL=['점장','부점장','FM','SM','JM','파트너','TM'];
 const STAFF0={};for(const n in STAFF)STAFF0[n]=Object.assign({},STAFF[n]);
 const NEWK=['#1c7ed6','#0ca678','#f76707','#ae3ec9','#e8590c','#3b5bdb','#d6336c','#2b8a3e'];
 function applyIcons(){let R=[];try{R=roster()}catch(e){}const ns=new Set([...Object.keys(STAFF0),...Object.keys(ICONS),...R]);let i=0;
@@ -742,7 +742,7 @@ function capHas(n,c){return String(CAPS[n]||'').split(' ').includes(c)}
 function capGrid(n){return '<div class="cap" data-n="'+esc(n)+'"><em></em>'+CAPX.map(([x,y])=>'<em>'+y+'</em>').join('')+CAPP.map(([k,t])=>'<i>'+t+'</i>'+CAPX.map(([x,y])=>k==='l'&&x==='m'?'<span></span>':'<span class="cbx'+(capHas(n,k+x)?' on':'')+'" data-c="'+k+x+'" role="checkbox" aria-label="'+y+t+'"></span>').join('')).join('')+'</div>'}
 const CAPOPEN=new Set();
 function capWrap(n){const sm=CAPP.map(([k,t])=>{const xs=CAPX.filter(([x])=>capHas(n,k+x)).map(a=>a[1][0]);return xs.length?'<span class="cs">'+t+' <b>'+xs.join('·')+'</b></span>':''}).join('');const o=CAPOPEN.has(n);return (o?capGrid(n):'<div class="capsum">'+sm+'</div>')+'<button type="button" class="capbtn">'+(o?'▲ 접기':'⚙️ 포지션 설정')+'</button>'}
-function chips(){setTimeout(applyLockState,0);setTimeout(applyElStyles,50);applyIcons();setTimeout(heroIcons,0);const R=roster(),g=n=>STAFF[n]||{e:'',k:'#888',t:''};$('#chips').innerHTML=R.map(n=>'<button class="sec" type="button" style="--k:'+g(n).k+'" data-n="'+esc(n)+'">'+g(n).e+' '+esc(n)+' <span class="hc" data-h="'+esc(n)+'"></span></button>').join('');setTimeout(hDraw,0);$('#crew').innerHTML=R.map(n=>'<div style="--k:'+g(n).k+'"><b><button type="button" class="ico" data-ico="'+esc(n)+'" title="아이콘 바꾸기">'+g(n).e+'</button> '+esc(n)+'</b><select class="rk" data-r="'+esc(n)+'" aria-label="직급"><option value="">직급 선택</option>'+RKL.map(x=>'<option'+(RANKS[n]===x?' selected':'')+'>'+x+'</option>').join('')+'</select><div class="capw" data-n="'+esc(n)+'">'+capWrap(n)+'</div><input class="tg" data-n="'+esc(n)+'" value="'+esc(tag(n))+'" maxlength="30" hidden><label class="bdl"><span class="ck'+'">'+cakeSvg(24)+'</span><input class="bdi" data-b="'+esc(n)+'" value="'+esc(bday(n))+'" placeholder="" maxlength="10"></label><label class="mbl"><span class="mbt">MBTI</span><input class="mbi" data-m="'+esc(n)+'" value="'+esc(MBTI[n]||'')+'" placeholder="" maxlength="4" autocapitalize="characters"></label>'+(n===R[0]?'':'<div class="stk" data-n="'+esc(n)+'"><span class="sl">칭찬스티커'+(STORE?'':(stk(n)>=5?'<b class="rwok">🎉 상품권 받으러 오세요!</b>':'<span class="rw">🎁 5개 모으면 상품권 1만원</span>'))+'</span>'+[1,2,3,4,5].map(i=>'<button type="button" class="sk'+(i<=stk(n)?' on':'')+'" data-i="'+i+'">💮</button>').join('')+'</div>')+'</div>').join('')}
+function chips(){setTimeout(applyLockState,0);setTimeout(applyElStyles,50);applyIcons();setTimeout(heroIcons,0);const R=roster(),g=n=>STAFF[n]||{e:'',k:'#888',t:''};$('#chips').innerHTML=R.map(n=>'<button class="sec" type="button" style="--k:'+g(n).k+'" data-n="'+esc(n)+'">'+g(n).e+' '+esc(n)+' <span class="hc" data-h="'+esc(n)+'"></span></button>').join('');setTimeout(hDraw,0);$('#crew').innerHTML=R.map(n=>'<div style="--k:'+g(n).k+'"><b><button type="button" class="ico" data-ico="'+esc(n)+'" title="아이콘 바꾸기">'+g(n).e+'</button> '+esc(n)+'</b><select class="rk" data-r="'+esc(n)+'" aria-label="직급"><option value="">직급 선택</option>'+RKL.map(x=>'<option'+(RANKS[n]===x?' selected':'')+'>'+x+'</option>').join('')+'</select><div class="capw" data-n="'+esc(n)+'">'+capWrap(n)+'</div><input class="tg" data-n="'+esc(n)+'" value="'+esc(tag(n))+'" maxlength="30" hidden><label class="bdl"><span class="ck'+'">'+cakeSvg(24)+'</span><input class="bdi" data-b="'+esc(n)+'" value="'+esc(bday(n))+'" placeholder="" maxlength="10"></label><label class="mbl"><span class="mbt">MBTI</span><input class="mbi" data-m="'+esc(n)+'" value="'+esc(MBTI[n]||'')+'" placeholder="" maxlength="4" autocapitalize="characters"></label><label class="mbl"><span class="mbt">사번</span><input class="mbi sbi" data-sb="'+esc(n)+'" value="'+esc(SAB[n]||'')+'" placeholder="" maxlength="12" inputmode="numeric" style="text-transform:none;letter-spacing:1px"></label>'+(n===R[0]?'':'<div class="stk" data-n="'+esc(n)+'"><span class="sl">칭찬스티커'+(STORE?'':(stk(n)>=5?'<b class="rwok">🎉 상품권 받으러 오세요!</b>':'<span class="rw">🎁 5개 모으면 상품권 1만원</span>'))+'</span>'+[1,2,3,4,5].map(i=>'<button type="button" class="sk'+(i<=stk(n)?' on':'')+'" data-i="'+i+'">💮</button>').join('')+'</div>')+'</div>').join('')}
 function noteHtml(d,c){const n=(data[d]||{}).n||{},k=c+'|전체';return n[k]?esc(n[k]):''}
 function pn(d,c){const pp=P(),R=roster(),txt=((data[d]||{})[c])||'',n=(data[d]||{}).n||{};return srt(txt.split(/[\s,]+/).filter(Boolean),R).map(z=>{const t=z.x,ti=z.i;const nm=who(t,R)||t,v=n[c+'|'+nm],a='data-nd="'+d+'" data-nc="'+c+'" data-nm="'+esc(nm)+'" data-ni="'+ti+'"';return '<span class="nm'+(v?' hn':'')+(isReq(d,c,nm)?' req':'')+(spx(d,nm,t)?' spx':'')+(/^(조장급지원필요|지원필요|인원부족|연장대체)/.test(t)?' ned':'')+'"'+(isReq(d,c,nm)?' title="신청 '+isReq(d,c,nm)+'"':'')+'><span class="nx" '+a+'>'+esc(t).replace(/^인원부족/,'지원필요')+(isBd(nm,pp.m,+d)?'<span class="cake">'+cakeSvg(15)+'</span>':'')+'</span>'+(v?'<span class="bb" '+a+'>'+esc(v)+'</span>':'')+'</span>'}).join('')}
 function findBtn(d,c,nm){return [...document.querySelectorAll('#grid [data-nm]')].find(x=>x.dataset.nd===d&&x.dataset.nc===c&&x.dataset.nm===nm)}
@@ -1319,6 +1319,7 @@ $('#crew').addEventListener('click',e=>{const tb=e.target.closest&&e.target.clos
   $('#crew').querySelectorAll('.capw').forEach(w=>{if(CAPOPEN.has(w.dataset.n))w.querySelectorAll('.cbx').forEach(x=>x.classList.toggle('on',capHas(w.dataset.n,x.dataset.c)))})});
 $('#crew').addEventListener('change',e=>{const n=e.target.dataset&&e.target.dataset.r;if(n===undefined||!CANWRITE||!UNL)return;const v=e.target.value;RANKS[n]=v;persistLocal('rank',RANKS);deb('rank.'+n,()=>pushSetting({rank:{[n]:v}}));try{sum();tmRender()}catch(x){}});
 $('#crew').addEventListener('input',e=>{const n=e.target.dataset.m;if(n===undefined||!CANWRITE)return;const v=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(e.target.value!==v)e.target.value=v;MBTI[n]=v;persistLocal('mbti',MBTI);deb('mbti.'+n,()=>pushSetting({mbti:{[n]:v}}))});
+$('#crew').addEventListener('input',e=>{const n=e.target.dataset.sb;if(n===undefined||!CANWRITE)return;const v=e.target.value.replace(/\D/g,'').slice(0,12);if(e.target.value!==v)e.target.value=v;SAB[n]=v;persistLocal('sab',SAB);deb('sab.'+n,()=>pushSetting({sab:{[n]:v}}))});
 $('#crew').addEventListener('input',e=>{const n=e.target.dataset.b;if(n===undefined||!CANWRITE)return;const v=e.target.value;BDAY[n]=v;persistLocal('bday',BDAY);deb('bday.'+n,()=>pushSetting({bday:{[n]:v}}));refreshPn();renderToday()});
 $('#today').addEventListener('click',e=>{if(e.target.id==='fzBtn')openFortune();else if(e.target.id==='gmBtn')openGame();else if(e.target.id==='rkBtn')openRank()});
 /* 🎅 산타 피하기 미니게임 */
@@ -2134,7 +2135,7 @@ function markLive(snap){if(!snap.metadata.fromCache&&!liveOnce){liveOnce=true;se
 function onErr(e){setStatus(e&&e.code==='revoked'?'err':'slow')}
 function deb(id,fn,ms){debPend.add(id);clearTimeout(debT[id]);debT[id]=setTimeout(()=>{debPend.delete(id);fn()},ms||500)}
 let TEL='';try{TEL=localStorage.getItem('tel')||''}catch(e){}
-function allSettings(){return clone({roster:$('#roster').value,notice:$('#notice').value,tel:TEL,tags:TAGS,stk:STK,bday:BDAY,dn:DN,gens:GENS})}
+function allSettings(){return clone({roster:$('#roster').value,notice:$('#notice').value,tel:TEL,tags:TAGS,stk:STK,bday:BDAY,sab:SAB,dn:DN,gens:GENS})}
 function mergeAll(p){const all=allSettings();for(const k in p)all[k]=(p[k]&&typeof p[k]==='object')?Object.assign(all[k]||{},p[k]):p[k];return all}
 function flatP(p){const o={};for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length){for(const j in v)o[k+'.'+j]=v[j]}else o[k]=v}return o}
 let repaired=false;
@@ -2149,7 +2150,7 @@ function hashRestore(){
 function repairSettings(s){
   if(!UNL||!DB||!sref)return;
   const p={};
-  for(const [f,L] of [['tags',TAGS],['stk',STK],['bday',BDAY],['icons',ICONS],['mbti',MBTI],['rank',RANKS],['cap',CAPS],['dn',DN]]){const r=(s&&s[f])||{};for(const k in L)if(r[k]===undefined&&L[k]!==undefined&&L[k]!=='')p[f+'.'+k]=L[k]}
+  for(const [f,L] of [['tags',TAGS],['stk',STK],['bday',BDAY],['icons',ICONS],['mbti',MBTI],['sab',SAB],['rank',RANKS],['cap',CAPS],['dn',DN]]){const r=(s&&s[f])||{};for(const k in L)if(r[k]===undefined&&L[k]!==undefined&&L[k]!=='')p[f+'.'+k]=L[k]}
   const DT=STORE?{}:{유림:'부점장',은주:'부점장 ',유진:'조장',지은:'조장',지윤:'막냉이',창민:'점장'};for(const k in DT){const r=(s&&s.tags)||{};if(r[k]===undefined&&p['tags.'+k]===undefined)p['tags.'+k]=DT[k]}
   if(Object.keys(p).length)sref.update(p).then(()=>toast('ok','✅ 생일·소개 문구를 서버에 다시 채웠어요')).catch(()=>{});
 }
@@ -2175,7 +2176,7 @@ function applySettings(snap){
   if(typeof s.title==='string'&&!$('#ttm')){setTitle(s.title);try{localStorage.setItem('title',s.title)}catch(e){}}
   if(typeof s.notice==='string'&&!debPend.has('notice')&&$('#notice').value!==s.notice&&document.activeElement!==$('#notice')){$('#notice').value=s.notice;fitN();try{localStorage.setItem('notice',s.notice)}catch(e){}}
   if(typeof s.tel==='string'&&s.tel!==TEL&&!$('#telT')){TEL=s.tel;try{localStorage.setItem('tel',TEL)}catch(e){}}
-  for(const [f,L] of [['tags',TAGS],['stk',STK],['bday',BDAY],['icons',ICONS],['mbti',MBTI],['rank',RANKS],['cap',CAPS],['dn',DN]]){const r=s[f]||{};for(const k in r)if(!debPend.has(f+'.'+k)&&L[k]!==r[k]){L[k]=r[k];ui=true}persistLocal(f,L)}
+  for(const [f,L] of [['tags',TAGS],['stk',STK],['bday',BDAY],['icons',ICONS],['mbti',MBTI],['sab',SAB],['rank',RANKS],['cap',CAPS],['dn',DN]]){const r=s[f]||{};for(const k in r)if(!debPend.has(f+'.'+k)&&L[k]!==r[k]){L[k]=r[k];ui=true}persistLocal(f,L)}
   {const r=s.gens||{};let ch=false;for(const k in r)if(!debPend.has('gens')&&GENS[k]!==r[k]){GENS[k]=r[k];ch=true}if(ch){persistLocal('genf',GENS);const a=document.activeElement;if(!(a&&a.closest&&a.closest('#genc')))try{genLoad()}catch(e){}}}
   if(ui){const a=document.activeElement;if(!(a&&a.closest&&a.closest('#crew')))chips();refreshPn();sum()}
   window._lastS=s;repairSettings(s);hashRestore();
@@ -2576,10 +2577,11 @@ async function openMy(){
   draw();
 }
 /* 📤 출근부(52시간 취합) 엑셀 만들기: 노란 칸(출근/퇴근 2행)만 원본과 같은 위치에 채움 */
-const ATT={open:[7,16],mid:[9,18],close:[14,23]};
+const ATT={open:[7,16],mid:[9,18],close:[14,23]};var ATT_X8=false;
 const OFFC={'휴':['휴','가'],'휴가':['휴','가'],'연차':['연','차'],'반차':['반','차'],'보건':['보','건'],'공가':['공','가'],'경조':['경','조']};
 function attCell(cat,suf){
   if(suf==='교육')return[9,18];/* 교육은 09~18 근무 */
+  if(ATT_X8&&cat==='off'&&/^(지원|출장|파견|연수|워크샵|세미나)$/.test(suf))return[9,18];
   if(cat==='off'){if(!suf||/^\d+$/.test(suf))return['휴','무'];if(OFFC[suf])return OFFC[suf];return[suf.slice(0,1),suf.slice(1,2)||'']}
   const d=ATT[cat];let s=d[0],e=d[1];
   if(suf){
@@ -2645,6 +2647,159 @@ async function attExport(mode){const SPC=mode==='spc',ST=SPC?6:7,CS=9;
   const f2=d=>(d.getMonth()+1)+'.'+d.getDate();const F0=W[0][0];X.writeFile(wb,(SPC?'SPC IN 복붙_':'출근부_')+F0.getFullYear()+'_'+f2(F0)+'-'+f2(RG.en)+'.xlsx');
   toast('ok','✅ '+(SPC?'SPC IN 2.0 복붙':'출근부')+' 파일을 받았어요\n('+(F0.getMonth()+1)+'/'+F0.getDate()+' ~ '+(RG.en.getMonth()+1)+'/'+RG.en.getDate()+')');
 }
+/* 📤 출근부 전체 엑셀(①근무표 + ②종합장): 회사 취합시트와 같은 모양, 합계·연장·52시간은 전부 엑셀 함수 */
+const GRDMAP={'점장':['FM','점장'],'부점장':['SM','부점장'],'FM':['FM','점장'],'SM':['SM','부점장'],'JM':['JM','판매사원'],'파트너':['파트너','판매사원']};
+async function attFull(){
+  const p=P(),R0=roster();let R=R0.filter(n=>RANKS[n]!=='TM');if(!R.length)R=R0;
+  const W=attWeeks(p),RG=attRange(p),N=Math.max(5,W.length);
+  if(DB){const ks=new Set();for(let d=new Date(RG.st);d<=RG.en;d.setDate(d.getDate()+1))ks.add(keyFor(d.getFullYear(),d.getMonth()+1,d.getDate()));ks.forEach(watch);for(let t=0;t<30&&[...ks].some(k=>!ready[k]);t++)await new Promise(r=>setTimeout(r,100))}
+  try{await loadXLSX()}catch(e){toast('bad','⚠️ 엑셀 도구를 불러오지 못했어요\n인터넷 연결을 확인해 주세요\n(눌러서 닫기)');return}
+  const X=window.XLSX,ref=(r,c)=>X.utils.encode_cell({r,c}),r1=x=>Math.round(x*10)/10;
+  const BD={top:{style:'thin',color:{rgb:'BFBFBF'}},bottom:{style:'thin',color:{rgb:'BFBFBF'}},left:{style:'thin',color:{rgb:'BFBFBF'}},right:{style:'thin',color:{rgb:'BFBFBF'}}};
+  const S=(bg,o)=>{o=o||{};const s={alignment:{horizontal:o.h||'center',vertical:'center',wrapText:!!o.w},font:{name:'맑은 고딕',sz:o.sz||10,bold:!!o.b,italic:!!o.i,underline:!!o.u,color:{rgb:o.c||'000000'}}};if(bg)s.fill={patternType:'solid',fgColor:{rgb:bg}};if(!o.nb)s.border=BD;return s};
+  const mk=()=>({ws:{'!merges':[]},mx:[0,0]});
+  const put=(sh,r,c,v,st,z,f)=>{let cell;
+    if(f!==undefined){cell=typeof v==='string'?{t:'s',v:v,f:f,s:st}:{t:'n',v:v,f:f,s:st};if(z)cell.z=z}
+    else if(v===null||v===undefined||v==='')cell={t:'s',v:'',s:st};
+    else if(typeof v==='number'){cell={t:'n',v:v,s:st};if(z)cell.z=z}
+    else cell={t:'s',v:String(v),s:st};
+    sh.ws[ref(r,c)]=cell;sh.mx[0]=Math.max(sh.mx[0],r);sh.mx[1]=Math.max(sh.mx[1],c)};
+  const tm=(sh,r,c,v,st)=>{if(typeof v==='number')put(sh,r,c,v/24,st,'hh:mm');else put(sh,r,c,v,st)};
+  const A=mk(),B2=mk(),ST=7,r00=9;
+  /* 열 배치 */
+  const cw=w=>3+9*w,SEP=3+9*N,gA=SEP+1,gB=gA+N,gC=gB+N,gCt=gC+N,gD=gCt+1,gE=gD+1,gF=gE+6,gG=gF+N,gH=gG+N;
+  const SHN="'①근무표'!",q=(r,c)=>SHN+ref(r,c);
+  const YEL=S('FFFF00',{sz:11}),YELN=S('FFFF00',{sz:11,b:1,c:'1F3864'}),BLK=S('000000'),GRN=S('E2EFDA',{sz:10}),GRNB=S('E2EFDA',{sz:10,b:1,c:'1C4FD6'}),WHT=S('FFFFFF',{sz:10,b:1}),PNK=S('FFC7CE',{sz:10,c:'9C0006',b:1});
+  const hdr=(bg,c,b)=>S(bg,{sz:9,b:b===undefined?1:b,c:c||'000000',w:1});
+  const yy=RG.en.getFullYear()%100;
+  /* 머리글 영역 */
+  put(A,0,0,'○ '+yy+'년 PC이촌점 출근부',S(null,{sz:16,b:1,h:'left',nb:1}));
+  put(A,2,0,(RG.st.getMonth()+1)+'~'+(RG.en.getMonth()+1)+'월',S('FFFFFF',{sz:14,b:1,i:1,c:'FF0000'}));
+  put(A,2,3,'휴무기입법 ▶',S(null,{sz:9,u:1,c:'0563C1',nb:1,h:'left'}));put(A,3,3,'(반차는근무시간기입)',S(null,{sz:8,c:'00B050',nb:1,h:'left'}));
+  ['휴무','휴가','연차','보건','공가','경조'].forEach((t,k)=>{put(A,0,4+k,t,S(null,{sz:8,b:1,c:'595959',nb:1}));put(A,1,4+k,'휴휴연보공경'[k],S('FFFF00',{sz:11,b:1}));put(A,2,4+k,'무가차건가조'[k],S('FFFF00',{sz:11,b:1}))});
+  [[7,16],[14,23],[9,18]].forEach((t,k)=>{put(A,1,11+k,'',S('FFFF00',{sz:11}));tm(A,1,11+k,t[0],S('FFFF00',{sz:11}));tm(A,2,11+k,t[1],S('FFFF00',{sz:11}))});
+  ['반차','특이사항','지원'].forEach((t,k)=>{put(A,0,15+k,t,S(null,{sz:8,b:1,c:'595959',nb:1}));tm(A,1,15+k,[7,0,0][k],S('FFF2CC',{sz:11}));tm(A,2,15+k,[11.5,0,0][k],S('FFF2CC',{sz:11}))});
+  /* 주차 라벨 */
+  for(let w=0;w<N;w++){put(A,6,cw(w),(w+1)+'주',S('00B050',{sz:10,b:1,c:'FFFFFF'}));const wk=W[w];if(wk){const f1=wk.find(d=>d.getDate()===1);if(f1&&w>0)put(A,6,cw(w)+1,(f1.getMonth()+1)+'월',S(null,{sz:9,b:1,c:'595959',nb:1}))}}
+  /* 직원 블록 */
+  const emp=[],YB=S('FFFF00',{sz:11});
+  const cntr=(rg,t)=>'COUNTIF('+rg+',"'+t+'")';
+  ATT_X8=true;
+  try{
+  R.forEach((n,i)=>{
+    const r0=r00+ST*i,g=GRDMAP[RANKS[n]]||['',''],sab=SAB[n]||'';
+    const info={n,r0,grade:g[0],post:g[1],sab,wk:[],tOff:0,tVac:0,tAnn:0,tHl:0,tPub:0,tCond:0};
+    /* 날짜줄 + 머리줄 */
+    for(let w=0;w<N;w++){const wk=W[w];for(let k=0;k<7;k++){const dt=wk?wk[k]:null,c=cw(w)+k;
+      put(A,r0-2,c,dt?dt.getDate()+'일':'',S('F2F2F2',{sz:9,c:k===5?'1C4FD6':k===6?'D62828':'000000',b:1}));
+      put(A,r0-1,c,'월화수목금토일'[k],S('D9D9D9',{sz:10,b:1,c:k===5?'1C4FD6':k===6?'D62828':'000000'}))}
+      put(A,r0-2,cw(w)+7,i?0:'',S('F2F2F2',{sz:9}));put(A,r0-2,cw(w)+8,i?0:'',S('F2F2F2',{sz:9}));
+      put(A,r0-1,cw(w)+7,'구분',S('D9D9D9',{sz:10,b:1,c:'1C4FD6'}));put(A,r0-1,cw(w)+8,'합계',S('D9D9D9',{sz:10,b:1,c:'1C4FD6'}))}
+    put(A,r0-2,0,'',S('F2F2F2'));put(A,r0-2,1,'',S('F2F2F2'));put(A,r0-2,2,'',S('F2F2F2'));
+    put(A,r0-1,0,'사번',S('D9D9D9',{sz:10,b:1,c:'1C4FD6'}));put(A,r0-1,1,'성명',S('D9D9D9',{sz:10,b:1,c:'1C4FD6'}));put(A,r0-1,2,'직군',S('D9D9D9',{sz:10,b:1,c:'1C4FD6'}));
+    put(A,r0,0,sab,YB);put(A,r0,1,n,YELN);put(A,r0,2,g[0],YB);
+    for(let k=1;k<=4;k++)for(let c=0;c<3;c++)put(A,r0+k,c,'',BLK);
+    /* 주별 */
+    for(let w=0;w<N;w++){const wk=W[w],c0=cw(w),c6=c0+6,K=c0+7,T=c0+8;
+      const o={wd:0,off:0,h:0,ot:0,nt:0,has:false};
+      for(let k=0;k<7;k++){const dt=wk?wk[k]:null,c=c0+k,inP=!!dt&&dt>=W[0][0]&&dt<=RG.en,v=inP?attDay(dt,n,R0):null;
+        if(inP&&v)o.has=true;
+        tm(A,r0,c,v?v[0]:'',YB);tm(A,r0+1,c,v?v[1]:'',YB);
+        let hh=0,nt=0;
+        if(v&&typeof v[0]==='number'&&typeof v[1]==='number'){const s=v[0],e=v[1],tot=Math.round((e-s+(e/24<s/24?24:0))*1e4)/1e4;hh=r1(tot-(tot>=9?1:tot>=4.5?.5:0));const e2=s+tot;nt=r1(Math.max(0,Math.min(e2,30)-Math.max(s,22))+Math.max(0,Math.min(e2,6)-s));o.wd++}
+        if(v&&(v[1]==='무'||v[1]==='가'||v[1]==='차'||v[1]==='건'||v[1]==='조'||(typeof v[1]==='number'&&v[1]===0)))o.off++;
+        if(v){if(v[1]==='무'||(typeof v[1]==='number'&&v[1]===0))info.tOff++;if(v[0]==='휴'&&v[1]==='가')info.tVac++;if(v[0]==='연'&&v[1]==='차')info.tAnn++;if(v[1]==='건')info.tHl++;if(v[0]==='공'&&v[1]==='가')info.tPub++;if(v[1]==='조')info.tCond++}
+        const ot=Math.max(0,hh-8);o.h+=hh;o.ot+=ot;o.nt+=nt;
+        const a=ref(r0,c),b=ref(r0+1,c),Tt='ROUND(('+b+'-'+a+'+('+b+'<'+a+'))*24,4)';
+        put(A,r0+2,c,hh,hh>8?PNK:GRN,'0.0','IF(AND(ISNUMBER('+a+'),ISNUMBER('+b+')),ROUND('+Tt+'-IF('+Tt+'>=9,1,IF('+Tt+'>=4.5,0.5,0)),1),0)');
+        put(A,r0+3,c,ot,ot>0?PNK:GRN,'0.0','MAX(0,'+ref(r0+2,c)+'-8)');
+        put(A,r0+4,c,nt,GRN,'0.0','IF(AND(ISNUMBER('+a+'),ISNUMBER('+b+')),ROUND(MAX(0,MIN('+a+'*24+'+Tt+',30)-MAX('+a+'*24,22))+MAX(0,MIN('+a+'*24+'+Tt+',6)-'+a+'*24),1),0)')}
+      o.h=r1(o.h);o.ot=r1(o.ot);o.nt=r1(o.nt);
+      put(A,r0,K,'',BLK);put(A,r0,T,'',BLK);
+      const rg1=ref(r0+1,c0)+':'+ref(r0+1,c6);
+      put(A,r0+1,K,'휴무일수',GRNB);put(A,r0+1,T,o.off,GRN,'0',cntr(rg1,'00:00')+'+'+cntr(rg1,'가')+'+'+cntr(rg1,'차')+'+'+cntr(rg1,'건')+'+'+cntr(rg1,'조')+'+'+cntr(rg1,'무'));
+      put(A,r0+2,K,'총근로시간',GRNB);put(A,r0+2,T,o.h,WHT,'0.0','SUM('+ref(r0+2,c0)+':'+ref(r0+2,c6)+')');
+      put(A,r0+3,K,'연장시간',GRNB);put(A,r0+3,T,o.ot,o.ot>0?PNK:WHT,'0.0','SUM('+ref(r0+3,c0)+':'+ref(r0+3,c6)+')');
+      put(A,r0+4,K,'야간근무시간',GRNB);put(A,r0+4,T,o.nt,WHT,'0.0','SUM('+ref(r0+4,c0)+':'+ref(r0+4,c6)+')');
+      info.wk.push(o)}
+    /* 오른쪽 요약 */
+    const gl=(g0,t,bg,cl)=>{for(let w=0;w<N;w++){put(A,r0-2,g0+w,(w+1)+'주',S('F2F2F2',{sz:9,b:1}));put(A,r0-1,g0+w,t,hdr(bg,cl))}};
+    gl(gA,'근무일수','FFC000');gl(gB,'근무시간','FFC000');gl(gC,'52초과시간','FFC000');gl(gF,'총휴무일수','FFC000');gl(gG,'연장시간','FFC000');
+    put(A,r0-2,gCt,'',S('F2F2F2'));put(A,r0-1,gCt,'누계',hdr('A9D08E'));put(A,r0-2,gD,'',S('F2F2F2'));put(A,r0-1,gD,'초과주수',hdr('A9D08E'));
+    ['휴무일수','휴가일수','연차일수','보건일수','공가일수','경조일수'].forEach((t,k)=>{put(A,r0-2,gE+k,'',S('F2F2F2'));put(A,r0-1,gE+k,t,hdr('DDEBF7','1F3864'))});
+    const G1=S('F2F2F2',{sz:10}),GD=S('D9D9D9',{sz:10}),GW=S('FFFFFF',{sz:10,b:1});
+    const wdR=w=>ref(r0,cw(w))+':'+ref(r0,cw(w)+6);
+    const secR=w=>ref(r0+1,cw(w))+':'+ref(r0+1,cw(w)+6);
+    let t52=0,n52=0;
+    for(let w=0;w<N;w++){const o=info.wk[w];
+      put(A,r0,gA+w,o.wd,G1,'0','COUNT('+wdR(w)+')');
+      put(A,r0,gB+w,o.h,G1,'0.#','SUM('+ref(r0+2,cw(w))+':'+ref(r0+2,cw(w)+6)+')');
+      const ov=Math.max(0,r1(o.h-52));t52+=ov;if(ov>0)n52++;
+      put(A,r0,gC+w,ov||'',GD,'0.#','IF('+ref(r0,gB+w)+'>52,'+ref(r0,gB+w)+'-52,"")');
+      put(A,r0,gF+w,o.off,G1,'0',ref(r0+1,cw(w)+8));
+      put(A,r0,gG+w,o.ot,G1,'0.#',ref(r0+3,cw(w)+8))}
+    put(A,r0,gCt,r1(t52),GW,'0.#','SUM('+ref(r0,gC)+':'+ref(r0,gC+N-1)+')');
+    put(A,r0,gD,n52,GW,'0','COUNT('+ref(r0,gC)+':'+ref(r0,gC+N-1)+')');
+    const sumF=fn=>Array.from({length:N},(_,w)=>fn(w)).join('+');
+    put(A,r0,gE,info.tOff,GW,'0',sumF(w=>cntr(secR(w),'무')+'+'+cntr(secR(w),'00:00')));
+    put(A,r0,gE+1,info.tVac,GW,'0',sumF(w=>'SUMPRODUCT(('+wdR(w)+'="휴")*('+secR(w)+'="가"))'));
+    put(A,r0,gE+2,info.tAnn,GW,'0',sumF(w=>'SUMPRODUCT(('+wdR(w)+'="연")*('+secR(w)+'="차"))'));
+    put(A,r0,gE+3,info.tHl,GW,'0',sumF(w=>cntr(secR(w),'건')));
+    put(A,r0,gE+4,info.tPub,GW,'0',sumF(w=>'SUMPRODUCT(('+wdR(w)+'="공")*('+secR(w)+'="가"))'));
+    put(A,r0,gE+5,info.tCond,GW,'0',sumF(w=>cntr(secR(w),'조')));
+    put(A,r0+3,gA,'야간시간',S('FFF2CC',{sz:9,b:1}));
+    const nt=r1(info.wk.reduce((a,o)=>a+o.nt,0));
+    put(A,r0+4,gA,nt,GW,'0.0',Array.from({length:N},(_,w)=>ref(r0+4,cw(w)+8)).join('+'));
+    info.r0=r0;emp.push(info)});
+  }finally{ATT_X8=false}
+  /* ②종합장 */
+  const hr=3,dr=4,NR=Math.max(35,R.length);
+  put(B2,1,0,'○ 직원명단 및 현황',S(null,{sz:16,b:1,h:'left',nb:1}));
+  const H1=S('3B2B1C',{sz:10,b:1,c:'FFEFC9',w:1}),HO=(bg,c)=>S(bg,{sz:9,b:1,c:c||'000000',w:1});
+  ['No','근무여부','점포명','성명','사번','직급','직책','특이사항','퇴사일'].forEach((t,k)=>put(B2,hr,k,t,H1));
+  let cc=9;const col={};
+  col.off=cc;for(let w=0;w<N;w++)put(B2,hr,cc++,(w+1)+'주휴무일수',HO('FFC000'));col.offAvg=cc;put(B2,hr,cc++,'주평균휴무일수',HO('92D050'));col.offTot=cc;put(B2,hr,cc++,'총휴무일수',HO('92D050'));
+  col.hr=cc;for(let w=0;w<N;w++)put(B2,hr,cc++,(w+1)+'주근무시간',HO('FFC000'));col.hrAvg=cc;put(B2,hr,cc++,'주평균근무시간',HO('92D050'));
+  col.ov=cc;for(let w=0;w<N;w++)put(B2,hr,cc++,(w+1)+'주52h초과시간',HO('FFC000'));col.ovT=cc;put(B2,hr,cc++,'52h초과총시간',HO('92D050'));col.ovC=cc;put(B2,hr,cc++,'52h초과누계',HO('92D050'));col.ovN=cc;put(B2,hr,cc++,'52h초과총 주수',HO('92D050'));
+  col.vac=cc;['총휴가일수','연차일수','보건일수','공가일수','경조일수'].forEach(t=>put(B2,hr,cc++,t,HO('DDEBF7','1F3864')));
+  col.ot=cc;for(let w=0;w<N;w++)put(B2,hr,cc++,(w+1)+'주연장시간',HO('FFC000'));col.otT=cc;put(B2,hr,cc++,'● 총 연장시간',HO('92D050'));
+  const CR=S('FFF2CC',{sz:10}),V1=S('F2F2F2',{sz:10}),VD=S('D9D9D9',{sz:10}),VW=S('FFFFFF',{sz:10,b:1});
+  const rr=(r,c1,c2)=>ref(r,c1)+':'+ref(r,c2);
+  for(let i=0;i<NR;i++){const r=dr+i,e=emp[i];
+    put(B2,r,0,i+1,CR,'0');
+    if(!e){for(let k=1;k<9;k++)put(B2,r,k,'',CR);for(let c=9;c<cc;c++)put(B2,r,c,'',c>=col.ov&&c<col.ovT?VD:V1);
+      [col.offTot,col.ovT,col.ovC,col.ovN,col.otT].forEach(c=>put(B2,r,c,0,VW,'0'));continue}
+    put(B2,r,1,'근무',CR);put(B2,r,2,'PC이촌점',CR);put(B2,r,3,e.n,S('FFF2CC',{sz:10,b:1}));put(B2,r,4,e.sab,CR);put(B2,r,5,e.grade,CR);put(B2,r,6,e.post,CR);put(B2,r,7,'',CR);put(B2,r,8,'',CR);
+    const has=w=>e.wk[w].wd+e.wk[w].off>0,r0=e.r0;
+    const offV=[],hrV=[],ovV=[],otV=[];
+    for(let w=0;w<N;w++){const o=e.wk[w],a=q(r0,gA+w),b=q(r0,gF+w);
+      const hv=has(w);offV.push(hv?o.off:'');hrV.push(hv?o.h:'');ovV.push(o.h>52?r1(o.h-52):'');otV.push(hv?o.ot:'');
+      put(B2,r,col.off+w,hv?o.off:'',V1,'0','IF('+a+'+'+b+'=0,"",'+b+')');
+      put(B2,r,col.hr+w,hv?o.h:'',V1,'0.#','IF('+a+'+'+b+'=0,"",'+q(r0,gB+w)+')');
+      put(B2,r,col.ov+w,o.h>52?r1(o.h-52):'',VD,'0.#','IF('+q(r0,gB+w)+'>52,'+q(r0,gB+w)+'-52,"")');
+      put(B2,r,col.ot+w,hv?o.ot:'',V1,'0.#','IF('+a+'+'+b+'=0,"",'+q(r0,gG+w)+')')}
+    const avg=a=>{const x=a.filter(v=>typeof v==='number');return x.length?x.reduce((s,v)=>s+v,0)/x.length:''};
+    const sm=a=>r1(a.filter(v=>typeof v==='number').reduce((s,v)=>s+v,0)),nn=a=>a.filter(v=>typeof v==='number').length;
+    put(B2,r,col.offAvg,avg(offV)===''?'':r1(avg(offV)),VW,'0.0','IFERROR(AVERAGE('+rr(r,col.off,col.off+N-1)+'),"")');
+    put(B2,r,col.offTot,sm(offV),VW,'0','SUM('+rr(r,col.off,col.off+N-1)+')');
+    put(B2,r,col.hrAvg,avg(hrV)===''?'':r1(avg(hrV)),VW,'0','IFERROR(AVERAGE('+rr(r,col.hr,col.hr+N-1)+'),"")');
+    put(B2,r,col.ovT,sm(ovV),VW,'0','SUM('+rr(r,col.ov,col.ov+N-1)+')');
+    put(B2,r,col.ovC,sm(ovV),VW,'0','SUM('+rr(r,col.ov,col.ov+N-1)+')');
+    put(B2,r,col.ovN,nn(ovV),VW,'0','COUNT('+rr(r,col.ov,col.ov+N-1)+')');
+    [e.tVac,e.tAnn,e.tHl,e.tPub,e.tCond].forEach((v,k)=>{const x=q(r0,gE+1+k);put(B2,r,col.vac+k,v||'',V1,'0','IF('+x+'=0,"",'+x+')')});
+    put(B2,r,col.otT,sm(otV),VW,'0','SUM('+rr(r,col.ot,col.ot+N-1)+')')}
+  /* 마무리 */
+  const fin=(sh,cols,rows)=>{sh.ws['!ref']=X.utils.encode_range({s:{r:0,c:0},e:{r:sh.mx[0],c:sh.mx[1]}});sh.ws['!cols']=cols;sh.ws['!rows']=rows||undefined;if(!rows)delete sh.ws['!rows']};
+  const colsA=Array.from({length:A.mx[1]+1},(_,c)=>({wch:c===0?10:c===1?8:c===2?6:c>=SEP?(c===SEP?2:7):((c-3)%9===7?11:(c-3)%9===8?6:6.2)}));
+  fin(A,colsA);
+  const colsB=Array.from({length:B2.mx[1]+1},(_,c)=>({wch:c===0?5:c===1?8:c===2?10:c===7?24:c===8?10:c<9?9:9}));
+  fin(B2,colsB);
+  A.ws['!rows']=[{hpt:26}];
+  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,A.ws,'①근무표');X.utils.book_append_sheet(wb,B2.ws,'②종합장');wb.Workbook={CalcPr:{fullCalcOnLoad:true}};
+  const f2=d=>(d.getMonth()+1)+'.'+d.getDate(),F0=W[0][0];
+  X.writeFile(wb,'출근부_'+F0.getFullYear()+'_'+f2(F0)+'-'+f2(RG.en)+'.xlsx');
+  toast('ok','✅ 출근부(①근무표 · ②종합장) 파일을 받았어요\n('+(RG.st.getMonth()+1)+'/'+RG.st.getDate()+' ~ '+(RG.en.getMonth()+1)+'/'+RG.en.getDate()+')');
+}
 function attLbl(){try{const p=P(),RG=attRange(p),f=d=>(d.getMonth()+1)+'/'+d.getDate();document.querySelectorAll('.attP').forEach(e=>e.textContent='('+f(RG.st)+' ~ '+f(RG.en)+' 기간)')}catch(e){}}
 ['year','month','half'].forEach(id=>{const e=document.getElementById(id);if(e){e.addEventListener('change',()=>setTimeout(attLbl,0));e.addEventListener('input',()=>setTimeout(attLbl,0))}});attLbl();setTimeout(attLbl,800);
 function attAsk(){return confirm('다운로드 받으시겠습니까?')}
@@ -2655,7 +2810,7 @@ function gpSet(){const y=+$('#gy').value;if(!y)return;$('#year').value=y;$('#mon
 $('#genBtn').addEventListener('click',()=>{const b=$('#genBody'),o=b.hidden;if(o)gpSync();b.hidden=!o;b.classList.toggle('gpop',o);document.body.classList.toggle('gpopen',o);$('#genBtn').setAttribute('aria-expanded',String(o));if(o)b.scrollTop=0});
 $('#gpx').addEventListener('click',()=>{if(!$('#genBody').hidden)$('#genBtn').click()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#genBody').hidden&&!$('#yn')&&!$('#pw'))$('#genBtn').click()});
-$('#attGo').addEventListener('click',()=>{if(attAsk())attExport()});
+$('#attGo').addEventListener('click',()=>{if(attAsk())attFull()});
 $('#attGo2').addEventListener('click',()=>{if(attAsk())attExport('spc')});
 /* 칸 폭 자동 맞춤: 가장 긴 칸에 맞춰 모든 칸을 같은 폭으로 */
 (function(){
