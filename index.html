@@ -1253,6 +1253,9 @@ document.addEventListener('click',e=>{
 },true);
 
 try{$('#notice').value=localStorage.getItem('notice')||''}catch(e){}
+function fitN(){const t=$('#notice');if(!t)return;t.style.overflow='hidden';t.style.resize='none';t.style.height='auto';t.style.height=(t.scrollHeight+4)+'px'}
+fitN();addEventListener('load',fitN);addEventListener('resize',fitN);setTimeout(fitN,300);setTimeout(fitN,1500);try{document.fonts.ready.then(fitN)}catch(e){}
+$('#notice').addEventListener('input',fitN);
 $('#notice').addEventListener('input',e=>{if(!CANWRITE)return;const v=e.target.value;try{localStorage.setItem('notice',v)}catch(_){}deb('notice',()=>pushSetting({notice:v}))});
 
 /* 👋 처음 하는 사람 튜토리얼 */
@@ -2169,7 +2172,7 @@ function applySettings(snap){
   const s=snap.data()||{};let ui=false;
   if(typeof s.roster==='string'&&!debPend.has('roster')&&$('#roster').value!==s.roster&&document.activeElement!==$('#roster')){$('#roster').value=s.roster;try{localStorage.setItem('roster',s.roster)}catch(e){}ui=true}
   if(typeof s.title==='string'&&!$('#ttm')){setTitle(s.title);try{localStorage.setItem('title',s.title)}catch(e){}}
-  if(typeof s.notice==='string'&&!debPend.has('notice')&&$('#notice').value!==s.notice&&document.activeElement!==$('#notice')){$('#notice').value=s.notice;try{localStorage.setItem('notice',s.notice)}catch(e){}}
+  if(typeof s.notice==='string'&&!debPend.has('notice')&&$('#notice').value!==s.notice&&document.activeElement!==$('#notice')){$('#notice').value=s.notice;fitN();try{localStorage.setItem('notice',s.notice)}catch(e){}}
   if(typeof s.tel==='string'&&s.tel!==TEL&&!$('#telT')){TEL=s.tel;try{localStorage.setItem('tel',TEL)}catch(e){}}
   for(const [f,L] of [['tags',TAGS],['stk',STK],['bday',BDAY],['icons',ICONS],['mbti',MBTI],['rank',RANKS],['cap',CAPS],['dn',DN]]){const r=s[f]||{};for(const k in r)if(!debPend.has(f+'.'+k)&&L[k]!==r[k]){L[k]=r[k];ui=true}persistLocal(f,L)}
   {const r=s.gens||{};let ch=false;for(const k in r)if(!debPend.has('gens')&&GENS[k]!==r[k]){GENS[k]=r[k];ch=true}if(ch){persistLocal('genf',GENS);const a=document.activeElement;if(!(a&&a.closest&&a.closest('#genc')))try{genLoad()}catch(e){}}}
