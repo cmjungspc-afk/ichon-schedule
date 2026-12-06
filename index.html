@@ -2647,17 +2647,22 @@ async function attExport(mode){const SPC=mode==='spc',ST=SPC?6:7,CS=9;
   const f2=d=>(d.getMonth()+1)+'.'+d.getDate();const F0=W[0][0];X.writeFile(wb,(SPC?'SPC IN 복붙_':'출근부_')+F0.getFullYear()+'_'+f2(F0)+'-'+f2(RG.en)+'.xlsx');
   toast('ok','✅ '+(SPC?'SPC IN 2.0 복붙':'출근부')+' 파일을 받았어요\n('+(F0.getMonth()+1)+'/'+F0.getDate()+' ~ '+(RG.en.getMonth()+1)+'/'+RG.en.getDate()+')');
 }
-/* 📤 출근부 전체 엑셀(①근무표 + ②종합장): 회사 취합시트와 같은 모양, 합계·연장·52시간은 전부 엑셀 함수 */
+/* 📤 출근부 전체 엑셀(①근무표 + ②종합장): 회사 취합시트와 같은 모양·서체, 합계·연장·야간·휴무일수·52시간은 전부 엑셀 함수 + 조건부 서식 */
 const GRDMAP={'점장':['FM','점장'],'부점장':['SM','부점장'],'FM':['FM','점장'],'SM':['SM','부점장'],'JM':['JM','판매사원'],'파트너':['파트너','판매사원']};
+function loadJSZip(){return new Promise((ok,no)=>{if(window.JSZip)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';s.onload=()=>ok();s.onerror=()=>no(new Error('load'));document.head.appendChild(s)})}
+function attSave(blob,fn){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 async function attFull(){
   const p=P(),R0=roster();let R=R0.filter(n=>RANKS[n]!=='TM');if(!R.length)R=R0;
   const W=attWeeks(p),RG=attRange(p),N=Math.max(5,W.length);
   if(DB){const ks=new Set();for(let d=new Date(RG.st);d<=RG.en;d.setDate(d.getDate()+1))ks.add(keyFor(d.getFullYear(),d.getMonth()+1,d.getDate()));ks.forEach(watch);for(let t=0;t<30&&[...ks].some(k=>!ready[k]);t++)await new Promise(r=>setTimeout(r,100))}
   try{await loadXLSX()}catch(e){toast('bad','⚠️ 엑셀 도구를 불러오지 못했어요\n인터넷 연결을 확인해 주세요\n(눌러서 닫기)');return}
+  let jz=true;try{await loadJSZip()}catch(e){jz=false}
   const X=window.XLSX,ref=(r,c)=>X.utils.encode_cell({r,c}),r1=x=>Math.round(x*10)/10;
-  const BD={top:{style:'thin',color:{rgb:'BFBFBF'}},bottom:{style:'thin',color:{rgb:'BFBFBF'}},left:{style:'thin',color:{rgb:'BFBFBF'}},right:{style:'thin',color:{rgb:'BFBFBF'}}};
-  const S=(bg,o)=>{o=o||{};const s={alignment:{horizontal:o.h||'center',vertical:'center',wrapText:!!o.w},font:{name:'맑은 고딕',sz:o.sz||10,bold:!!o.b,italic:!!o.i,underline:!!o.u,color:{rgb:o.c||'000000'}}};if(bg)s.fill={patternType:'solid',fgColor:{rgb:bg}};if(!o.nb)s.border=BD;return s};
-  const mk=()=>({ws:{'!merges':[]},mx:[0,0]});
+  const FG='굴림',FM='맑은 고딕';
+  const bd=(st,col)=>({top:{style:st,color:{rgb:col}},bottom:{style:st,color:{rgb:col}},left:{style:st,color:{rgb:col}},right:{style:st,color:{rgb:col}}});
+  const DOT=bd('dotted','7F7F7F'),SOL=bd('thin','595959');
+  const S=(bg,o)=>{o=o||{};const s={alignment:{horizontal:o.h||'center',vertical:'center',wrapText:!!o.w},font:{name:o.f||FG,sz:o.sz||11,bold:!!o.b,italic:!!o.i,underline:!!o.u,color:{rgb:o.c||'000000'}}};if(bg)s.fill={patternType:'solid',fgColor:{rgb:bg}};if(!o.nb)s.border=o.bd||DOT;return s};
+  const mk=()=>({ws:{'!merges':[]},mx:[0,0],rows:[]});
   const put=(sh,r,c,v,st,z,f)=>{let cell;
     if(f!==undefined){cell=typeof v==='string'?{t:'s',v:v,f:f,s:st}:{t:'n',v:v,f:f,s:st};if(z)cell.z=z}
     else if(v===null||v===undefined||v==='')cell={t:'s',v:'',s:st};
@@ -2666,44 +2671,44 @@ async function attFull(){
     sh.ws[ref(r,c)]=cell;sh.mx[0]=Math.max(sh.mx[0],r);sh.mx[1]=Math.max(sh.mx[1],c)};
   const tm=(sh,r,c,v,st)=>{if(typeof v==='number')put(sh,r,c,v/24,st,'hh:mm');else put(sh,r,c,v,st)};
   const A=mk(),B2=mk(),ST=7,r00=9;
-  /* 열 배치 */
-  const cw=w=>3+9*w,SEP=3+9*N,gA=SEP+1,gB=gA+N,gC=gB+N,gCt=gC+N,gD=gCt+1,gE=gD+1,gF=gE+6,gG=gF+N,gH=gG+N;
+  /* ① 열 배치 */
+  const cw=w=>3+9*w,SEP=3+9*N;let cc0=SEP+1;
+  const gA=cc0;cc0+=N+1;const gB=cc0;cc0+=N+1;const gC=cc0,gCt=gC+N;cc0=gCt+2;const gD=cc0;cc0+=2;const gE=cc0;cc0+=7;const gF=cc0;cc0+=N+1;const gG=cc0;
   const SHN="'①근무표'!",q=(r,c)=>SHN+ref(r,c);
-  const YEL=S('FFFF00',{sz:11}),YELN=S('FFFF00',{sz:11,b:1,c:'1F3864'}),BLK=S('000000'),GRN=S('E2EFDA',{sz:10}),GRNB=S('E2EFDA',{sz:10,b:1,c:'1C4FD6'}),WHT=S('FFFFFF',{sz:10,b:1}),PNK=S('FFC7CE',{sz:10,c:'9C0006',b:1});
-  const hdr=(bg,c,b)=>S(bg,{sz:9,b:b===undefined?1:b,c:c||'000000',w:1});
+  const YB=S('FFFF00',{sz:11}),YNM=S('FFFF00',{sz:12,b:1,c:'0000FF'}),YGR=S('FFFF00',{sz:11,b:1}),BLK=S('000000',{bd:DOT}),GN=S('E2EFDA',{sz:11,c:'7F7F7F'}),GL=S('E2EFDA',{sz:10}),GLW=S('E2EFDA',{sz:10,w:1}),GT=S('E2EFDA',{sz:12,f:FM}),GOFF=S('E2EFDA',{sz:11,c:'0000FF'}),GOFFT=S('E2EFDA',{sz:12,c:'0000FF',f:FM});
   const yy=RG.en.getFullYear()%100;
   /* 머리글 영역 */
-  put(A,0,0,'○ '+yy+'년 PC이촌점 출근부',S(null,{sz:16,b:1,h:'left',nb:1}));
-  put(A,2,0,(RG.st.getMonth()+1)+'~'+(RG.en.getMonth()+1)+'월',S('FFFFFF',{sz:14,b:1,i:1,c:'FF0000'}));
-  put(A,2,3,'휴무기입법 ▶',S(null,{sz:9,u:1,c:'0563C1',nb:1,h:'left'}));put(A,3,3,'(반차는근무시간기입)',S(null,{sz:8,c:'00B050',nb:1,h:'left'}));
-  ['휴무','휴가','연차','보건','공가','경조'].forEach((t,k)=>{put(A,0,4+k,t,S(null,{sz:8,b:1,c:'595959',nb:1}));put(A,1,4+k,'휴휴연보공경'[k],S('FFFF00',{sz:11,b:1}));put(A,2,4+k,'무가차건가조'[k],S('FFFF00',{sz:11,b:1}))});
-  [[7,16],[14,23],[9,18]].forEach((t,k)=>{put(A,1,11+k,'',S('FFFF00',{sz:11}));tm(A,1,11+k,t[0],S('FFFF00',{sz:11}));tm(A,2,11+k,t[1],S('FFFF00',{sz:11}))});
-  ['반차','특이사항','지원'].forEach((t,k)=>{put(A,0,15+k,t,S(null,{sz:8,b:1,c:'595959',nb:1}));tm(A,1,15+k,[7,0,0][k],S('FFF2CC',{sz:11}));tm(A,2,15+k,[11.5,0,0][k],S('FFF2CC',{sz:11}))});
+  put(A,0,0,'○  '+yy+'년',S(null,{sz:24,h:'left',nb:1}));put(A,0,2,'PC이촌점',S(null,{sz:22,b:1,h:'left',nb:1}));put(A,0,5,'출근부',S(null,{sz:24,h:'left',nb:1}));
+  put(A,2,0,(RG.st.getMonth()+1)+'~'+(RG.en.getMonth()+1)+'월',S('FFFF00',{sz:16,b:1,i:1,c:'FF0000',bd:bd('medium','000000')}));
+  put(A,1,cw(0)+7,'휴무기입법',S(null,{sz:12,u:1,c:'0000FF',nb:1,f:FM}));put(A,1,cw(0)+8,'▶',S(null,{sz:12,c:'0000FF',nb:1}));
+  put(A,2,cw(0)+7,'반차는근무시간기입',S(null,{sz:8,c:'00B050',nb:1,w:1}));
+  '월화수목금토'.split('').forEach((t,k)=>put(A,0,cw(1)+k,t,S('F2F2F2',{sz:11})));
+  const LC={0:'0000FF',1:'FF0000',2:'00B050',3:'00B050',4:'00B050',5:'00B050'};
+  [['휴','무'],['휴','가'],['연','차'],['보','건'],['공','가'],['경','조']].forEach((t,k)=>{put(A,1,cw(1)+k,t[0],S('FFFF00',{sz:11,c:LC[k]}));put(A,2,cw(1)+k,t[1],S('FFFF00',{sz:11,c:LC[k]}))});
+  [[7,16,9],[14,23,9],[9,18,12]].forEach((t,k)=>{const c=[cw(1)+6,cw(1)+7,cw(1)+8][k];tm(A,1,c,t[0],S('FFFF00',{sz:t[2]}));tm(A,2,c,t[1],S('FFFF00',{sz:t[2]}))});
+  [['반차',7,11.5,'00B050'],['특이사항',0,0,'00B050'],['지원',0,0,'FFC000']].forEach((t,k)=>{put(A,0,cw(2)+k,t[0],S(null,{sz:9,nb:1}));tm(A,1,cw(2)+k,t[1],S('FFFF00',{sz:11,c:t[3]}));tm(A,2,cw(2)+k,t[2],S('FFFF00',{sz:11,c:t[3]}))});
   /* 주차 라벨 */
-  for(let w=0;w<N;w++){put(A,6,cw(w),(w+1)+'주',S('00B050',{sz:10,b:1,c:'FFFFFF'}));const wk=W[w];if(wk){const f1=wk.find(d=>d.getDate()===1);if(f1&&w>0)put(A,6,cw(w)+1,(f1.getMonth()+1)+'월',S(null,{sz:9,b:1,c:'595959',nb:1}))}}
+  for(let w=0;w<N;w++){put(A,6,cw(w),(w+1)+'주',S('00B050',{sz:11,b:0,c:'FFFF00',nb:1}));const wk=W[w];if(wk&&w>0){const f1=wk.find(d=>d.getDate()===1);if(f1)put(A,6,cw(w)+1,(f1.getMonth()+1)+'월',S(null,{sz:11,nb:1,h:'left'}))}}
   /* 직원 블록 */
-  const emp=[],YB=S('FFFF00',{sz:11});
+  const emp=[],cf=[];let pri=1;
   const cntr=(rg,t)=>'COUNTIF('+rg+',"'+t+'")';
   ATT_X8=true;
   try{
   R.forEach((n,i)=>{
     const r0=r00+ST*i,g=GRDMAP[RANKS[n]]||['',''],sab=SAB[n]||'';
     const info={n,r0,grade:g[0],post:g[1],sab,wk:[],tOff:0,tVac:0,tAnn:0,tHl:0,tPub:0,tCond:0};
-    /* 날짜줄 + 머리줄 */
-    for(let w=0;w<N;w++){const wk=W[w];for(let k=0;k<7;k++){const dt=wk?wk[k]:null,c=cw(w)+k;
-      put(A,r0-2,c,dt?dt.getDate()+'일':'',S('F2F2F2',{sz:9,c:k===5?'1C4FD6':k===6?'D62828':'000000',b:1}));
-      put(A,r0-1,c,'월화수목금토일'[k],S('D9D9D9',{sz:10,b:1,c:k===5?'1C4FD6':k===6?'D62828':'000000'}))}
-      put(A,r0-2,cw(w)+7,i?0:'',S('F2F2F2',{sz:9}));put(A,r0-2,cw(w)+8,i?0:'',S('F2F2F2',{sz:9}));
-      put(A,r0-1,cw(w)+7,'구분',S('D9D9D9',{sz:10,b:1,c:'1C4FD6'}));put(A,r0-1,cw(w)+8,'합계',S('D9D9D9',{sz:10,b:1,c:'1C4FD6'}))}
-    put(A,r0-2,0,'',S('F2F2F2'));put(A,r0-2,1,'',S('F2F2F2'));put(A,r0-2,2,'',S('F2F2F2'));
-    put(A,r0-1,0,'사번',S('D9D9D9',{sz:10,b:1,c:'1C4FD6'}));put(A,r0-1,1,'성명',S('D9D9D9',{sz:10,b:1,c:'1C4FD6'}));put(A,r0-1,2,'직군',S('D9D9D9',{sz:10,b:1,c:'1C4FD6'}));
-    put(A,r0,0,sab,YB);put(A,r0,1,n,YELN);put(A,r0,2,g[0],YB);
+    A.rows[r0-2]=A.rows[r0-1]=A.rows[r0]=A.rows[r0+1]=A.rows[r0+2]=A.rows[r0+3]=24;A.rows[r0+4]=26;
+    const HD=S('F2F2F2',{sz:11}),HB=S('F2F2F2',{sz:11,c:'0000FF'}),DT=S('F2F2F2',{sz:10,b:1});
+    put(A,r0-2,0,'',DT);put(A,r0-2,1,'',DT);put(A,r0-2,2,'',DT);
+    put(A,r0-1,0,'사번',HD);put(A,r0-1,1,'성명',HB);put(A,r0-1,2,'직군',HD);
+    put(A,r0,0,sab,S('FFFF00',{sz:11}));put(A,r0,1,n,YNM);put(A,r0,2,g[0],YGR);
     for(let k=1;k<=4;k++)for(let c=0;c<3;c++)put(A,r0+k,c,'',BLK);
-    /* 주별 */
     for(let w=0;w<N;w++){const wk=W[w],c0=cw(w),c6=c0+6,K=c0+7,T=c0+8;
-      const o={wd:0,off:0,h:0,ot:0,nt:0,has:false};
+      for(let k=0;k<7;k++){const dt=wk?wk[k]:null;put(A,r0-2,c0+k,dt?dt.getDate()+'일':'',DT);put(A,r0-1,c0+k,'월화수목금토일'[k],HD)}
+      put(A,r0-2,K,i?0:'',S('F2F2F2',{sz:10}));put(A,r0-2,T,i?0:'',S('F2F2F2',{sz:10,b:1}));
+      put(A,r0-1,K,'구분',S('F2F2F2',{sz:12,c:'0000FF',f:FM}));put(A,r0-1,T,'합계',S('F2F2F2',{sz:14,c:'0000FF',f:FM}));
+      const o={wd:0,off:0,h:0,ot:0,nt:0};
       for(let k=0;k<7;k++){const dt=wk?wk[k]:null,c=c0+k,inP=!!dt&&dt>=W[0][0]&&dt<=RG.en,v=inP?attDay(dt,n,R0):null;
-        if(inP&&v)o.has=true;
         tm(A,r0,c,v?v[0]:'',YB);tm(A,r0+1,c,v?v[1]:'',YB);
         let hh=0,nt=0;
         if(v&&typeof v[0]==='number'&&typeof v[1]==='number'){const s=v[0],e=v[1],tot=Math.round((e-s+(e/24<s/24?24:0))*1e4)/1e4;hh=r1(tot-(tot>=9?1:tot>=4.5?.5:0));const e2=s+tot;nt=r1(Math.max(0,Math.min(e2,30)-Math.max(s,22))+Math.max(0,Math.min(e2,6)-s));o.wd++}
@@ -2711,93 +2716,122 @@ async function attFull(){
         if(v){if(v[1]==='무'||(typeof v[1]==='number'&&v[1]===0))info.tOff++;if(v[0]==='휴'&&v[1]==='가')info.tVac++;if(v[0]==='연'&&v[1]==='차')info.tAnn++;if(v[1]==='건')info.tHl++;if(v[0]==='공'&&v[1]==='가')info.tPub++;if(v[1]==='조')info.tCond++}
         const ot=Math.max(0,hh-8);o.h+=hh;o.ot+=ot;o.nt+=nt;
         const a=ref(r0,c),b=ref(r0+1,c),Tt='ROUND(('+b+'-'+a+'+('+b+'<'+a+'))*24,4)';
-        put(A,r0+2,c,hh,hh>8?PNK:GRN,'0.0','IF(AND(ISNUMBER('+a+'),ISNUMBER('+b+')),ROUND('+Tt+'-IF('+Tt+'>=9,1,IF('+Tt+'>=4.5,0.5,0)),1),0)');
-        put(A,r0+3,c,ot,ot>0?PNK:GRN,'0.0','MAX(0,'+ref(r0+2,c)+'-8)');
-        put(A,r0+4,c,nt,GRN,'0.0','IF(AND(ISNUMBER('+a+'),ISNUMBER('+b+')),ROUND(MAX(0,MIN('+a+'*24+'+Tt+',30)-MAX('+a+'*24,22))+MAX(0,MIN('+a+'*24+'+Tt+',6)-'+a+'*24),1),0)')}
+        put(A,r0+2,c,hh,GN,'0.0','IF(AND(ISNUMBER('+a+'),ISNUMBER('+b+')),ROUND('+Tt+'-IF('+Tt+'>=9,1,IF('+Tt+'>=4.5,0.5,0)),1),0)');
+        put(A,r0+3,c,ot,GN,'0.0','MAX(0,'+ref(r0+2,c)+'-8)');
+        put(A,r0+4,c,nt,GN,'0.0','IF(AND(ISNUMBER('+a+'),ISNUMBER('+b+')),ROUND(MAX(0,MIN('+a+'*24+'+Tt+',30)-MAX('+a+'*24,22))+MAX(0,MIN('+a+'*24+'+Tt+',6)-'+a+'*24),1),0)')}
       o.h=r1(o.h);o.ot=r1(o.ot);o.nt=r1(o.nt);
       put(A,r0,K,'',BLK);put(A,r0,T,'',BLK);
       const rg1=ref(r0+1,c0)+':'+ref(r0+1,c6);
-      put(A,r0+1,K,'휴무일수',GRNB);put(A,r0+1,T,o.off,GRN,'0',cntr(rg1,'00:00')+'+'+cntr(rg1,'가')+'+'+cntr(rg1,'차')+'+'+cntr(rg1,'건')+'+'+cntr(rg1,'조')+'+'+cntr(rg1,'무'));
-      put(A,r0+2,K,'총근로시간',GRNB);put(A,r0+2,T,o.h,WHT,'0.0','SUM('+ref(r0+2,c0)+':'+ref(r0+2,c6)+')');
-      put(A,r0+3,K,'연장시간',GRNB);put(A,r0+3,T,o.ot,o.ot>0?PNK:WHT,'0.0','SUM('+ref(r0+3,c0)+':'+ref(r0+3,c6)+')');
-      put(A,r0+4,K,'야간근무시간',GRNB);put(A,r0+4,T,o.nt,WHT,'0.0','SUM('+ref(r0+4,c0)+':'+ref(r0+4,c6)+')');
-      info.wk.push(o)}
+      put(A,r0+1,K,'휴무일수',GOFF);put(A,r0+1,T,o.off,GOFFT,'0',cntr(rg1,'00:00')+'+'+cntr(rg1,'가')+'+'+cntr(rg1,'차')+'+'+cntr(rg1,'건')+'+'+cntr(rg1,'조')+'+'+cntr(rg1,'무'));
+      put(A,r0+2,K,'총근로시간',GL);put(A,r0+2,T,o.h,GT,'0.0','SUM('+ref(r0+2,c0)+':'+ref(r0+2,c6)+')');
+      put(A,r0+3,K,'연장시간',GL);put(A,r0+3,T,o.ot,GT,'0.0','SUM('+ref(r0+3,c0)+':'+ref(r0+3,c6)+')');
+      put(A,r0+4,K,'야간근무시간',GLW);put(A,r0+4,T,o.nt,GT,'0.0','SUM('+ref(r0+4,c0)+':'+ref(r0+4,c6)+')');
+      info.wk.push(o);
+      /* 조건부 서식: 코드 색, 8시간 초과 / 연장 분홍 */
+      const top=ref(r0,c0),r2=r0+1+1,rr2=(c)=>ref(r0+1,c);
+      const c0r=c=>X.utils.encode_col(c),L=c0r(c0),r10=r0+1,r11=r0+2;
+      cf.push('<conditionalFormatting sqref="'+ref(r0,c0)+':'+ref(r0+1,c6)+'"><cfRule type="expression" dxfId="1" priority="'+(pri++)+'"><formula>'+L+'$'+r11+'="무"</formula></cfRule><cfRule type="expression" dxfId="2" priority="'+(pri++)+'"><formula>AND('+L+'$'+r10+'="휴",'+L+'$'+r11+'="가")</formula></cfRule><cfRule type="expression" dxfId="3" priority="'+(pri++)+'"><formula>OR('+L+'$'+r11+'="차",'+L+'$'+r11+'="건",'+L+'$'+r11+'="조",AND('+L+'$'+r10+'="공",'+L+'$'+r11+'="가"))</formula></cfRule></conditionalFormatting>');
+      cf.push('<conditionalFormatting sqref="'+ref(r0+2,c0)+':'+ref(r0+2,c6)+'"><cfRule type="cellIs" dxfId="0" priority="'+(pri++)+'" operator="greaterThan"><formula>8</formula></cfRule></conditionalFormatting>');
+      cf.push('<conditionalFormatting sqref="'+ref(r0+3,c0)+':'+ref(r0+3,T)+'"><cfRule type="cellIs" dxfId="0" priority="'+(pri++)+'" operator="greaterThan"><formula>0</formula></cfRule></conditionalFormatting>')}
+    /* 검은 구분 줄 */
+    for(let k=-2;k<=4;k++)put(A,r0+k,SEP,'',BLK);
     /* 오른쪽 요약 */
-    const gl=(g0,t,bg,cl)=>{for(let w=0;w<N;w++){put(A,r0-2,g0+w,(w+1)+'주',S('F2F2F2',{sz:9,b:1}));put(A,r0-1,g0+w,t,hdr(bg,cl))}};
-    gl(gA,'근무일수','FFC000');gl(gB,'근무시간','FFC000');gl(gC,'52초과시간','FFC000');gl(gF,'총휴무일수','FFC000');gl(gG,'연장시간','FFC000');
-    put(A,r0-2,gCt,'',S('F2F2F2'));put(A,r0-1,gCt,'누계',hdr('A9D08E'));put(A,r0-2,gD,'',S('F2F2F2'));put(A,r0-1,gD,'초과주수',hdr('A9D08E'));
-    ['휴무일수','휴가일수','연차일수','보건일수','공가일수','경조일수'].forEach((t,k)=>{put(A,r0-2,gE+k,'',S('F2F2F2'));put(A,r0-1,gE+k,t,hdr('DDEBF7','1F3864'))});
-    const G1=S('F2F2F2',{sz:10}),GD=S('D9D9D9',{sz:10}),GW=S('FFFFFF',{sz:10,b:1});
-    const wdR=w=>ref(r0,cw(w))+':'+ref(r0,cw(w)+6);
-    const secR=w=>ref(r0+1,cw(w))+':'+ref(r0+1,cw(w)+6);
+    const SH=S('F2F2F2',{sz:8,bd:SOL}),SV=S('FCE4D6',{sz:10,bd:SOL});
+    const gl=(g0,t)=>{for(let w=0;w<N;w++){put(A,r0-2,g0+w,(w+1)+'주',SH);put(A,r0-1,g0+w,t,S('F2F2F2',{sz:8,bd:SOL,w:1}))}};
+    gl(gA,'근무일수');gl(gB,'근무시간');gl(gC,'52초과\n시간');gl(gF,'총휴무일수');gl(gG,'연장시간');
+    put(A,r0-2,gCt,'누계',SH);put(A,r0-1,gCt,'52초과\n시간',S('F2F2F2',{sz:8,bd:SOL,w:1}));put(A,r0-1,gD,'초과주수',S('F2F2F2',{sz:8,bd:SOL}));
+    ['휴무일수','휴가일수','연차일수','보건일수','공가일수','경조일수'].forEach((t,k)=>put(A,r0-1,gE+k,t,S('F2F2F2',{sz:8,bd:SOL})));
+    const wdR=w=>ref(r0,cw(w))+':'+ref(r0,cw(w)+6),secR=w=>ref(r0+1,cw(w))+':'+ref(r0+1,cw(w)+6);
     let t52=0,n52=0;
     for(let w=0;w<N;w++){const o=info.wk[w];
-      put(A,r0,gA+w,o.wd,G1,'0','COUNT('+wdR(w)+')');
-      put(A,r0,gB+w,o.h,G1,'0.#','SUM('+ref(r0+2,cw(w))+':'+ref(r0+2,cw(w)+6)+')');
+      put(A,r0,gA+w,o.wd,SV,'0','COUNT('+wdR(w)+')');
+      put(A,r0,gB+w,o.h,SV,'0.#','SUM('+ref(r0+2,cw(w))+':'+ref(r0+2,cw(w)+6)+')');
       const ov=Math.max(0,r1(o.h-52));t52+=ov;if(ov>0)n52++;
-      put(A,r0,gC+w,ov||'',GD,'0.#','IF('+ref(r0,gB+w)+'>52,'+ref(r0,gB+w)+'-52,"")');
-      put(A,r0,gF+w,o.off,G1,'0',ref(r0+1,cw(w)+8));
-      put(A,r0,gG+w,o.ot,G1,'0.#',ref(r0+3,cw(w)+8))}
-    put(A,r0,gCt,r1(t52),GW,'0.#','SUM('+ref(r0,gC)+':'+ref(r0,gC+N-1)+')');
-    put(A,r0,gD,n52,GW,'0','COUNT('+ref(r0,gC)+':'+ref(r0,gC+N-1)+')');
+      put(A,r0,gC+w,ov||'',SV,'0.#','IF('+ref(r0,gB+w)+'>52,'+ref(r0,gB+w)+'-52,"")');
+      put(A,r0,gF+w,o.off,SV,'0',ref(r0+1,cw(w)+8));
+      put(A,r0,gG+w,o.ot,SV,'0.#',ref(r0+3,cw(w)+8))}
+    put(A,r0,gCt,r1(t52),SV,'0.#','SUM('+ref(r0,gC)+':'+ref(r0,gC+N-1)+')');
+    put(A,r0,gD,n52,SV,'0','COUNT('+ref(r0,gC)+':'+ref(r0,gC+N-1)+')');
     const sumF=fn=>Array.from({length:N},(_,w)=>fn(w)).join('+');
-    put(A,r0,gE,info.tOff,GW,'0',sumF(w=>cntr(secR(w),'무')+'+'+cntr(secR(w),'00:00')));
-    put(A,r0,gE+1,info.tVac,GW,'0',sumF(w=>'SUMPRODUCT(('+wdR(w)+'="휴")*('+secR(w)+'="가"))'));
-    put(A,r0,gE+2,info.tAnn,GW,'0',sumF(w=>'SUMPRODUCT(('+wdR(w)+'="연")*('+secR(w)+'="차"))'));
-    put(A,r0,gE+3,info.tHl,GW,'0',sumF(w=>cntr(secR(w),'건')));
-    put(A,r0,gE+4,info.tPub,GW,'0',sumF(w=>'SUMPRODUCT(('+wdR(w)+'="공")*('+secR(w)+'="가"))'));
-    put(A,r0,gE+5,info.tCond,GW,'0',sumF(w=>cntr(secR(w),'조')));
-    put(A,r0+3,gA,'야간시간',S('FFF2CC',{sz:9,b:1}));
+    put(A,r0,gE,info.tOff,SV,'0',sumF(w=>cntr(secR(w),'무')+'+'+cntr(secR(w),'00:00')));
+    put(A,r0,gE+1,info.tVac,SV,'0',sumF(w=>'SUMPRODUCT(('+wdR(w)+'="휴")*('+secR(w)+'="가"))'));
+    put(A,r0,gE+2,info.tAnn,SV,'0',sumF(w=>'SUMPRODUCT(('+wdR(w)+'="연")*('+secR(w)+'="차"))'));
+    put(A,r0,gE+3,info.tHl,SV,'0',sumF(w=>cntr(secR(w),'건')));
+    put(A,r0,gE+4,info.tPub,SV,'0',sumF(w=>'SUMPRODUCT(('+wdR(w)+'="공")*('+secR(w)+'="가"))'));
+    put(A,r0,gE+5,info.tCond,SV,'0',sumF(w=>cntr(secR(w),'조')));
+    put(A,r0+3,gA,'총야간시간',S(null,{sz:9,nb:1}));A.ws[ref(r0+3,gA)].s.border={top:{style:'thin',color:{rgb:'595959'}}};
     const nt=r1(info.wk.reduce((a,o)=>a+o.nt,0));
-    put(A,r0+4,gA,nt,GW,'0.0',Array.from({length:N},(_,w)=>ref(r0+4,cw(w)+8)).join('+'));
-    info.r0=r0;emp.push(info)});
+    put(A,r0+4,gA,nt,S('FFFFFF',{sz:10,bd:SOL}),'0.0',Array.from({length:N},(_,w)=>ref(r0+4,cw(w)+8)).join('+'));
+    emp.push(info)});
   }finally{ATT_X8=false}
   /* ②종합장 */
   const hr=3,dr=4,NR=Math.max(35,R.length);
-  put(B2,1,0,'○ 직원명단 및 현황',S(null,{sz:16,b:1,h:'left',nb:1}));
-  const H1=S('3B2B1C',{sz:10,b:1,c:'FFEFC9',w:1}),HO=(bg,c)=>S(bg,{sz:9,b:1,c:c||'000000',w:1});
+  put(B2,1,0,'○  직원명단 및 현황',S(null,{sz:26,h:'left',nb:1}));B2.rows[1]=40;B2.rows[hr]=34;
+  const H1=S('404040',{sz:12,c:'FFFFFF'}),HO=(bg,t)=>S(bg,{sz:9,b:1,c:'0000FF',bd:DOT});
   ['No','근무여부','점포명','성명','사번','직급','직책','특이사항','퇴사일'].forEach((t,k)=>put(B2,hr,k,t,H1));
   let cc=9;const col={};
-  col.off=cc;for(let w=0;w<N;w++)put(B2,hr,cc++,(w+1)+'주휴무일수',HO('FFC000'));col.offAvg=cc;put(B2,hr,cc++,'주평균휴무일수',HO('92D050'));col.offTot=cc;put(B2,hr,cc++,'총휴무일수',HO('92D050'));
-  col.hr=cc;for(let w=0;w<N;w++)put(B2,hr,cc++,(w+1)+'주근무시간',HO('FFC000'));col.hrAvg=cc;put(B2,hr,cc++,'주평균근무시간',HO('92D050'));
-  col.ov=cc;for(let w=0;w<N;w++)put(B2,hr,cc++,(w+1)+'주52h초과시간',HO('FFC000'));col.ovT=cc;put(B2,hr,cc++,'52h초과총시간',HO('92D050'));col.ovC=cc;put(B2,hr,cc++,'52h초과누계',HO('92D050'));col.ovN=cc;put(B2,hr,cc++,'52h초과총 주수',HO('92D050'));
-  col.vac=cc;['총휴가일수','연차일수','보건일수','공가일수','경조일수'].forEach(t=>put(B2,hr,cc++,t,HO('DDEBF7','1F3864')));
-  col.ot=cc;for(let w=0;w<N;w++)put(B2,hr,cc++,(w+1)+'주연장시간',HO('FFC000'));col.otT=cc;put(B2,hr,cc++,'● 총 연장시간',HO('92D050'));
-  const CR=S('FFF2CC',{sz:10}),V1=S('F2F2F2',{sz:10}),VD=S('D9D9D9',{sz:10}),VW=S('FFFFFF',{sz:10,b:1});
+  const hw=(k,t,bg)=>put(B2,hr,k,t,HO(bg));
+  col.off=cc;for(let w=0;w<N;w++)hw(cc++,(w+1)+'주휴무일수','FFC000');col.offAvg=cc;hw(cc++,'● 주평균휴무일수','92D050');col.offTot=cc;hw(cc++,'● 총휴무일수','92D050');
+  col.hr=cc;for(let w=0;w<N;w++)hw(cc++,(w+1)+'주근무시간','FFC000');col.hrAvg=cc;hw(cc++,'● 주평균근무시간','92D050');
+  col.ov=cc;for(let w=0;w<N;w++)hw(cc++,(w+1)+'주52h초과시간','FFC000');col.ovT=cc;hw(cc++,'● 52h초과총시간','92D050');col.ovC=cc;hw(cc++,'● 52h초과여부','92D050');col.ovN=cc;hw(cc++,'● 52h초과총 주수','92D050');
+  col.vac=cc;['※ 총휴가일수','※ 연차일수','※ 보건일수','※ 공가일수','※ 경조일수'].forEach(t=>hw(cc++,t,'DDEBF7'));
+  col.ot=cc;for(let w=0;w<N;w++)hw(cc++,(w+1)+'주연장시간','FFC000');col.otT=cc;hw(cc++,'● 총 연장시간','92D050');
+  const CR=(b)=>S('FFF2CC',{sz:11,b:b}),NO=S('FFFFFF',{sz:11}),V1=S('F2F2F2',{sz:10}),VD=S('D9D9D9',{sz:10}),VB=S('F2F2F2',{sz:10,b:1});
   const rr=(r,c1,c2)=>ref(r,c1)+':'+ref(r,c2);
-  for(let i=0;i<NR;i++){const r=dr+i,e=emp[i];
-    put(B2,r,0,i+1,CR,'0');
-    if(!e){for(let k=1;k<9;k++)put(B2,r,k,'',CR);for(let c=9;c<cc;c++)put(B2,r,c,'',c>=col.ov&&c<col.ovT?VD:V1);
-      [col.offTot,col.ovT,col.ovC,col.ovN,col.otT].forEach(c=>put(B2,r,c,0,VW,'0'));continue}
-    put(B2,r,1,'근무',CR);put(B2,r,2,'PC이촌점',CR);put(B2,r,3,e.n,S('FFF2CC',{sz:10,b:1}));put(B2,r,4,e.sab,CR);put(B2,r,5,e.grade,CR);put(B2,r,6,e.post,CR);put(B2,r,7,'',CR);put(B2,r,8,'',CR);
+  for(let i=0;i<NR;i++){const r=dr+i,e=emp[i];B2.rows[r]=21;
+    put(B2,r,0,i+1,NO,'0');
+    if(!e){for(let k=1;k<9;k++)put(B2,r,k,'',CR());for(let c=9;c<cc;c++)put(B2,r,c,'',(c>=col.off&&c<col.offAvg)||(c>=col.ov&&c<col.ovT)||(c>=col.ot&&c<col.otT)?VD:V1);
+      [col.offTot,col.ovT,col.ovN,col.otT].forEach(c=>put(B2,r,c,0,V1,'0'));continue}
+    const bo=e.post==='점장'?1:0;
+    put(B2,r,1,'근무',CR(bo));put(B2,r,2,'PC이촌점',CR(bo));put(B2,r,3,e.n,CR(bo));put(B2,r,4,e.sab,CR(0));put(B2,r,5,e.grade,CR(bo));put(B2,r,6,e.post,CR(bo));put(B2,r,7,'',S('FFF2CC',{sz:8}));put(B2,r,8,'',CR(0));
     const has=w=>e.wk[w].wd+e.wk[w].off>0,r0=e.r0;
     const offV=[],hrV=[],ovV=[],otV=[];
     for(let w=0;w<N;w++){const o=e.wk[w],a=q(r0,gA+w),b=q(r0,gF+w);
       const hv=has(w);offV.push(hv?o.off:'');hrV.push(hv?o.h:'');ovV.push(o.h>52?r1(o.h-52):'');otV.push(hv?o.ot:'');
-      put(B2,r,col.off+w,hv?o.off:'',V1,'0','IF('+a+'+'+b+'=0,"",'+b+')');
+      put(B2,r,col.off+w,hv?o.off:'',VD,'0','IF('+a+'+'+b+'=0,"",'+b+')');
       put(B2,r,col.hr+w,hv?o.h:'',V1,'0.#','IF('+a+'+'+b+'=0,"",'+q(r0,gB+w)+')');
       put(B2,r,col.ov+w,o.h>52?r1(o.h-52):'',VD,'0.#','IF('+q(r0,gB+w)+'>52,'+q(r0,gB+w)+'-52,"")');
-      put(B2,r,col.ot+w,hv?o.ot:'',V1,'0.#','IF('+a+'+'+b+'=0,"",'+q(r0,gG+w)+')')}
+      put(B2,r,col.ot+w,hv?o.ot:'',VD,'0.#','IF('+a+'+'+b+'=0,"",'+q(r0,gG+w)+')')}
     const avg=a=>{const x=a.filter(v=>typeof v==='number');return x.length?x.reduce((s,v)=>s+v,0)/x.length:''};
     const sm=a=>r1(a.filter(v=>typeof v==='number').reduce((s,v)=>s+v,0)),nn=a=>a.filter(v=>typeof v==='number').length;
-    put(B2,r,col.offAvg,avg(offV)===''?'':r1(avg(offV)),VW,'0.0','IFERROR(AVERAGE('+rr(r,col.off,col.off+N-1)+'),"")');
-    put(B2,r,col.offTot,sm(offV),VW,'0','SUM('+rr(r,col.off,col.off+N-1)+')');
-    put(B2,r,col.hrAvg,avg(hrV)===''?'':r1(avg(hrV)),VW,'0','IFERROR(AVERAGE('+rr(r,col.hr,col.hr+N-1)+'),"")');
-    put(B2,r,col.ovT,sm(ovV),VW,'0','SUM('+rr(r,col.ov,col.ov+N-1)+')');
-    put(B2,r,col.ovC,sm(ovV),VW,'0','SUM('+rr(r,col.ov,col.ov+N-1)+')');
-    put(B2,r,col.ovN,nn(ovV),VW,'0','COUNT('+rr(r,col.ov,col.ov+N-1)+')');
+    put(B2,r,col.offAvg,avg(offV)===''?'':r1(avg(offV)),V1,'0.0','IFERROR(AVERAGE('+rr(r,col.off,col.off+N-1)+'),"")');
+    put(B2,r,col.offTot,sm(offV),V1,'0','SUM('+rr(r,col.off,col.off+N-1)+')');
+    put(B2,r,col.hrAvg,avg(hrV)===''?'':r1(avg(hrV)),V1,'0','IFERROR(AVERAGE('+rr(r,col.hr,col.hr+N-1)+'),"")');
+    put(B2,r,col.ovT,sm(ovV),V1,'0','SUM('+rr(r,col.ov,col.ov+N-1)+')');
+    put(B2,r,col.ovC,sm(ovV)>0?'초과':'',V1,'0','IF('+ref(r,col.ovT)+'>0,"초과","")');
+    put(B2,r,col.ovN,nn(ovV),V1,'0','COUNT('+rr(r,col.ov,col.ov+N-1)+')');
     [e.tVac,e.tAnn,e.tHl,e.tPub,e.tCond].forEach((v,k)=>{const x=q(r0,gE+1+k);put(B2,r,col.vac+k,v||'',V1,'0','IF('+x+'=0,"",'+x+')')});
-    put(B2,r,col.otT,sm(otV),VW,'0','SUM('+rr(r,col.ot,col.ot+N-1)+')')}
+    put(B2,r,col.otT,sm(otV),V1,'0','SUM('+rr(r,col.ot,col.ot+N-1)+')')}
   /* 마무리 */
-  const fin=(sh,cols,rows)=>{sh.ws['!ref']=X.utils.encode_range({s:{r:0,c:0},e:{r:sh.mx[0],c:sh.mx[1]}});sh.ws['!cols']=cols;sh.ws['!rows']=rows||undefined;if(!rows)delete sh.ws['!rows']};
-  const colsA=Array.from({length:A.mx[1]+1},(_,c)=>({wch:c===0?10:c===1?8:c===2?6:c>=SEP?(c===SEP?2:7):((c-3)%9===7?11:(c-3)%9===8?6:6.2)}));
+  const fin=(sh,cols)=>{sh.ws['!ref']=X.utils.encode_range({s:{r:0,c:0},e:{r:sh.mx[0],c:sh.mx[1]}});sh.ws['!cols']=cols;const rows=[];for(let r=0;r<=sh.mx[0];r++)rows.push(sh.rows[r]?{hpt:sh.rows[r]}:undefined);sh.ws['!rows']=rows};
+  A.rows[0]=34;A.rows[1]=A.rows[2]=22;A.rows[6]=18;
+  const colsA=Array.from({length:A.mx[1]+1},(_,c)=>{let w;
+    if(c===0)w=9.4;else if(c===1)w=6.2;else if(c===2)w=4.9;
+    else if(c<SEP){const m=(c-3)%9;w=m===7?8.4:m===8?6.1:5.2}
+    else if(c===SEP)w=1.4;
+    else if(c===gA+N||c===gB+N||c===gCt+1||c===gD+1||c===gE+6||c===gF+N)w=1.2;
+    else w=5.8;
+    return{wch:w}});
   fin(A,colsA);
-  const colsB=Array.from({length:B2.mx[1]+1},(_,c)=>({wch:c===0?5:c===1?8:c===2?10:c===7?24:c===8?10:c<9?9:9}));
+  const bw={0:4.6,1:7,2:10,3:9,4:8.6,5:6.4,6:7,7:10.6,8:10.6};
+  const colsB=Array.from({length:B2.mx[1]+1},(_,c)=>({wch:bw[c]!==undefined?bw[c]:(c===col.offAvg||c===col.offTot||c===col.hrAvg)?8.5:(c===col.ovT||c===col.ovC||c===col.ovN)?9:c===col.otT?9.5:c>=col.vac&&c<col.vac+5?6.6:6.4}));
   fin(B2,colsB);
-  A.ws['!rows']=[{hpt:26}];
   const wb=X.utils.book_new();X.utils.book_append_sheet(wb,A.ws,'①근무표');X.utils.book_append_sheet(wb,B2.ws,'②종합장');wb.Workbook={CalcPr:{fullCalcOnLoad:true}};
-  const f2=d=>(d.getMonth()+1)+'.'+d.getDate(),F0=W[0][0];
-  X.writeFile(wb,'출근부_'+F0.getFullYear()+'_'+f2(F0)+'-'+f2(RG.en)+'.xlsx');
+  const f2=d=>(d.getMonth()+1)+'.'+d.getDate(),F0=W[0][0],fn='출근부_'+F0.getFullYear()+'_'+f2(F0)+'-'+f2(RG.en)+'.xlsx';
+  const MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  let blob;
+  if(jz&&window.JSZip){
+    const z=await JSZip.loadAsync(X.write(wb,{type:'array',bookType:'xlsx'}));
+    const st=await z.file('xl/styles.xml').async('string');
+    const dx='<dxfs count="4"><dxf><font><color rgb="FFC00000"/></font><fill><patternFill><bgColor rgb="FFFFC7CE"/></patternFill></fill></dxf><dxf><font><color rgb="FF0000FF"/></font></dxf><dxf><font><color rgb="FFFF0000"/></font></dxf><dxf><font><color rgb="FF00B050"/></font></dxf></dxfs>';
+    z.file('xl/styles.xml',st.replace(/<dxfs count="0"\/>/,dx));
+    for(const nm of ['xl/worksheets/sheet1.xml','xl/worksheets/sheet2.xml']){let x=await z.file(nm).async('string');
+      x=x.replace(/<c r="([A-Z]+\d+)" s="(\d+)" t="str"><v><\/v><\/c>/g,'<c r="$1" s="$2"/>');
+      if(nm.endsWith('sheet1.xml')){const add=cf.join('');if(/<\/mergeCells>/.test(x))x=x.replace('</mergeCells>','</mergeCells>'+add);else x=x.replace('</sheetData>','</sheetData>'+add)}
+      z.file(nm,x)}
+    blob=await z.generateAsync({type:'blob',mimeType:MIME})}
+  else blob=new Blob([X.write(wb,{type:'array',bookType:'xlsx'})],{type:MIME});
+  attSave(blob,fn);
   toast('ok','✅ 출근부(①근무표 · ②종합장) 파일을 받았어요\n('+(RG.st.getMonth()+1)+'/'+RG.st.getDate()+' ~ '+(RG.en.getMonth()+1)+'/'+RG.en.getDate()+')');
 }
 function attLbl(){try{const p=P(),RG=attRange(p),f=d=>(d.getMonth()+1)+'/'+d.getDate();document.querySelectorAll('.attP').forEach(e=>e.textContent='('+f(RG.st)+' ~ '+f(RG.en)+' 기간)')}catch(e){}}
