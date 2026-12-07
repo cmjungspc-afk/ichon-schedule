@@ -1,6 +1,6 @@
 {
-  "name": "행복한 이촌점 스케쥴",
-  "short_name": "이촌점 스케쥴",
+  "name": "스케쥴봇",
+  "short_name": "스케쥴봇",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
