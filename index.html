@@ -2600,7 +2600,7 @@ function attWeeks(p){const{st,en}=attRange(p);const mon=new Date(st);mon.setDate
 function attDay(dt,name,R){
   const y=dt.getFullYear(),m=dt.getMonth()+1,d=dt.getDate(),r=(getData('sch:'+y+'-'+m+'-'+(d<=15?1:2))[d])||{};
   for(const c of ['open','mid','close','off'])for(const t of String(r[c]||'').split(/[\s,]+/).filter(Boolean)){if(who(t,R)===name){const v=attCell(c,t.slice(name.length));
-    if(ATT_X8&&c!=='off'&&typeof v[0]==='number'&&typeof v[1]==='number'){const ot=otVal((r.n||{})[c+'|'+name]);if(ot>0)return c==='close'?[v[0]-ot,v[1]]:[v[0],v[1]+ot]}/* 연장 +N: 마감조는 N시간 일찍 출근, 오픈·미들은 N시간 늦게 퇴근 (항상 적용) */
+    if(ATT_X8&&c!=='off'&&typeof v[0]==='number'&&typeof v[1]==='number'){const ot=otVal((r.n||{})[c+'|'+name]);if(ot>0&&!/[-~]/.test(t.slice(name.length)))return c==='close'?[v[0]-ot,v[1]]:[v[0],v[1]+ot]}/* 연장 +N: 시간을 구간(9-20)으로 적은 날은 이미 포함이라 더하지 않음. 마감조는 N시간 일찍 출근, 오픈·미들은 N시간 늦게 퇴근 (항상 적용) */
     return v}}
   return null;
 }
@@ -2724,7 +2724,8 @@ async function attFull(){
           if(!al.length)f.push('⚠ 스케줄에 이름이 없음 (빈칸)');
           if(al.length>1)f.push('⚠ 같은 날 '+al.map(x=>CL[x.c]).join('·')+' '+al.length+'곳에 있음 (첫 칸만 반영)');
           if(v&&typeof v[0]!=='number'&&!/^(휴무|휴가|연차|반차|보건|공가|경조)$/.test(String(v[0])+String(v[1])))f.push('⚠ 표기 확인: "'+al[0].t+'"');
-          if(al.length&&al[0].note){const nOt=otVal(al[0].note);if(!nOt)f.push('⚠ 메모 확인: "'+al[0].note+'" (연장으로 읽지 못함)');else{const bs=attCell(al[0].c,al[0].suf);if(!v||typeof v[0]!=='number')f.push('⚠ 휴무일에 연장 메모 +'+nOt);else if(/\d/.test(al[0].suf))f.push('⚠ 적힌 시간 "'+al[0].t+'"에 연장 +'+nOt+' 더해 계산함 — 이미 포함된 시간이면 중복이니 확인');else f.push('참고: 연장 +'+nOt+' 반영 ('+(al[0].c==='close'?'일찍 출근':'늦게 퇴근')+')')}}
+          if(al.length&&!al[0].note&&al[0].c!=='off'&&/[-~]/.test(al[0].suf)&&v&&typeof v[0]==='number'){const hh=v[1]-v[0],h8=hh-(hh>=9?1:hh>=4.5?.5:0);if(h8>8.01)f.push('⚠ 적힌 시간 "'+al[0].t+'"이 8시간 초과('+Math.round((h8-8)*100)/100+'h)인데 +N 메모가 없음')}
+          if(al.length&&al[0].note){const nOt=otVal(al[0].note);if(!nOt)f.push('⚠ 메모 확인: "'+al[0].note+'" (연장으로 읽지 못함)');else{const bs=attCell(al[0].c,al[0].suf);if(!v||typeof v[0]!=='number')f.push('⚠ 휴무일에 연장 메모 +'+nOt);else if(/[-~]/.test(al[0].suf)){const hh=v[1]-v[0],h8=hh-(hh>=9?1:hh>=4.5?.5:0),ex=Math.max(0,Math.round((h8-8)*100)/100);if(Math.abs(ex-nOt)>.01)f.push('⚠ 적힌 시간 "'+al[0].t+'"의 8시간 초과='+ex+'h인데 메모는 +'+nOt+' — 확인');else f.push('참고: 적힌 시간에 연장 +'+nOt+' 이미 포함')}else f.push('참고: 연장 +'+nOt+' 반영 ('+(al[0].c==='close'?'일찍 출근':'늦게 퇴근')+')')}}
           const hmx=x=>typeof x==='number'?String(Math.floor(x%24+(Math.round(x*60)%60===60?1:0))).padStart(2,'0')+':'+String(Math.round((x%1)*60)%60).padStart(2,'0')+(x>=24?' (다음날)':''):(x||'');
           aud.push([n,(dt.getMonth()+1)+'/'+dt.getDate(),WD[dt.getDay()],al.map(x=>CL[x.c]).join('·'),al.map(x=>x.t).join(' '),al.map(x=>x.note).filter(Boolean).join(' / '),v?hmx(v[0]):'',v?hmx(v[1]):'',hh,ot,nt,f.join(' / ')])}
         const a=ref(r0,c),b=ref(r0+1,c),Tt='ROUND(('+b+'-'+a+'+('+b+'<'+a+'))*24,4)';
