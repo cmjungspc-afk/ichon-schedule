@@ -20,7 +20,7 @@
  --bg:light-dark(#f5f1ec,#141210);--panel:light-dark(#fff,#1f1c19);--panel2:light-dark(#faf7f3,#262220);
  --ink:light-dark(#221a14,#f2ece6);--mute:light-dark(#6f6259,#a89d93);--line:light-dark(#e6ddd3,#36302b);
  --red:#b8121d;--red2:light-dark(#8e0f1f,#e2434c);--green:light-dark(#1d6b40,#4fbf7d);--gold:#f3c552;
- --on:light-dark(#257de0,#338ced);--off:light-dark(#f47230,#e76624);--rem:light-dark(#d9d3cc,#4a443f);
+ --on:light-dark(#257de0,#338ced);--off:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--cins:light-dark(#f2a600,#d28e05);--rem:light-dark(#d9d3cc,#4a443f);
  --sumbg:light-dark(#eef5ff,#1b2633);--fieldbg:light-dark(#eef8f0,#1a2a20);--thirdbg:light-dark(#f4f2ef,#24211f);--insbg:light-dark(#fbecea,#2e1f1e)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -189,9 +189,9 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
  </section>
 
  <section class="sec" aria-labelledby="t2">
-  <div class="sech"><h2 id="t2">품목별 예약 현황 (온라인 · 오프라인 · 잔여)</h2><span class="hint ch">막대에 손가락을 대면 숫자가 보여요</span></div>
+  <div class="sech"><h2 id="t2">품목별 수량 구성</h2><span class="hint ch">막대에 손가락을 대면 숫자가 보여요</span></div>
   <div class="chart">
-   <div class="legend"><span><i style="background:var(--on)"></i>온라인 수량</span><span><i style="background:var(--off)"></i>오프라인 수량</span><span><i style="background:var(--rem)"></i>잔여수량</span></div>
+   <div class="legend"><span><i style="background:var(--on)"></i>온라인 수량</span><span><i style="background:var(--off)"></i>오프라인 수량</span><span><i style="background:var(--c3)"></i>3차 오픈수량</span><span><i style="background:var(--cins)"></i>보험용</span><span><i style="background:var(--rem)"></i>현장판매수량</span></div>
    <div id="chart"></div>
   </div>
  </section>
@@ -288,9 +288,9 @@ function renderChart(R){
  const max=Math.max(10,...R.map(r=>Math.max(r.total,r.sum)));
  const step=max>400?100:max>150?50:max>60?20:10,axMax=Math.ceil(max/step)*step;
  const pw=W-LW-RW,x=v=>LW+v/axMax*pw,H=top+R.length*rowH+22;
- let s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="품목별 온라인, 오프라인, 잔여 수량 가로 누적 막대 그래프">';
+ let s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="품목별 온라인, 오프라인, 3차 오픈, 보험용, 현장판매 수량 가로 누적 막대 그래프">';
  for(let v=0;v<=axMax;v+=step){s+='<line class="grid" x1="'+x(v)+'" x2="'+x(v)+'" y1="'+top+'" y2="'+(top+R.length*rowH)+'"/><text class="ax num" x="'+x(v)+'" y="'+(H-6)+'" text-anchor="middle">'+v+'</text>'}
- R.forEach((r,i)=>{const y=top+i*rowH+(rowH-bh)/2;const segs=[['on',r.on,'var(--on)'],['off',r.off,'var(--off)'],['rem',Math.max(0,r.rem),'var(--rem)']];
+ R.forEach((r,i)=>{const y=top+i*rowH+(rowH-bh)/2;const rr0=Math.max(0,r.rem),t3=Math.min(r.third,rr0),ti=Math.min(r.ins,rr0-t3);const segs=[['on',r.on,'var(--on)'],['off',r.off,'var(--off)'],['third',t3,'var(--c3)'],['ins',ti,'var(--cins)'],['field',Math.max(0,r.field),'var(--rem)']];
   let cx=0,g='';const vis=segs.filter(q=>q[1]>0);
   vis.forEach((q,j)=>{const x0=x(cx),x1=x(cx+q[1]);const gap=j<vis.length-1?2:0;const w=Math.max(0,x1-x0-gap);
    const last=j===vis.length-1,first=j===0;const rr=Math.min(4,w/2);
@@ -304,7 +304,7 @@ function renderChart(R){
  s+='</svg>';$('#chart').innerHTML=s;
  const tip=$('#tip');
  $('#chart').querySelectorAll('g.row').forEach(g=>{const r=R[+g.dataset.i];
-  const show=e=>{const p=e.touches?e.touches[0]:e;tip.innerHTML='<b>'+esc(r.n)+'</b><div class="r"><span><i style="background:var(--on)"></i>온라인</span><span class="num">'+fmt(r.on)+'</span></div><div class="r"><span><i style="background:var(--off)"></i>오프라인</span><span class="num">'+fmt(r.off)+'</span></div><div class="r"><span><i style="background:var(--rem)"></i>잔여</span><span class="num">'+fmt(r.rem)+'</span></div><div class="r" style="margin-top:3px;border-top:1px solid #333;padding-top:3px"><span>소진율</span><span class="num">'+pct(r.rate)+'</span></div>';
+  const show=e=>{const p=e.touches?e.touches[0]:e;tip.innerHTML='<b>'+esc(r.n)+'</b><div class="r"><span><i style="background:var(--on)"></i>온라인</span><span class="num">'+fmt(r.on)+'</span></div><div class="r"><span><i style="background:var(--off)"></i>오프라인</span><span class="num">'+fmt(r.off)+'</span></div><div class="r"><span><i style="background:var(--c3)"></i>3차 오픈</span><span class="num">'+fmt(r.third)+'</span></div><div class="r"><span><i style="background:var(--cins)"></i>보험용</span><span class="num">'+fmt(r.ins)+'</span></div><div class="r"><span><i style="background:var(--rem)"></i>현장판매</span><span class="num">'+fmt(r.field)+'</span></div><div class="r" style="color:#aab"><span>잔여 합계</span><span class="num">'+fmt(r.rem)+'</span></div><div class="r" style="margin-top:3px;border-top:1px solid #333;padding-top:3px"><span>소진율</span><span class="num">'+pct(r.rate)+'</span></div>';
    tip.style.display='block';const tw=tip.offsetWidth,th=tip.offsetHeight;let lx=p.clientX+14,ly=p.clientY-th-10;if(lx+tw>innerWidth-8)lx=p.clientX-tw-14;if(ly<8)ly=p.clientY+16;tip.style.left=lx+'px';tip.style.top=ly+'px'};
   g.addEventListener('mousemove',show);g.addEventListener('touchstart',show,{passive:true});g.addEventListener('mouseleave',()=>tip.style.display='none')});
 }
