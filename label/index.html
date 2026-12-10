@@ -101,7 +101,7 @@ h2{font-size:14px;margin:18px 0 8px}
 input[type=text],input[type=number]{font:16px inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);width:100%}
 .row{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
 .row img{width:34px;height:34px;object-fit:cover;border-radius:6px;background:#c4161c;object-fit:contain}
-.row b{font-size:15px}.row small{color:var(--mute);font-size:12px;display:block;line-height:1.2}
+.row b{font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row small{color:var(--mute);font-size:12px;display:block;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qty{display:flex;align-items:center;gap:4px}
 .qty button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:18px;cursor:pointer}
 .qty .fill{width:auto;padding:0 8px;font-size:12.5px;font-weight:800;line-height:1;white-space:nowrap;color:#fff;background:#1d6b40;border-color:#1d6b40;margin-right:2px}
@@ -289,7 +289,7 @@ $("mix").addEventListener("change",()=>{S.mix=$("mix").checked;
   if(S.mix&&THEMES.every(([t])=>S.mq[t].every(v=>!v)))S.mq[S.theme]=S.qty.slice();
   list();render()});
 function list(){ $("list").innerHTML=CAKES.map((c,i)=>`<div class="row"><img src="${c.img}" alt=""><div><b>${esc(NM(i).n)}${NM(i).n?". ":""}${esc(NM(i).s)}</b><small>${esc(NM(i).f)}</small></div>
-  <div class="qty"><button type="button" class="fill" data-f="${i}" aria-label="${esc(NM(i).s)}로 한 장 채우기">한 장</button><button type="button" data-d="-1" data-i="${i}" aria-label="${esc(NM(i).s)} 빼기">−</button><span>${Q()[i]}</span><button type="button" data-d="1" data-i="${i}" aria-label="${esc(NM(i).s)} 더하기">+</button></div></div>`).join("")}
+  <div class="qty"><button type="button" class="fill" data-f="${i}" aria-label="${esc(NM(i).s)}로 한장 채우기">한장 채우기</button><button type="button" data-d="-1" data-i="${i}" aria-label="${esc(NM(i).s)} 빼기">−</button><span>${Q()[i]}</span><button type="button" data-d="1" data-i="${i}" aria-label="${esc(NM(i).s)} 더하기">+</button></div></div>`).join("")}
 $("list").addEventListener("click",e=>{const f=e.target.closest("button[data-f]");
   if(f){const i=+f.dataset.f;const Z=SIZES[S.size]||SIZES.L,N=Z.c*Z.r;const st=Math.min(N,Math.max(1,parseInt(S.start)||1))-1;
     if(S.mix)for(const [t] of THEMES)S.mq[t].fill(0);
