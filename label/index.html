@@ -204,6 +204,7 @@ details[open]>summary.main{box-shadow:none;transform:translateY(2px)}
     크롬 인쇄 설정: <b>용지 A4 · 여백 없음 · 배율 100%(실제 크기) · 배경 그래픽 체크</b><br>
     처음엔 일반 A4에 한 장 뽑아 라벨지에 겹쳐 비춰 보고, 어긋나면 위 파란 ‘인쇄 위치 조정’ 버튼에서 맞추세요.
   </div>
+  <button class="btn" id="wipe" style="width:100%;margin-top:10px;color:var(--mute)">처음 화면으로 초기화</button>
 </aside>
 
 <div class="pcol"><div class="zbar" aria-label="미리보기 확대·축소"><button type="button" id="zout" aria-label="축소">−</button><output id="zval">100%</output><button type="button" id="zin" aria-label="확대">+</button><button type="button" class="zfit" id="zfit">화면 맞춤</button></div><main class="stage" id="stage"><div class="stagein" id="stagein"><div class="zoom" id="zoom"></div></div></main></div>
@@ -322,6 +323,11 @@ function setSize(z){if(!SIZES[z]||z===S.size)return;S.cal=S.cal||{};
   const Z=SIZES[z],c=S.cal[z]||{top:Z.top,left:Z.left,gx:0,gy:0};CK.forEach(k=>S[k]=c[k]);
   S.size=z;S.start=1;fill();render()}
 $("seg").addEventListener("click",e=>{const b=e.target.closest("button[data-z]");if(b)setSize(b.dataset.z)});
+{let armed=0,tm=0;$("wipe").addEventListener("click",()=>{const b=$("wipe");
+  if(!armed){armed=1;b.textContent="한 번 더 누르면 내 설정이 모두 지워져요";b.style.color="#b8121d";b.style.borderColor="#b8121d";
+    clearTimeout(tm);tm=setTimeout(()=>{armed=0;b.textContent="처음 화면으로 초기화";b.style.color="";b.style.borderColor=""},4000);return}
+  try{localStorage.removeItem("xmasLabel")}catch(e){}
+  try{location.reload()}catch(e){}})}
 $("print").addEventListener("click",()=>{
   const framed=window.self!==window.top;
   if(!framed){try{window.print()}catch(e){}}
