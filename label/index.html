@@ -133,9 +133,13 @@ label.f{font-size:12px;color:var(--mute);display:block}
 .tog input:checked{background:#1d6b40}.tog input:checked::after{transform:translateX(18px)}
 .tog input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .tog:has(input:checked){border-color:#1d6b40;background:light-dark(#eef7f1,#14281c)}
-.cpick{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 12px;border:1.5px dashed light-dark(#cdbfb2,#4a3d33);border-radius:11px}
-.cpick label{flex:1;min-width:0;line-height:1.3;cursor:pointer}.cpick b{display:block;font-size:15px}.cpick small{font-size:12px;color:var(--mute)}
-.cpick input{flex:none;width:54px;height:44px;border:1px solid var(--line);border-radius:10px;padding:2px;background:var(--panel);cursor:pointer}
+.cpick{margin-top:10px;padding:10px 12px;border:1.5px dashed light-dark(#cdbfb2,#4a3d33);border-radius:11px}
+.cph{display:flex;align-items:baseline;gap:8px}.cph b{font-size:15px}.cph small{font-size:13px;font-weight:700;color:var(--ink)}
+.cps{display:block;font-size:12px;color:var(--mute);margin:2px 0 8px}
+.pal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.pal button{aspect-ratio:1;min-height:32px;border-radius:9px;border:2px solid rgba(0,0,0,.12);cursor:pointer;position:relative;padding:0}
+.pal button[aria-checked=true]{outline:3px solid var(--ink);outline-offset:2px}
+.pal button[aria-checked=true]::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:15px;color:var(--ck)}
 .note{font-size:12.5px;color:var(--mute);background:light-dark(#faf5ef,#1b1612);border-radius:8px;padding:10px;margin-top:10px;line-height:1.55}
 .note b{color:var(--ink)}
 details summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:16px}
@@ -168,8 +172,9 @@ details[open]>summary.main{box-shadow:none;transform:translateY(2px)}
   <details id="edit">
     <summary class="main"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>번호 · 이름 · 색깔 바꾸기</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="cpick">
-      <label for="ccol"><b>내 색깔 만들기</b><small>원하는 배경색을 고르면 배경색에 ‘내 색’으로 들어가요</small></label>
-      <input type="color" id="ccol" value="#7b2cbf" aria-label="내 색깔 고르기">
+      <div class="cph"><b>내 색깔 고르기</b><small id="cname"></small></div>
+      <small class="cps">고르면 배경색 줄의 ‘내 색’으로 들어가요</small>
+      <div class="pal" id="pal" role="radiogroup" aria-label="내 색깔"></div>
     </div>
     <p class="sub" style="margin:10px 0 4px">번호 / 줄임 이름(크게) / 전체 이름(작게). 길면 글씨가 자동으로 작아져요.</p>
     <div id="names"></div>
@@ -244,6 +249,8 @@ if(!Array.isArray(S.names)||S.names.length!==CAKES.length)S.names=ORIG();
 const NM=i=>S.names[i]||ORIG()[i];
 function hex2rgb(h){h=String(h||"").replace("#","");if(!/^[0-9a-f]{6}$/i.test(h))h="7b2cbf";return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
 const mixc=(a,b,t)=>"#"+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,"0")).join("");
+const PAL=[["보라","#7b2cbf"],["연보라","#b79ced"],["핑크","#e0428a"],["연핑크","#f8c8dc"],["주황","#ff8c00"],["살구","#ffc9a3"],["하늘","#8fd3f4"],["민트","#7fd8be"],
+ ["연두","#a8d672"],["청록","#0f7c7c"],["네이비","#1f2a5a"],["와인","#7a1530"],["갈색","#7a4a2a"],["베이지","#e9dcc5"],["골드","#c9a227"],["회색","#8a8f98"]];
 function applyCustom(){const c=hex2rgb(S.custom);const lum=(.2126*c[0]+.7152*c[1]+.0722*c[2])/255;const light=lum>.6;
   const W=[255,255,255],K=[0,0,0],hex=mixc(c,c,0);
   const v=light?{lb:hex,li:mixc(c,K,.78),ls:mixc(c,K,.6),la:mixc(c,K,.55),lf:mixc(c,K,.45),pb:mixc(c,W,.6),leaf:"#1f7a45",berry:"#c8102e",snow:"rgba(0,0,0,.08)"}
@@ -352,10 +359,15 @@ $("zfit").addEventListener("click",()=>{S.zoom=1;fit();const st=$("stage");st.sc
 {const st=$("stage");
  st.addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();setZoom((+S.zoom||1)*Math.exp(-e.deltaY*.0025),e.clientX,e.clientY)},{passive:false});}
 const nums=["start","top","left","gx","gy","inset"];
-function fill(){try{$("ccol").value=mixc(hex2rgb(S.custom),[0,0,0],0)}catch(e){}$("msg").value=S.msg==null?"Merry Christmas":S.msg;nums.forEach(k=>$(k).value=S[k]);$("guides").checked=S.guides;$("noimg").checked=!S.noimg}
+function fill(){$("msg").value=S.msg==null?"Merry Christmas":S.msg;nums.forEach(k=>$(k).value=S[k]);$("guides").checked=S.guides;$("noimg").checked=!S.noimg}
 nums.forEach(k=>$(k).addEventListener("input",()=>{const v=parseFloat($(k).value);if(!isNaN(v)){S[k]=v;render()}}));
 $("msg").addEventListener("input",()=>{S.msg=$("msg").value;render()});
-$("ccol").addEventListener("input",()=>{S.custom=$("ccol").value;applyCustom();
+function pal(){const cur=String(S.custom||"").toLowerCase();
+  $("pal").innerHTML=PAL.map(([n,h])=>{const c=hex2rgb(h),l=(.2126*c[0]+.7152*c[1]+.0722*c[2])/255;
+    return `<button type="button" role="radio" data-h="${h}" title="${n}" aria-label="${n}" aria-checked="${cur===h}" style="background:${h};--ck:${l>.6?"#222":"#fff"}"></button>`}).join("");
+  const f=PAL.find(p=>p[1]===cur);$("cname").textContent=f?"· "+f[0]:""}
+pal();
+$("pal").addEventListener("click",e=>{const b=e.target.closest("button[data-h]");if(!b)return;S.custom=b.dataset.h;applyCustom();pal();
   if(S.theme!=="custom"){S.theme="custom";for(const x of $("sw").children)x.setAttribute("aria-pressed",x.dataset.t==="custom");list()}render()});
 $("noimg").addEventListener("change",()=>{S.noimg=!$("noimg").checked;render()});
 $("guides").addEventListener("change",()=>{S.guides=$("guides").checked;render()});
