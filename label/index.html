@@ -120,6 +120,12 @@ label.f{font-size:12px;color:var(--mute);display:block}
 .nrow{display:grid;grid-template-columns:30px 46px 88px minmax(0,1fr);gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
 .nrow img{width:30px;height:30px;object-fit:contain;border-radius:6px;background:#c4161c}
 .nrow input{padding:6px 7px;font-size:16px}
+.offi{display:flex;gap:10px;align-items:center;border-radius:12px;padding:10px 12px;margin:2px 0 4px;font-size:13px;line-height:1.4}
+.offi .ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:16px}
+.offi b{display:block;font-size:14.5px}
+.offi.ok{background:light-dark(#e8f5ec,#12301f);border:2px solid #1d6b40;color:light-dark(#11452a,#cfeedd)}.offi.ok .ic{background:#1d6b40}
+.offi.cu{background:light-dark(#fff6e0,#3a2a0c);border:2px solid #d69a1a;color:light-dark(#5a3b00,#ffe2a6)}.offi.cu .ic{background:#d69a1a}
+.offi button{margin-left:auto;flex:none;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid #d69a1a;background:#fff;color:#5a3b00;font-weight:800;font-size:12.5px;cursor:pointer}
 .note{font-size:12.5px;color:var(--mute);background:light-dark(#faf5ef,#1b1612);border-radius:8px;padding:10px;margin-top:10px;line-height:1.55}
 .note b{color:var(--ink)}
 details summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:16px}
@@ -147,6 +153,7 @@ details[open]>summary.main{box-shadow:none;transform:translateY(2px)}
 <aside class="ui">
   <h1>케이크 구분 라벨</h1>
   <p class="sub" id="subt"></p>
+  <div class="offi" id="offi" role="status"></div>
 
   <details id="edit">
     <summary class="main"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>번호 · 이름 바꾸기</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -194,7 +201,7 @@ details[open]>summary.main{box-shadow:none;transform:translateY(2px)}
       <div><label class="f">세로 칸 간격</label><input type="number" step=".1" id="gy"></div>
       <div><label class="f">칸 안쪽 흰 테두리</label><input type="number" step=".1" min="0" max="3" id="inset"></div>
     </div>
-    <button class="btn" id="reset" style="margin-top:8px">기본값으로</button>
+    <button class="btn" id="reset" style="margin-top:8px">폼텍 공식값으로</button>
   </details>
   <label class="chk"><input type="checkbox" id="guides" checked> 미리보기에 칸 선 보기 (인쇄 안 됨)</label>
 
@@ -268,6 +275,11 @@ function render(){
   $("zoom").innerHTML=h;
   shrinkFoot();
   $("subt").textContent=Z.name;$("start").max=N;
+  {const o=$("offi"),f=v=>String(+(+v).toFixed(2));const off=+S.top===Z.top&&+S.left===Z.left&&+S.gx===Z.gx&&+S.gy===Z.gy;
+   const spec=`위 ${f(Z.top)}mm · 왼쪽 ${f(Z.left)}mm · 칸 간격 ${f(Z.gx)}mm`;
+   o.className="offi "+(off?"ok":"cu");
+   o.innerHTML=off?`<span class="ic">✓</span><span><b>폼텍 공식 규격 적용됨</b>${spec} (폼텍 홈페이지 기준)</span>`
+     :`<span class="ic">!</span><span><b>직접 조정한 위치로 인쇄</b>공식: ${spec}</span><button type="button" id="offreset">공식값으로</button>`;}
   for(const b of $("seg").children)b.setAttribute("aria-pressed",b.dataset.z===S.size);
   const per=S.mix?THEMES.map(([t])=>[t,S.mq[t].reduce((a,b)=>a+b,0)]).filter(x=>x[1]):[];
   $("count").textContent=(per.length?per.map(([t,n])=>`${TN[t]} ${n}`).join(" · ")+" → ":"")+`라벨 ${seq.length}장 · A4 ${pages}장`+(st?` (앞 ${st}칸 비움)`:"");
@@ -320,6 +332,7 @@ nums.forEach(k=>$(k).addEventListener("input",()=>{const v=parseFloat($(k).value
 $("msg").addEventListener("input",()=>{S.msg=$("msg").value;render()});
 $("noimg").addEventListener("change",()=>{S.noimg=$("noimg").checked;render()});
 $("guides").addEventListener("change",()=>{S.guides=$("guides").checked;render()});
+$("offi").addEventListener("click",e=>{if(e.target.id==="offreset")$("reset").click()});
 $("reset").addEventListener("click",()=>{const Z=SIZES[S.size]||SIZES.L;S.top=Z.top;S.left=Z.left;S.gx=Z.gx;S.gy=Z.gy;S.inset=DEF.inset;fill();render()});
 const CK=["top","left","gx","gy"];
 function setSize(z){if(!SIZES[z]||z===S.size)return;S.cal=S.cal||{};
