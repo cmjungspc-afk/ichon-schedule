@@ -113,6 +113,16 @@ svg .ax{fill:var(--mute);font-size:11px}
 svg .grid{stroke:var(--line);stroke-width:1}
 svg .hit{fill:transparent;cursor:default}
 svg g.row:hover .hit{fill:light-dark(rgba(0,0,0,.04),rgba(255,255,255,.05))}
+small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:0 4px;font-weight:500}
+.mbox.wide{max-width:560px;max-height:88vh;overflow:auto}
+.ht{width:100%;min-width:0;border-collapse:collapse;font-size:13.5px;margin:6px 0 4px}
+.ht th,.ht td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.ht th{color:var(--mute);font-weight:500;background:none;position:static}
+.ht td:first-child,.ht th:first-child{text-align:left}
+.ht .up{color:var(--on);font-weight:700}.ht .dn{color:var(--red2);font-weight:700}
+.unk{background:light-dark(#fff8e1,#2c2616);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}
+.unk select{font:inherit;padding:3px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);max-width:100%}
+.warn{color:var(--red2);font-weight:700;font-size:13px;margin:6px 0}
 .tip{position:fixed;pointer-events:none;background:#16181d;color:#eef;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:60;display:none;min-width:150px}
 .tip b{display:block;font-size:13.5px;margin-bottom:2px}
 .tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
@@ -151,6 +161,7 @@ svg g.row:hover .hit{fill:light-dark(rgba(0,0,0,.04),rgba(255,255,255,.05))}
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
+   <button class="btn" id="hoBtn" type="button" title="해피오더 주문내역 엑셀로 온라인 수량 갱신">📥 해피오더 올리기</button><input type="file" id="hoFile" accept=".xlsx,.xls,.csv" hidden>
    <button class="btn" id="editBtn" type="button">✏️ 입력하기</button>
   </div>
  </div>
@@ -165,7 +176,7 @@ svg g.row:hover .hit{fill:light-dark(rgba(0,0,0,.04),rgba(255,255,255,.05))}
    <span class="hint" id="upd"></span>
   </div>
   <div class="editbar">
-   <b>입력 모드</b><span>온라인·오프라인은 −/+ 로 1개씩, 숫자 칸은 직접 고치면 바로 저장돼요. 다른 직원 화면에도 바로 반영돼요.</span>
+   <b>입력 모드</b><span>온라인 수량은 「📥 해피오더 올리기」로 자동 반영돼요. 오프라인은 −/+ 로 1개씩, 숫자 칸은 직접 고치면 바로 저장되고 다른 직원 화면에도 바로 보여요.</span>
   </div>
   <div class="tw"><table id="tbl">
    <thead><tr>
@@ -184,7 +195,7 @@ svg g.row:hover .hit{fill:light-dark(rgba(0,0,0,.04),rgba(255,255,255,.05))}
    <div id="chart"></div>
   </div>
  </section>
- <p class="foot">예약 합계 = 온라인 + 오프라인 · 잔여 = 총수량 − 예약 합계 · 소진율 = 예약 합계 ÷ 총수량 (60% 이상 인기) · 현장판매 = 잔여 − 3차 오픈 − 보험용</p>
+ <p class="foot">온라인 = 해피오더 주문내역 엑셀 집계(취소완료 제외, 전 채널) · 예약 합계 = 온라인 + 오프라인 · 잔여 = 총수량 − 예약 합계 · 소진율 = 예약 합계 ÷ 총수량 (60% 이상 인기) · 현장판매 = 잔여 − 3차 오픈 − 보험용</p>
 </main>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast"></div>
@@ -253,7 +264,7 @@ function renderTable(R,T){
   '<td class="nm"><span class="vw">'+esc(r.n)+'</span>'+inp(r.id,'n',r.n,'nmi')+'</td>'+
   '<td class="num"><span class="vw">'+fmt(r.price)+'원</span>'+inp(r.id,'price',r.price,'w')+'</td>'+
   '<td class="num"><span class="vw">'+fmt(r.total)+'</span>'+inp(r.id,'total',r.total)+'</td>'+
-  '<td class="num">'+stp(r,'on')+'</td>'+
+  '<td class="num">'+fmt(r.on)+'<small class="ed auto">해피오더</small></td>'+
   '<td class="num">'+stp(r,'off')+'</td>'+
   '<td class="num sum">'+fmt(r.sum)+'</td>'+
   '<td class="num rem">'+fmt(r.rem)+'</td>'+
@@ -300,7 +311,9 @@ function renderChart(R){
 document.addEventListener('touchstart',e=>{if(!e.target.closest('#chart'))$('#tip').style.display='none'},{passive:true});
 
 function render(){const R=rows(),T=totals(R);renderKPI(R,T);renderTable(R,T);renderChart(R);
- const u=UPD?new Date(UPD):null;$('#upd').textContent=FROM==='seed'?'엑셀 기준 첫 값이에요':(u?'마지막 수정 '+(u.getMonth()+1)+'/'+u.getDate()+' '+String(u.getHours()).padStart(2,'0')+':'+String(u.getMinutes()).padStart(2,'0'):'')}
+ const u=UPD?new Date(UPD):null,hh=v=>String(v).padStart(2,'0');let t=FROM==='seed'?'엑셀 기준 첫 값이에요':(u?'마지막 수정 '+(u.getMonth()+1)+'/'+u.getDate()+' '+hh(u.getHours())+':'+hh(u.getMinutes()):'');
+ const ho=D.ho;if(ho&&ho.stamp){const m=String(ho.stamp);t='해피오더 '+(+m.slice(4,6))+'/'+(+m.slice(6,8))+' '+m.slice(8,10)+':'+m.slice(10,12)+' 파일 반영 (주문 '+fmt(ho.orders)+'건, 취소 '+fmt(ho.cancels)+'건 제외) · '+t}
+ $('#upd').textContent=t}
 let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>renderChart(rows()),120)});
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200)}
@@ -309,7 +322,7 @@ function sync(state,text){$('#dot').className='dot '+state;$('#syncT').textConte
 // ---------- Firebase ----------
 try{firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();AUTH=firebase.auth();docRef=DB.doc(DOC)}catch(e){sync('bad','오프라인')}
 if(docRef){
- docRef.onSnapshot(sn=>{EXISTS=sn.exists;if(sn.exists){const d=sn.data()||{};D={items:d.items||{},prev:d.prev||{on:0,off:0},note:d.note||''};FROM='live';UPD=d.updatedAt&&d.updatedAt.toMillis?d.updatedAt.toMillis():UPD;try{localStorage.setItem(CACHE,JSON.stringify(D))}catch(e){}}
+ docRef.onSnapshot(sn=>{EXISTS=sn.exists;if(sn.exists){const d=sn.data()||{};D={items:d.items||{},prev:d.prev||{on:0,off:0},note:d.note||'',alias:d.alias||{},ho:d.ho||null};FROM='live';UPD=d.updatedAt&&d.updatedAt.toMillis?d.updatedAt.toMillis():UPD;try{localStorage.setItem(CACHE,JSON.stringify(D))}catch(e){}}
   sync(sn.metadata.fromCache?'warn':'ok',sn.metadata.fromCache?'저장된 화면':'실시간 공유 중');render()},
   e=>{sync('bad','연결 안 됨');console.warn(e)});
  AUTH.onAuthStateChanged(u=>{USER=u&&u.email===ADMIN_EMAIL?u:null;if(!USER&&EDIT)setEdit(false)});
@@ -339,7 +352,7 @@ function setEdit(on){EDIT=on;document.body.classList.toggle('edit',on);$('#noteE
 $('#editBtn').addEventListener('click',()=>{if(EDIT){setEdit(false);return}if(USER){setEdit(true);return}login()});
 
 let fails=0,until=0;
-function login(){
+function login(after){
  if(!AUTH){toast('인터넷 연결 후 다시 시도해 주세요');return}
  const m=document.createElement('div');m.className='modal';
  m.innerHTML='<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="lt"><h3 id="lt">관리자 비밀번호</h3><p>스케쥴봇과 같은 관리자 비밀번호로 입력할 수 있어요. 보기는 누구나 가능해요.</p><input type="password" id="pw" inputmode="numeric" autocomplete="current-password" aria-label="비밀번호"><div class="err" id="pe"></div><div class="mrow"><button type="button" id="pc">취소</button><button type="button" class="p" id="po">확인</button></div></div>';
@@ -347,12 +360,63 @@ function login(){
  const close=()=>m.remove();
  const go=async()=>{const v=pw.value.trim();if(!v)return;if(Date.now()<until){pe.textContent='잠시 후 다시 시도해 주세요';return}
   pe.textContent='확인하는 중…';
-  try{await AUTH.signInWithEmailAndPassword(ADMIN_EMAIL,'ichon-'+v);fails=0;close();setEdit(true);toast('입력 모드예요')}
+  try{await AUTH.signInWithEmailAndPassword(ADMIN_EMAIL,'ichon-'+v);USER=AUTH.currentUser;fails=0;close();if(after)after();else{setEdit(true);toast('입력 모드예요')}}
   catch(e){if(e&&e.code==='auth/network-request-failed'){pe.textContent='인터넷 연결을 확인해 주세요';return}
    fails++;if(fails>=5){until=Date.now()+30000;fails=0}pe.textContent='비밀번호가 맞지 않아요';pw.select()}};
  m.querySelector('#po').onclick=go;m.querySelector('#pc').onclick=close;
  pw.addEventListener('keydown',e=>{if(e.key==='Enter')go();if(e.key==='Escape')close()});
  m.addEventListener('click',e=>{if(e.target===m)close()});
+}
+
+// ---------- 해피오더 주문내역 → 온라인 수량 ----------
+// 파일은 이 기기 안에서만 읽어요. 저장하는 건 품목별 수량과 파일 시각뿐 (이름·연락처는 올리지 않아요)
+const HO_DEFAULT={'홀리데이스트로베리트리':'i01','겨울회전목마':'i02','겨울초대장':'i03','스노우폴라베어':'i04','스노우맨트리라이트':'i05','쇼콜라트리':'i06','JOY초코생크림':'i07','JOY화이트생크림':'i08','화이트윈터리스':'i09','말차윈터리스':'i10','베리윈터가든':'i11','스트로베리타르트':'i12','홀리데이스트로베리타르트':'i12'};
+const hoKey=s=>String(s||'').replace(/^\s*(\[[^\]]*\]\s*)+/,'').replace(/\s+/g,'').replace(/케이크$/,'').toUpperCase();
+let xlsxP=null;
+function loadXLSX(){if(window.XLSX)return Promise.resolve();if(!xlsxP)xlsxP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cmjungspc-afk.github.io/ichon-pl/xlsx.full.min.js';sc.onload=()=>res();sc.onerror=()=>{xlsxP=null;rej(new Error('엑셀 읽기 도구를 불러오지 못했어요. 인터넷을 확인해 주세요'))};document.head.appendChild(sc)});return xlsxP}
+$('#hoBtn').addEventListener('click',()=>{const pick=()=>{$('#hoFile').value='';$('#hoFile').click()};if(USER)pick();else login(pick)});
+$('#hoFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+ try{toast('파일을 읽는 중…');await loadXLSX();
+  const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];
+  const A=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
+  const hi=A.findIndex((r,i)=>i<15&&r.indexOf('주문상품')>=0&&r.indexOf('주문수량')>=0);
+  if(hi<0)throw new Error('해피오더 주문내역 파일이 아니에요 (주문상품·주문수량 칸이 없어요)');
+  const H=A[hi].map(x=>String(x).trim()),cP=H.indexOf('주문상품'),cQ=H.indexOf('주문수량'),cS=H.indexOf('주문상태'),cD=H.indexOf('배달/픽업요청일');
+  const rows=[];let cancels=0,cq=0;const days={};
+  A.slice(hi+1).forEach(r=>{const p=String(r[cP]||'').trim();if(!p)return;const q=N(r[cQ]);
+   if(cS>=0&&/취소/.test(String(r[cS]))){cancels++;cq+=q;return}
+   rows.push({p,k:hoKey(p),q});if(cD>=0&&r[cD])days[String(r[cD]).slice(0,10)]=1});
+  const m=f.name.match(/(20\d{12})/);
+  hoPreview({rows,cancels,cq,file:f.name,stamp:m?m[1]:'',days:Object.keys(days).sort()});
+ }catch(err){console.warn(err);toast(err.message||'파일을 읽지 못했어요')}});
+
+function hoPreview(P){
+ $('#toast').classList.remove('show');
+ const alias=Object.assign({},D.alias||{});
+ const m=document.createElement('div');m.className='modal';document.body.appendChild(m);
+ const ids=rows().map(r=>[r.id,r.n]);
+ function calc(){const cnt={},unk={};let orders=0,q=0;P.rows.forEach(r=>{const id=alias[r.k]||HO_DEFAULT[r.k];if(id==='-')return;if(id&&D.items[id]){cnt[id]=(cnt[id]||0)+r.q;orders++;q+=r.q}else{(unk[r.k]=unk[r.k]||{name:r.p,q:0}).q+=r.q}});return{cnt,unk,orders,q}}
+ function draw(){const C=calc(),R=rows();let tot0=0,tot1=0;
+  const old=D.ho&&D.ho.stamp&&P.stamp&&P.stamp<D.ho.stamp;
+  m.innerHTML='<div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="hot"><h3 id="hot">해피오더 → 온라인 수량 반영</h3><p>'+esc(P.file)+'<br>주문 '+fmt(C.orders)+'건 · '+fmt(C.q)+'개 집계, 취소완료 '+fmt(P.cancels)+'건('+fmt(P.cq)+'개) 제외'+(P.days.length?' · 픽업 '+P.days[0].slice(5)+'~'+P.days[P.days.length-1].slice(5):'')+'</p>'+
+   (old?'<div class="warn">⚠ 지난번에 반영한 파일보다 예전 파일이에요. 그래도 반영할까요?</div>':'')+
+   (Object.keys(C.unk).length?'<div class="unk"><b>어느 품목인지 모르는 상품이 있어요.</b> 골라 주시면 다음부터 자동으로 맞춰요.'+Object.keys(C.unk).map(k=>'<div style="margin-top:6px">'+esc(C.unk[k].name)+' <b>'+fmt(C.unk[k].q)+'개</b> → <select data-k="'+esc(k)+'"><option value="">선택…</option>'+ids.map(x=>'<option value="'+x[0]+'">'+esc(x[1])+'</option>').join('')+'<option value="-">케이크 아님(빼기)</option></select></div>').join('')+'</div>':'')+
+   '<table class="ht"><thead><tr><th>제품명</th><th>지금</th><th>파일</th><th>차이</th></tr></thead><tbody>'+
+   R.map(r=>{const v=C.cnt[r.id]||0,d=v-r.on;tot0+=r.on;tot1+=v;return'<tr><td>'+esc(r.n)+'</td><td class="num">'+fmt(r.on)+'</td><td class="num"><b>'+fmt(v)+'</b></td><td class="num '+(d>0?'up':d<0?'dn':'')+'">'+(d>0?'+':'')+(d?fmt(d):'–')+'</td></tr>'}).join('')+
+   '<tr><td><b>합계</b></td><td class="num">'+fmt(tot0)+'</td><td class="num"><b>'+fmt(tot1)+'</b></td><td class="num">'+(tot1-tot0>0?'+':'')+fmt(tot1-tot0)+'</td></tr></tbody></table>'+
+   '<p style="margin:6px 0 0">오프라인·3차 오픈수량·보험용은 그대로 두고 <b>온라인 수량만</b> 바꿔요. 이름·연락처는 저장하지 않아요.</p>'+
+   '<div class="mrow"><button type="button" id="hc">취소</button><button type="button" class="p" id="ha">반영하기</button></div></div>';
+  m.querySelectorAll('select[data-k]').forEach(sel=>sel.onchange=()=>{if(sel.value)alias[sel.dataset.k]=sel.value;else delete alias[sel.dataset.k];draw()});
+  m.querySelector('#hc').onclick=()=>m.remove();
+  m.querySelector('#ha').onclick=async()=>{const C2=calc();if(Object.keys(C2.unk).length&&!confirm('품목을 고르지 않은 상품은 빼고 반영할까요?'))return;
+   const up={alias,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),ho:{at:firebase.firestore.FieldValue.serverTimestamp(),stamp:P.stamp,file:P.file.slice(0,120),orders:C2.orders,cancels:P.cancels,qty:C2.q}};
+   Object.keys(D.items).forEach(id=>{up['items.'+id+'.on']=C2.cnt[id]||0});
+   m.querySelector('#ha').disabled=true;
+   try{if(!docRef||!USER)throw{code:'permission-denied'};await ensureDoc();await docRef.update(up);
+    Object.keys(D.items).forEach(id=>D.items[id].on=C2.cnt[id]||0);D.alias=alias;D.ho={stamp:P.stamp,orders:C2.orders,cancels:P.cancels};render();m.remove();toast('온라인 수량을 반영했어요 ('+fmt(C2.q)+'개)')}
+   catch(e){console.warn(e);m.querySelector('#ha').disabled=false;toast(e&&e.code==='permission-denied'?'수정 권한이 없어요. 다시 로그인해 주세요':'저장하지 못했어요. 인터넷을 확인해 주세요')}};
+ }
+ draw();m.addEventListener('click',e=>{if(e.target===m)m.remove()});
 }
 
 render();
