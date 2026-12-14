@@ -3339,8 +3339,21 @@ html body .hwb i{font-style:normal;width:20px;height:20px;border-radius:50%;disp
 #howx .g th.cur{background:var(--hk);color:#10231a}
 #howx .why{min-height:20px;margin:6px 0 0;font-size:11.5px;color:#ff9c93;font-weight:600}
 #howx .sum{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+#howx .hx.late #hwin,#howx .hx.late #hwrule,#howx .hx.late .why,#howx .hx.late #hwfin{display:none}
+#howx .hx.late .g td{height:30px;font-size:9.5px;line-height:1.25}
+#howx .shx{margin-top:9px}#howx .shx[hidden]{display:none}
+#howx .shx h6{margin:0 0 4px;font:800 11.5px/1.3 inherit;font-family:inherit;color:#fff;display:flex;justify-content:space-between;align-items:center}
+#howx .shx h6 small{font-size:10px;font-weight:600;color:#9fb0c8}
+#howx .sh td,#howx .sh th{font-size:9.5px;padding:3px 1px;height:21px}
+#howx .sh td.y{background:#4a4410;color:#fff39a}#howx .sh td.y.in{background:#ffe600;color:#111;font-weight:700}
+#howx .sh td.fx{background:#12261d;color:#8fd9a0;font-weight:800}#howx .sh td.off{color:#7f8ba0}
+#howx .sh td.bl{background:#12284a;color:#a9cdff}#howx .sh td.bl.in{background:#1f5fbf;color:#fff;font-weight:700}
+#howx .sh td.cp{box-shadow:inset 0 0 0 2px #fff}
+#howx .sh td.l{background:#1c2536;font-weight:700}
+#howx .blk{opacity:0;transform:translateY(8px);transition:all .4s;margin-bottom:9px}#howx .blk.in{opacity:1;transform:none}
+#howx .paste{margin-top:6px;padding:7px 10px;border-radius:10px;background:#12284a;border:1px solid #2f5fa8;color:#cfe2ff;font-size:11.5px;font-weight:700;opacity:0;transition:opacity .4s}#howx .paste.in{opacity:1}
 #howx .sum span{padding:3px 7px;border-radius:7px;background:#1c2536;font-size:10.5px;color:#cfd8e6}#howx .sum span b{color:var(--hk);font-family:inherit}
-html body .hwb.hwabs{position:absolute;top:-13px;right:8px;z-index:6}</style><div class="hx" role="dialog" aria-label="작동기재"><div class="hxh"><b><small>HOW IT WORKS</small>스케쥴이 자동으로 만들어지는 과정</b><button type="button" id="hwre">↻ 다시 보기</button><button type="button" id="hwx">✕ 닫기</button></div><div class="dots" id="hwdots"><i></i><i></i><i></i><i></i><i></i></div><p class="cap" id="hwcap"></p><div class="chips" id="hwin"><span>기간 12/16~12/31</span><span>직원 7명</span><span>오전 2 · 중간 1 · 마감 2</span><span>조장 ★ 3명</span><span>신청 휴무</span></div>
+html body .hwb.hwabs{position:absolute;top:-13px;right:8px;z-index:6}</style><div class="hx" role="dialog" aria-label="작동기재"><div class="hxh"><b><small>HOW IT WORKS</small>스케쥴 → 52시간 시트 → SPC 2.0</b><button type="button" id="hwre">↻ 다시 보기</button><button type="button" id="hwx">✕ 닫기</button></div><div class="dots" id="hwdots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="cap" id="hwcap"></p><div class="chips" id="hwin"><span>기간 12/16~12/31</span><span>직원 7명</span><span>오전 2 · 중간 1 · 마감 2</span><span>조장 ★ 3명</span><span>신청 휴무</span></div>
 <div class="chips" id="hwrule"><span>주 1회 휴무</span><span>클로픈 금지</span><span>52시간 준수</span><span>조마다 조장 1명 이상</span><span>휴무 수 고르게</span></div>
 <table class="g" id="hwg"><colgroup><col style="width:15%"><col><col><col><col><col></colgroup>
 <tr><th></th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr>
@@ -3350,7 +3363,10 @@ html body .hwb.hwabs{position:absolute;top:-13px;right:8px;z-index:6}</style><di
 <tr class="c"><td class="l">마감조</td><td></td><td></td><td></td><td></td><td></td></tr></table>
 <p class="why" id="hwwhy"></p>
 <div class="fin" id="hwfin"><div class="okb">✓ 규칙 점검 통과 · 모든 직원 화면에 바로 반영</div><div class="sum" id="hwsum"></div></div>
-<p class="note">예시 이름·날짜예요. 실제로는 반월(1~15일 / 16~말일) 전체를 같은 방식으로 채워요.</p></div><script>(function(){const X=document.getElementById('howx'),q=id=>document.getElementById(id),qa=s=>[...X.querySelectorAll(s)];let run=0;
+<div class="shx" id="hwsh" hidden>
+<div class="blk" id="hwb52"><h6>⏱️ 52시간 시트<small>노란 칸만 값 · 나머지는 엑셀 함수</small></h6><table class="sh" id="hw52"></table></div>
+<div class="blk" id="hwbsp"><h6>🟦 SPC IN 2.0 시트<small>직원마다 파란 3줄</small></h6><table class="sh" id="hwsp"></table><div class="paste" id="hwpaste">📋 파란 3줄 복사 → SPC IN 2.0에 붙여넣기 끝!</div></div></div>
+<p class="note">예시 이름·날짜·시간이에요. 실제로는 반월(1~15일 / 16~말일) 전체를 같은 방식으로 채워요.</p></div><script>(function(){const X=document.getElementById('howx'),q=id=>document.getElementById(id),qa=s=>[...X.querySelectorAll(s)];let run=0;
 const sl=(ms,r)=>new Promise((ok,no)=>setTimeout(()=>r===run?ok():no('stop'),ms));
 const cap=(i,t,s)=>{q('hwcap').innerHTML=t+(s?'<small>'+s+'</small>':'');[...q('hwdots').children].forEach((d,k)=>d.classList.toggle('on',k<=i))};
 const pop=e=>{e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')};
@@ -3362,7 +3378,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const D=[{f:['하윤','예린*'],o:['민지★','도윤'],m:['건우'],c:['서준★','지우']},{f:['서준','지우'],o:['하윤★','예린'],m:['도윤'],c:['민지★','건우']},{f:['민지','건우'],o:['서준★','지우'],m:['예린'],c:['하윤★','도윤']},{f:['하윤','도윤'],o:['민지★','건우'],m:['지우'],c:['서준★','예린']},{f:['서준','예린'],o:['하윤★','도윤'],m:['건우'],c:['민지★','지우']}];
 const cell=(k,d)=>q('hwg').querySelector('tr.'+k).children[d+1],th=d=>q('hwg').rows[0].cells[d+1];
 function put(k,d,name,cls){const s=document.createElement('s');s.textContent=name.replace('*','');if(cls)s.className=cls;else if(/★/.test(name))s.className='ld';cell(k,d).appendChild(s);requestAnimationFrame(()=>s.classList.add('in'));return s}
-function reset(){qa('.g td:not(.l)').forEach(t=>{t.innerHTML='';t.className=''});qa('.g th').forEach(t=>t.className='');qa('.chips span').forEach(s=>s.className='');q('hwwhy').textContent='';q('hwfin').classList.remove('in');q('hwsum').innerHTML=''}
+function reset(){qa('.g td:not(.l)').forEach(t=>{t.innerHTML='';t.className=''});qa('.g th').forEach(t=>t.className='');qa('.chips span').forEach(s=>s.className='');q('hwwhy').textContent='';q('hwfin').classList.remove('in');q('hwsum').innerHTML='';X.querySelector('.hx').classList.remove('late');q('hwsh').hidden=true;['hwb52','hwbsp','hwpaste'].forEach(i=>q(i).classList.remove('in'))}
 async function play(){const r=++run;reset();try{
   cap(0,'① <em>스케쥴 자동생성</em>에서 기간 · 인원 · 조장 · 신청 휴무를 넣어요','한 번 넣어둔 인원·조장은 다음 기간에도 그대로 남아요');
   for(const s of q('hwin').children){await sl(330,r);s.classList.add('on')}await sl(700,r);
@@ -3378,7 +3394,18 @@ async function play(){const r=++run;reset();try{
     await sl(160,r);th(d).className=''}
   await sl(500,r);cap(4,'⑤ <em>규칙 점검</em>을 통과하면 끝! 인원별 합계도 자동으로 맞춰봐요','인원이 모자라면 「지원필요」로 표시하고 해결 방법을 알려줘요');
   const C={};D.forEach(x=>{for(const k of ['o','m','c','f'])for(const n of x[k]){const m=n.replace(/[★*]/g,'');C[m]=C[m]||{o:0,m:0,c:0,f:0};C[m][k]++}});
-  q('hwsum').innerHTML=Object.entries(C).map(([n,c])=>`<span>${n} 오전 <b>${c.o}</b> · 마감 <b>${c.c}</b> · 휴무 <b>${c.f}</b></span>`).join('');q('hwfin').classList.add('in');await sl(5200,r);play()}catch(e){}}
+  q('hwsum').innerHTML=Object.entries(C).map(([n,c])=>`<span>${n} 오전 <b>${c.o}</b> · 마감 <b>${c.c}</b> · 휴무 <b>${c.f}</b></span>`).join('');q('hwfin').classList.add('in');await sl(3600,r);
+  const TM={o:['07:00','16:00'],m:['10:00','19:00'],c:['13:30','22:30']},WD=['월','화','수','목','금'],who=['민지','서준','하윤'],sh=(n,d)=>['o','m','c'].find(k=>D[d][k].some(x=>x.replace(/[★*]/g,'')===n));
+  X.querySelector('.hx').classList.add('late');q('hwsh').hidden=false;
+  q('hw52').innerHTML='<tr><th style="width:13%">이름</th>'+WD.map(w=>'<th>'+w+'</th>').join('')+'<th style="width:14%">월~금</th><th style="width:13%">52h</th></tr>'+who.map(n=>'<tr><td class="l">'+n+'</td>'+WD.map(()=>'<td class="y"></td>').join('')+'<td class="fx"></td><td class="fx"></td></tr>').join('');
+  q('hwsp').innerHTML='<tr><th style="width:19%">민지</th>'+WD.map(w=>'<th>'+w+'</th>').join('')+'</tr>'+['근무/휴무','출근','퇴근'].map(t=>'<tr><td class="l">'+t+'</td>'+WD.map(()=>'<td class="bl"></td>').join('')+'</tr>').join('');
+  cap(5,'⑥ 만든 스케쥴이 <em>52시간 시트</em>로 그대로 넘어가요','출근·퇴근이 노란 칸에 들어가고, 근로시간·연장·야간·주 합계는 엑셀 함수가 계산해요');await sl(300,r);q('hwb52').classList.add('in');await sl(700,r);
+  for(let i=0;i<who.length;i++){const tr=q('hw52').rows[i+1];let h=0;for(let d=0;d<5;d++){const k=sh(who[i],d),c=tr.cells[d+1],t=k?TM[k][0].slice(0,2)+'-'+TM[k][1].slice(0,2):'휴무';if(k)h+=8;else c.classList.add('off');
+      if(i===0&&k)await fly(cell(k,d),c,t,r);else{c.textContent=t;pop(c)}c.classList.add('in');await sl(i?70:120,r)}
+    tr.cells[6].textContent=h+'h';pop(tr.cells[6]);await sl(250,r);tr.cells[7].textContent='✓ 이내';pop(tr.cells[7]);await sl(350,r)}
+  await sl(1600,r);cap(6,'⑦ <em>SPC IN 2.0</em>에 붙일 모양으로도 바로 뽑혀요','직원마다 근무/휴무 · 출근 · 퇴근 3줄 — 휴무는 00:00으로 채워요');q('hwbsp').classList.add('in');await sl(700,r);
+  for(let d=0;d<5;d++){const k=sh('민지',d),v=[k?'근무':'휴무',k?TM[k][0]:'00:00',k?TM[k][1]:'00:00'];for(let j=0;j<3;j++){const c=q('hwsp').rows[j+1].cells[d+1];c.textContent=v[j];c.classList.add('in');pop(c)}await sl(330,r)}
+  await sl(700,r);for(let j=1;j<4;j++)for(let d=1;d<6;d++)q('hwsp').rows[j].cells[d].classList.add('cp');await sl(900,r);q('hwpaste').classList.add('in');await sl(6000,r);play()}catch(e){}}
 })();</script></div><!--/howx-->
 </body>
 </html>
