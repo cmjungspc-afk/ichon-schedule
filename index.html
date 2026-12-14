@@ -550,7 +550,7 @@ function(){if(sk)sk.textContent='🔊 화면을 터치하면 소리와 함께 �
 <section class="card tut" id="tut" hidden><div class="tuth"><b>👋 처음 오셨나요? 3단계면 준비 끝!</b><button type="button" class="tutx" id="tutX">나중에</button></div><ol class="tutl"><li data-s="1"><span class="tutn">1</span><div><b>제목을 설정해 주세요</b><small>맨 위 제목을 눌러 점포 이름으로 바꿔요</small></div><button type="button" class="tgo">하기</button></li><li data-s="2"><span class="tutn">2</span><div><b>직원 정보를 입력해 주세요</b><small>직원 명단에 이름을 넣고 (맨 앞이 점장), 네임카드에 아이콘·생일 등을 채워요</small></div><button type="button" class="tgo">하기</button></li><li data-s="3"><span class="tutn">3</span><div><b>스케쥴을 입력해 주세요</b><small>스케쥴 자동생성으로 만들거나, 표의 칸을 눌러 직접 넣어요</small></div><button type="button" class="tgo">하기</button></li></ol><p class="hint" style="margin:6px 0 0">🔒 각 단계는 관리자 비밀번호가 필요해요. 처음 입력한 번호가 비밀번호가 돼요.</p></section>
 <button type="button" id="insBtn" hidden><img src="icon-192.png" alt=""><span class="it"><b>앱으로 설치하기</b></span><span class="ia">›</span></button>
 
-<div id="attrow"><div class="qk4"><button type="button" class="sbgo attgo attY qkb" aria-expanded="false" id="attBtn"><i class="shn"></i><svg class="xli" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3.5" fill="#1f9d55" stroke="#fff" stroke-width="1.6"/><rect x="5" y="7" width="14" height="10" rx="1" fill="#fff"/><path d="M5 10.3h14M5 13.6h14M9.7 7v10M14.3 7v10" stroke="#1f9d55" stroke-width="1.2"/><rect x="5" y="7" width="14" height="3.3" fill="#c3f0d2"/></svg>52시간 시트<small class="attP"></small></button><button type="button" class="sbgo attgo qkb" aria-expanded="false" id="attBtn2"><i class="shn"></i><svg class="xli" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3.5" fill="#1f9d55" stroke="#fff" stroke-width="1.6"/><rect x="5" y="7" width="14" height="10" rx="1" fill="#fff"/><path d="M5 10.3h14M5 13.6h14M9.7 7v10M14.3 7v10" stroke="#1f9d55" stroke-width="1.2"/><rect x="5" y="7" width="14" height="3.3" fill="#c3f0d2"/></svg>SPC IN 2.0<small class="attP"></small></button></div>
+<div id="attrow"><div class="qk4"><button type="button" class="sbgo attgo attY qkb" aria-expanded="false" id="attBtn"><i class="shn"></i><svg class="xli" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3.5" fill="#1f9d55" stroke="#fff" stroke-width="1.6"/><rect x="5" y="7" width="14" height="10" rx="1" fill="#fff"/><path d="M5 10.3h14M5 13.6h14M9.7 7v10M14.3 7v10" stroke="#1f9d55" stroke-width="1.2"/><rect x="5" y="7" width="14" height="3.3" fill="#c3f0d2"/></svg>52시간 시트<small class="attP"></small></button><button type="button" class="sbgo attgo qkb" aria-expanded="false" id="attBtn2"><i class="shn"></i><svg class="xli" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3.5" fill="#1f9d55" stroke="#fff" stroke-width="1.6"/><rect x="5" y="7" width="14" height="10" rx="1" fill="#fff"/><path d="M5 10.3h14M5 13.6h14M9.7 7v10M14.3 7v10" stroke="#1f9d55" stroke-width="1.2"/><rect x="5" y="7" width="14" height="3.3" fill="#c3f0d2"/></svg>SPC IN 2.0<small class="attP"></small></button><button type="button" class="sbgo attgo qkb" id="a2Btn" style="grid-column:1/-1"><span class="qki">⚡</span>52시간 2.0 <small>슈루룩 취합·검증</small></button></div>
   <div class="qkd" id="qkAtt" hidden><p class="hint" id="attHint"><b style="color:#b08900">🟨 52시간 시트</b> · 회사 출근부와 같은 모양의 엑셀(<b>①근무표 · ②종합장</b>)이 통째로 나와요. 급여 기준 <b>16일 ~ 다음 달 15일</b>(16일이 주 중간이면 그 주 월요일부터). 노란 출근·퇴근 칸만 값이고 <b>근로시간 · 연장 · 야간 · 휴무일수(COUNTIF) · 52시간 초과 · 종합장 합계는 전부 엑셀 함수</b>라 칸을 고치면 자동 계산돼요. <b>사번</b>은 이름 카드에, <b>직급·직책</b>은 카드의 직급 선택에서 가져와요 (TM은 제외, 특이사항 · 퇴사일은 비워 둬요).</p><button type="button" class="qkgo" id="attGo">⬇️ 52시간 시트(①근무표·②종합장) 다운받기</button></div>
   <div class="qkd" id="qkAtt2" hidden><p class="hint" id="attHint2"><b style="color:#1c7ed6">🟦 SPC IN 2.0</b> · 항상 <b>16일 ~ 다음 달 15일</b>(16일이 있는 주 월요일부터) 빈 열 없이 이어져요. 직원마다 <b>근무/휴무 · 출근 · 퇴근</b> 파란 3줄(휴무는 00:00, 스케쥴 없는 날은 미정) 아래에 <b>하루 근무시간</b>(휴게 제외), <b>주별 합계(52시간 검증)</b>, 오른쪽에 <b>총휴무 · 총근무</b>가 나와요. 파란 3줄을 <b>16일 칸부터</b> 드래그해서 SPC IN 2.0에 붙여넣으세요. 받은 파일 왼쪽 위에도 방법이 적혀 있어요.</p><button type="button" class="qkgo" id="attGo2">⬇️ SPC IN 2.0 엑셀 다운받기</button></div>
 </div>
@@ -2866,7 +2866,81 @@ function gpSet(){const y=+$('#gy').value;if(!y)return;$('#year').value=y;$('#mon
 $('#genBtn').addEventListener('click',()=>{const b=$('#genBody'),o=b.hidden;if(o)gpSync();b.hidden=!o;b.classList.toggle('gpop',o);document.body.classList.toggle('gpopen',o);$('#genBtn').setAttribute('aria-expanded',String(o));if(o)b.scrollTop=0});
 $('#gpx').addEventListener('click',()=>{if(!$('#genBody').hidden)$('#genBtn').click()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#genBody').hidden&&!$('#yn')&&!$('#pw'))$('#genBtn').click()});
+/* ⚡ 52시간 2.0: 근무시간이 슈루룩 채워지고 52시간 검증까지 한눈에 (1페이지 근무표 · 2페이지 종합) */
+async function a2Open(){
+  const old=document.getElementById('a2');if(old){old._off&&old._off();old.remove()}
+  const p=P(),R0=roster();let R=R0.filter(n=>RANKS[n]!=='TM');if(!R.length)R=R0;
+  const W=attWeeks(p),RG=attRange(p);
+  if(DB){const ks=new Set();for(let d=new Date(RG.st);d<=RG.en;d.setDate(d.getDate()+1))ks.add(keyFor(d.getFullYear(),d.getMonth()+1,d.getDate()));ks.forEach(watch);for(let t=0;t<40&&[...ks].some(k=>!ready[k]);t++)await new Promise(r=>setTimeout(r,75))}
+  const r1=x=>Math.round(x*10)/10;
+  if(!document.getElementById('a2css')){const st=document.createElement('style');st.id='a2css';st.textContent=`
+#a2{position:fixed;inset:0;z-index:9000;background:var(--bg,#0f1115);color:var(--ink,#e8eaed);display:flex;flex-direction:column;font-family:inherit}
+#a2 .a2h{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line,#333);flex-wrap:wrap}
+#a2 .a2h b{font-size:15px}#a2 .a2h small{color:var(--mute,#8b93a1)}
+#a2 .a2t{display:flex;gap:6px;margin-left:auto}
+#a2 button{font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:10px;border:1px solid var(--line,#444);background:var(--card,#1b1e25);color:inherit;cursor:pointer}
+#a2 button.on{background:#fcc419;color:#4a3500;border-color:#fcc419}
+#a2 .a2b{flex:1;overflow:auto;padding:10px}
+#a2 .pg{display:none}#a2 .pg.on{display:block}
+#a2 table{border-collapse:separate;border-spacing:0;font-size:11px}
+#a2 th,#a2 td{padding:3px 2px;min-width:40px;text-align:center;border-bottom:1px solid var(--line,#2a2e37);white-space:nowrap}
+#a2 th{position:sticky;top:0;background:var(--card,#1b1e25);z-index:2;font-weight:600}
+#a2 .nm{position:sticky;left:0;z-index:3;background:var(--card,#1b1e25);min-width:58px;font-weight:800;font-size:12px;border-right:1px solid var(--line,#333)}
+#a2 th.nm{z-index:4}
+#a2 td.c{opacity:0;transform:translateY(6px) scale(.8)}#a2 td.c.in{opacity:1;transform:none;transition:opacity .16s,transform .22s cubic-bezier(.2,1.6,.4,1)}
+#a2 td.c i{display:block;font-style:normal;font-size:10px;color:var(--mute,#8b93a1)}
+#a2 td.c.of{color:var(--mute,#8b93a1)}#a2 td.c.ot i{color:#ff922b;font-weight:800}#a2 td.c.xo{opacity:.0}
+#a2 td.c.in.xo{opacity:.25}
+#a2 td.w{font-weight:800;border-left:2px solid var(--line,#333);min-width:54px;background:color-mix(in srgb,var(--card,#1b1e25) 70%,transparent)}
+#a2 td.w.ok{color:#51cf66}#a2 td.w.w52{color:#ffd43b}#a2 td.w.bad{color:#fff;background:#e03131;animation:a2p .5s 2}
+@keyframes a2p{50%{transform:scale(1.18)}}
+#a2 .tot{position:sticky;bottom:0;background:var(--card,#1b1e25);padding:8px 10px;border-top:1px solid var(--line,#333);font-weight:800;text-align:center}
+#a2 .sm{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#a2 .sc{border:1px solid var(--line,#333);background:var(--card,#1b1e25);border-radius:14px;padding:10px 12px;opacity:0;transform:translateY(10px)}
+#a2 .sc.in{opacity:1;transform:none;transition:all .3s}
+#a2 .sc h4{margin:0 0 6px;font-size:14px}#a2 .sc .r{display:flex;justify-content:space-between;font-size:12px;padding:2px 0}
+#a2 .sc .st{margin-top:6px;font-weight:800;font-size:13px}
+#a2 .sc.bad{border-color:#e03131;background:color-mix(in srgb,#e03131 14%,var(--card,#1b1e25))}
+#a2 .sc.ok .st{color:#51cf66}#a2 .sc.bad .st{color:#ff6b6b}
+#a2 .big{margin:10px 0;padding:12px;border-radius:14px;text-align:center;font-weight:800;font-size:16px;background:color-mix(in srgb,#51cf66 16%,var(--card,#1b1e25));border:1px solid #51cf66;opacity:0}
+#a2 .big.in{opacity:1;transition:opacity .4s}#a2 .big.bad{background:color-mix(in srgb,#e03131 16%,var(--card,#1b1e25));border-color:#e03131}`;document.head.appendChild(st)}
+  /* 계산 */
+  ATT_X8=true;const E=[];
+  try{R.forEach(n=>{const days=[],weeks=[];
+    W.forEach((wk,w)=>{const o={h:0,ot:0,nt:0,wd:0,days:[]};wk.forEach(dt=>{const inP=dt>=W[0][0]&&dt<=RG.en,v=inP?attDay(dt,n,R0):null;let h=0,nt=0,ot=0,txt='',off=false;
+      if(v&&typeof v[0]==='number'&&typeof v[1]==='number'){const s=v[0],e=v[1],tot=Math.round((e-s)*1e4)/1e4;h=r1(tot-(tot>=9?1:tot>=4.5?.5:0));ot=Math.max(0,h-8);nt=r1(Math.max(0,Math.min(e,30)-Math.max(s,22))+Math.max(0,Math.min(e,6)-s));const f=x=>{const H=Math.floor(x),M=Math.round((x-H)*60);return String(H)+(M?':'+String(M).padStart(2,'0'):'')};txt=f(s)+'-'+f(e);o.wd++}
+      else if(v){off=true;txt=String(v[0])+String(v[1])}
+      o.h+=h;o.ot+=ot;o.nt+=nt;const d={dt,inP,txt,h,ot,nt,off};o.days.push(d);days.push(d)});o.h=r1(o.h);o.ot=r1(o.ot);o.nt=r1(o.nt);weeks.push(o)});
+    E.push({n,days,weeks,h:r1(weeks.reduce((a,x)=>a+x.h,0)),ot:r1(weeks.reduce((a,x)=>a+x.ot,0)),nt:r1(weeks.reduce((a,x)=>a+x.nt,0)),mx:Math.max(...weeks.map(x=>x.h))})})}finally{ATT_X8=false}
+  const over=E.filter(e=>e.mx>52);
+  /* 화면 */
+  const el=document.createElement('div');el.id='a2';
+  const WD='일월화수목금토';
+  let th='<th class="nm">직원</th>',day0=0;
+  W.forEach((wk,w)=>{wk.forEach(dt=>{th+='<th>'+(dt.getMonth()+1)+'/'+dt.getDate()+'<br><small style="font-weight:400;color:'+(dt.getDay()===0?'#ff6b6b':dt.getDay()===6?'#4dabf7':'inherit')+'">'+WD[dt.getDay()]+'</small></th>'});th+='<th style="min-width:54px">'+(w+1)+'주 합계</th>'});
+  let tb='';E.forEach((e,i)=>{tb+='<tr><td class="nm">'+esc(e.n)+'</td>';let k=0;e.weeks.forEach((w,wi)=>{w.days.forEach(d=>{tb+='<td class="c'+(d.off?' of':'')+(d.ot>0?' ot':'')+(d.inP?'':' xo')+'" data-k="'+(k++)+'" data-r="'+i+'">'+(d.inP?(d.txt||'·')+(d.h?'<i>'+d.h+'h'+(d.ot>0?' +'+d.ot:'')+'</i>':''):'')+'</td>'});tb+='<td class="w" data-w="'+wi+'" data-r="'+i+'" data-v="'+w.h+'">–</td>'});tb+='</tr>'});
+  const sm=E.map(e=>{const b=e.mx>52;return '<div class="sc '+(b?'bad':'ok')+'" data-n="'+esc(e.n)+'"><h4>'+esc(e.n)+'</h4><div class="r"><span>총 근무</span><b data-c="'+e.h+'">0</b></div><div class="r"><span>연장</span><b data-c="'+e.ot+'">0</b></div><div class="r"><span>야간</span><b data-c="'+e.nt+'">0</b></div><div class="r"><span>주 최대</span><b>'+e.mx+'h</b></div><div class="st">'+(b?'⚠ 52시간 초과 '+e.weeks.map((w,i)=>w.h>52?(i+1)+'주 '+w.h+'h':'').filter(Boolean).join(' · '):'✅ 52시간 이내')+'</div></div>'}).join('');
+  el.innerHTML='<div class="a2h"><b>⚡ 52시간 2.0</b><small>'+(RG.st.getMonth()+1)+'/'+RG.st.getDate()+' ~ '+(RG.en.getMonth()+1)+'/'+RG.en.getDate()+' · '+E.length+'명</small><div class="a2t"><button class="on" data-p="1">1 근무표</button><button data-p="2">2 종합·검증</button><button data-a="re">↻ 다시</button><button data-a="x">✕</button></div></div>'
+   +'<div class="a2b"><div class="pg on" id="a2p1"><table><thead><tr>'+th+'</tr></thead><tbody>'+tb+'</tbody></table><div class="tot" id="a2tot">⏳ 취합 중…</div></div>'
+   +'<div class="pg" id="a2p2"><div class="big" id="a2big"></div><div class="sm">'+sm+'</div></div></div>';
+  document.body.appendChild(el);
+  let tm=[],raf=0;const T=(f,ms)=>tm.push(setTimeout(f,ms));
+  el._off=()=>{tm.forEach(clearTimeout);cancelAnimationFrame(raf);document.removeEventListener('keydown',kd)};
+  const kd=e=>{if(e.key==='Escape'){el._off();el.remove()}};document.addEventListener('keydown',kd);
+  const page=n=>{el.querySelectorAll('.pg').forEach(x=>x.classList.toggle('on',x.id==='a2p'+n));el.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p==n));if(n==2)play2()};
+  const cnt=(node,to,ms)=>{const t0=performance.now();const f=t=>{const q=Math.min(1,(t-t0)/ms);node.textContent=(Math.round(to*q*10)/10)+(q<1?'':'h');if(q<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+  function play2(){const cards=[...el.querySelectorAll('.sc')];cards.forEach(c=>c.classList.remove('in'));const big=$('#a2big');big.classList.remove('in');big.className='big'+(over.length?' bad':'');big.textContent=over.length?'⚠ '+E.length+'명 취합 완료 · 52시간 초과 '+over.length+'명 ('+over.map(e=>e.n).join(', ')+')':'✅ '+E.length+'명 취합 완료 · 전원 52시간 이내';
+    cards.forEach((c,i)=>T(()=>{c.classList.add('in');c.querySelectorAll('[data-c]').forEach(b=>cnt(b,+b.dataset.c,500))},60+i*70));T(()=>big.classList.add('in'),80+cards.length*70)}
+  function play1(){tm.forEach(clearTimeout);tm=[];const cells=[...el.querySelectorAll('td.c')],ws=[...el.querySelectorAll('td.w')];cells.forEach(c=>c.classList.remove('in'));ws.forEach(w=>{w.textContent='–';w.className='w'});$('#a2tot').textContent='⏳ 취합 중…';
+    const nK=W.length*7,per=Math.max(18,Math.min(70,2200/nK));
+    for(let k=0;k<nK;k++){T(()=>{cells.filter(c=>+c.dataset.k===k).forEach((c,i)=>setTimeout(()=>c.classList.add('in'),i*12));
+      if(k%7===6){const wi=(k-6)/7;ws.filter(w=>+w.dataset.w===wi).forEach((w,i)=>setTimeout(()=>{const v=+w.dataset.v;w.textContent=v+'h'+(v>52?' ⚠':v>0?' ✓':'');w.classList.add(v>52?'bad':v>=52?'w52':'ok')},i*12+120))}},k*per)}
+    T(()=>{$('#a2tot').innerHTML=over.length?'⚠ '+E.length+'명 취합 완료 · 52시간 초과 <span style="color:#ff6b6b">'+over.map(e=>e.n).join(', ')+'</span> &nbsp; <button data-p="2">종합 보기 ▶</button>':'✅ '+E.length+'명 취합 완료 · 전원 52시간 이내 &nbsp; <button data-p="2">종합 보기 ▶</button>'},nK*per+400)}
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)page(+b.dataset.p);else if(b.dataset.a==='x'){el._off();el.remove()}else if(b.dataset.a==='re'){page(1);play1()}});
+  play1();
+}
 $('#attGo').addEventListener('click',()=>{if(attAsk())attFull()});
+$('#a2Btn').addEventListener('click',()=>a2Open());
 $('#attGo2').addEventListener('click',()=>{if(attAsk())attExport('spc')});
 /* 칸 폭 자동 맞춤: 가장 긴 칸에 맞춰 모든 칸을 같은 폭으로 */
 (function(){
