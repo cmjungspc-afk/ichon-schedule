@@ -3381,20 +3381,20 @@ function put(k,d,name,cls){const s=document.createElement('s');s.textContent=nam
 function reset(){qa('.g td:not(.l)').forEach(t=>{t.innerHTML='';t.className=''});qa('.g th').forEach(t=>t.className='');qa('.chips span').forEach(s=>s.className='');q('hwwhy').textContent='';q('hwfin').classList.remove('in');q('hwsum').innerHTML='';X.querySelector('.hx').classList.remove('late');q('hwsh').hidden=true;['hwb52','hwbsp','hwpaste'].forEach(i=>q(i).classList.remove('in'))}
 async function play(){const r=++run;reset();try{
   cap(0,'① <em>스케쥴 자동생성</em>에서 기간 · 인원 · 조장 · 신청 휴무를 넣어요','한 번 넣어둔 인원·조장은 다음 기간에도 그대로 남아요');
-  for(const s of q('hwin').children){await sl(330,r);s.classList.add('on')}await sl(700,r);
+  for(const s of q('hwin').children){await sl(110,r);s.classList.add('on')}await sl(450,r);
   cap(1,'② <em>신청 휴무·휴가를 먼저 고정</em>하고, 지킬 규칙을 켜요','보라색 = 미리 정해진 휴무');q('hwin').lastChild.classList.add('hot');put('f',0,'예린','pin');
-  for(const s of q('hwrule').children){await sl(300,r);s.classList.add('on')}await sl(800,r);
+  for(const s of q('hwrule').children){await sl(100,r);s.classList.add('on')}await sl(450,r);
   cap(2,'③ 하루씩 <em>오전조 → 중간조 → 마감조</em>를 채워요','조마다 조장(★)을 먼저 앉히고, 남는 사람이 휴무로 가요');
   for(let d=0;d<5;d++){th(d).className='cur';
     for(const k of ['o','m','c','f'])for(const n of D[d][k]){if(n==='예린*')continue;
       if(d===1&&k==='o'&&n==='예린'){cap(3,'④ 규칙에 걸리면 <em>다른 사람으로 바꿔요</em>','어제 마감한 사람은 다음 날 오전에 못 넣어요 (클로픈 금지)');q('hwrule').children[1].classList.add('hot');cell('o',1).classList.add('cur');
-        const b=put('o',1,'지우');await sl(650,r);b.className='in bad';q('hwwhy').textContent='✕ 지우 — 월요일 마감 → 화요일 오전은 클로픈';await sl(1500,r);b.remove();q('hwwhy').textContent='→ 예린으로 교체';await sl(250,r);put(k,d,n);await sl(1100,r);q('hwwhy').textContent='';cell('o',1).classList.remove('cur');q('hwrule').children[1].classList.remove('hot');
+        const b=put('o',1,'지우');await sl(350,r);b.className='in bad';q('hwwhy').textContent='✕ 지우 — 월요일 마감 → 화요일 오전은 클로픈';await sl(900,r);b.remove();q('hwwhy').textContent='→ 예린으로 교체';await sl(150,r);put(k,d,n);await sl(600,r);q('hwwhy').textContent='';cell('o',1).classList.remove('cur');q('hwrule').children[1].classList.remove('hot');
         cap(2,'③ 하루씩 <em>오전조 → 중간조 → 마감조</em>를 채워요','조마다 조장(★)을 먼저 앉히고, 남는 사람이 휴무로 가요');continue}
-      put(k,d,n);await sl(d<2?230:110,r)}
-    await sl(160,r);th(d).className=''}
-  await sl(500,r);cap(4,'⑤ <em>규칙 점검</em>을 통과하면 끝! 인원별 합계도 자동으로 맞춰봐요','인원이 모자라면 「지원필요」로 표시하고 해결 방법을 알려줘요');
+      put(k,d,n);await sl(d<1?90:38,r)}
+    await sl(60,r);th(d).className=''}
+  await sl(250,r);cap(4,'⑤ <em>규칙 점검</em>을 통과하면 끝! 인원별 합계도 자동으로 맞춰봐요','인원이 모자라면 「지원필요」로 표시하고 해결 방법을 알려줘요');
   const C={};D.forEach(x=>{for(const k of ['o','m','c','f'])for(const n of x[k]){const m=n.replace(/[★*]/g,'');C[m]=C[m]||{o:0,m:0,c:0,f:0};C[m][k]++}});
-  q('hwsum').innerHTML=Object.entries(C).map(([n,c])=>`<span>${n} 오전 <b>${c.o}</b> · 마감 <b>${c.c}</b> · 휴무 <b>${c.f}</b></span>`).join('');q('hwfin').classList.add('in');await sl(3600,r);
+  q('hwsum').innerHTML=Object.entries(C).map(([n,c])=>`<span>${n} 오전 <b>${c.o}</b> · 마감 <b>${c.c}</b> · 휴무 <b>${c.f}</b></span>`).join('');q('hwfin').classList.add('in');await sl(2200,r);
   const TM={o:['07:00','16:00'],m:['10:00','19:00'],c:['13:30','22:30']},WD=['월','화','수','목','금'],who=['민지','서준','하윤'],sh=(n,d)=>['o','m','c'].find(k=>D[d][k].some(x=>x.replace(/[★*]/g,'')===n));
   X.querySelector('.hx').classList.add('late');q('hwsh').hidden=false;
   q('hw52').innerHTML='<tr><th style="width:13%">이름</th>'+WD.map(w=>'<th>'+w+'</th>').join('')+'<th style="width:14%">월~금</th><th style="width:13%">52h</th></tr>'+who.map(n=>'<tr><td class="l">'+n+'</td>'+WD.map(()=>'<td class="y"></td>').join('')+'<td class="fx"></td><td class="fx"></td></tr>').join('');
