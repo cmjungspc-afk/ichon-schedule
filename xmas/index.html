@@ -115,6 +115,7 @@ svg .ax{fill:var(--mute);font-size:11px}
 svg .grid{stroke:var(--line);stroke-width:1}
 svg .hit{fill:transparent;cursor:default}
 svg g.row:hover .hit{fill:light-dark(rgba(0,0,0,.04),rgba(255,255,255,.05))}
+small.fgap{display:block;font-size:10.5px;font-weight:500;color:var(--mute);margin-top:1px;white-space:nowrap}
 small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:0 4px;font-weight:500}
 .mbox.wide{max-width:560px;max-height:88vh;overflow:auto}
 .ht{width:100%;min-width:0;border-collapse:collapse;font-size:13.5px;margin:6px 0 4px}
@@ -178,7 +179,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
    <span class="hint" id="upd"></span>
   </div>
   <div class="editbar">
-   <b>입력 모드</b><span>온라인 수량은 「📥 해피오더 올리기」로 자동 반영돼요. 오프라인은 −/+ 로 1개씩, 현장판매 증산수량은 점포별로 따로 받은 수량을 적어요(합계·잔여에는 안 더해져요). 숫자 칸은 직접 고치면 바로 저장되고 다른 직원 화면에도 바로 보여요.</span>
+   <b>입력 모드</b><span>온라인 수량은 「📥 해피오더 올리기」로 자동 반영돼요. 오프라인은 −/+ 로 1개씩, 현장판매 증산수량은 점포별로 추가로 받은 수량을 적어요(총수량에 더해지고, 총수량 칸에는 증산 전 기본 수량을 적어요). 숫자 칸은 직접 고치면 바로 저장되고 다른 직원 화면에도 바로 보여요.</span>
   </div>
   <div class="tw"><table id="tbl">
    <thead><tr>
@@ -197,7 +198,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
    <div id="chart"></div>
   </div>
  </section>
- <p class="foot">온라인 = 해피오더 주문내역 엑셀 집계(취소완료 제외, 전 채널) · 예약 합계 = 온라인 + 오프라인 · 잔여 = 총수량 − 예약 합계 · 소진율 = 예약 합계 ÷ 총수량 (60% 이상 인기) · 현장판매 = 잔여 − 3차 오픈 − 보험용 · 현장판매 증산수량은 별도 표시 (총수량·잔여·소진율에 합산 안 함)</p>
+ <p class="foot">온라인 = 해피오더 주문내역 엑셀 집계(취소완료 제외, 전 채널) · 예약 합계 = 온라인 + 오프라인 · 잔여 = 총수량 − 예약 합계 · 소진율 = 예약 합계 ÷ 총수량 (60% 이상 인기) · 현장판매 = 잔여 − 3차 오픈 − 보험용 · 총수량 = 기본 배정 + 현장판매 증산수량</p>
 </main>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast"></div>
@@ -239,9 +240,9 @@ let D=null,FROM='seed',UPD=null,EDIT=false,DB=null,AUTH=null,USER=null,docRef=nu
 try{const c=JSON.parse(localStorage.getItem(CACHE)||'null');if(c&&c.items){D=c;FROM='cache'}}catch(e){}
 if(!D)D=seed();
 
-function rows(){return Object.keys(D.items||{}).map(id=>{const it=D.items[id];const total=N(it.total),on=N(it.on),off=N(it.off),third=N(it.third),ins=N(it.ins),add=N(it.add);
+function rows(){return Object.keys(D.items||{}).map(id=>{const it=D.items[id];const base=N(it.total),on=N(it.on),off=N(it.off),third=N(it.third),ins=N(it.ins),add=N(it.add),total=base+add;
  const sum=on+off,rem=total-sum,rate=total>0?sum/total:0,field=rem-third-ins;
- return{id,n:it.n||'',price:N(it.price),total,on,off,sum,rem,rate,third,ins,field,add,ord:N(it.ord),st:rem<=0?'out':rate>=.6?'hot':'norm'}}).sort((a,b)=>a.ord-b.ord||a.n.localeCompare(b.n))}
+ return{id,n:it.n||'',price:N(it.price),base,total,on,off,sum,rem,rate,third,ins,field,add,ord:N(it.ord),st:rem<=0?'out':rate>=.6?'hot':'norm'}}).sort((a,b)=>a.ord-b.ord||a.n.localeCompare(b.n))}
 
 function totals(R){const t={total:0,on:0,off:0,sum:0,rem:0,third:0,ins:0,field:0,add:0};R.forEach(r=>{for(const k in t)t[k]+=r[k]});return t}
 
@@ -253,7 +254,7 @@ function renderKPI(R,T){
   card('목표 달성률 (전년 '+fmt(goal)+'개 기준)',goal?T.sum/goal:NaN,'예약 '+fmt(T.sum)+'개',left>0?'잔여목표 '+fmt(left)+'개':'목표 초과 +'+fmt(-left)+'개')+
   card('온라인 목표 달성률 ('+fmt(po)+'개)',po?T.on/po:NaN,'온라인 예약 '+fmt(T.on)+'개',po-T.on>0?'남은 '+fmt(po-T.on)+'개':'초과 +'+fmt(T.on-po)+'개')+
   card('오프라인 목표 달성률 ('+fmt(pf)+'개)',pf?T.off/pf:NaN,'오프라인(특납 포함) '+fmt(T.off)+'개',pf-T.off>0?'남은 '+fmt(pf-T.off)+'개':'초과 +'+fmt(T.off-pf)+'개')+
-  card('전체 배정 대비 소진율 ('+fmt(T.total)+'개)',T.total?T.sum/T.total:NaN,'잔여수량 '+fmt(T.rem)+'개','현장판매 '+fmt(T.field)+'개'+(T.add?' · 증산 '+fmt(T.add)+'개 별도':''));
+  card('전체 배정 대비 소진율 ('+fmt(T.total)+'개)',T.total?T.sum/T.total:NaN,'잔여수량 '+fmt(T.rem)+'개','현장판매 '+fmt(T.field)+'개'+(T.add?' · 증산 '+fmt(T.add)+'개 포함':''));
 }
 
 function inp(id,k,v,cls){return'<input class="in ed '+(cls||'')+'" inputmode="numeric" data-id="'+id+'" data-k="'+k+'" value="'+esc(v)+'" aria-label="'+k+'">'}
@@ -265,7 +266,7 @@ function renderTable(R,T){
  $('#tb').innerHTML=R.map(r=>'<tr>'+
   '<td class="nm"><span class="vw">'+esc(r.n)+'</span>'+inp(r.id,'n',r.n,'nmi')+'</td>'+
   '<td class="num"><span class="vw">'+fmt(r.price)+'원</span>'+inp(r.id,'price',r.price,'w')+'</td>'+
-  '<td class="num"><span class="vw">'+fmt(r.total)+'</span>'+inp(r.id,'total',r.total)+'</td>'+
+  '<td class="num"><span class="vw">'+fmt(r.total)+(r.add?'<small class="fgap">기본 '+fmt(r.base)+' + 증산 '+fmt(r.add)+'</small>':'')+'</span>'+inp(r.id,'total',r.base)+'</td>'+
   '<td class="num addc"><span class="vw">'+(r.add?fmt(r.add):'-')+'</span>'+inp(r.id,'add',r.add)+'</td>'+
   '<td class="num">'+fmt(r.on)+'<small class="ed auto">해피오더</small></td>'+
   '<td class="num">'+stp(r,'off')+'</td>'+
@@ -307,7 +308,7 @@ function renderChart(R){
  s+='</svg>';$('#chart').innerHTML=s;
  const tip=$('#tip');
  $('#chart').querySelectorAll('g.row').forEach(g=>{const r=R[+g.dataset.i];
-  const show=e=>{const p=e.touches?e.touches[0]:e;tip.innerHTML='<b>'+esc(r.n)+'</b><div class="r"><span><i style="background:var(--on)"></i>온라인</span><span class="num">'+fmt(r.on)+'</span></div><div class="r"><span><i style="background:var(--off)"></i>오프라인</span><span class="num">'+fmt(r.off)+'</span></div><div class="r"><span><i style="background:var(--c3)"></i>3차 오픈</span><span class="num">'+fmt(r.third)+'</span></div><div class="r"><span><i style="background:var(--cins)"></i>보험용</span><span class="num">'+fmt(r.ins)+'</span></div><div class="r"><span><i style="background:var(--rem)"></i>현장판매</span><span class="num">'+fmt(r.field)+'</span></div><div class="r" style="color:#aab"><span>잔여 합계</span><span class="num">'+fmt(r.rem)+'</span></div>'+(r.add?'<div class="r"><span>현장판매 증산 (별도)</span><span class="num">'+fmt(r.add)+'</span></div>':'')+'<div class="r" style="margin-top:3px;border-top:1px solid #333;padding-top:3px"><span>소진율</span><span class="num">'+pct(r.rate)+'</span></div>';
+  const show=e=>{const p=e.touches?e.touches[0]:e;tip.innerHTML='<b>'+esc(r.n)+'</b><div class="r"><span><i style="background:var(--on)"></i>온라인</span><span class="num">'+fmt(r.on)+'</span></div><div class="r"><span><i style="background:var(--off)"></i>오프라인</span><span class="num">'+fmt(r.off)+'</span></div><div class="r"><span><i style="background:var(--c3)"></i>3차 오픈</span><span class="num">'+fmt(r.third)+'</span></div><div class="r"><span><i style="background:var(--cins)"></i>보험용</span><span class="num">'+fmt(r.ins)+'</span></div><div class="r"><span><i style="background:var(--rem)"></i>현장판매</span><span class="num">'+fmt(r.field)+'</span></div><div class="r" style="color:#aab"><span>잔여 합계</span><span class="num">'+fmt(r.rem)+'</span></div>'+(r.add?'<div class="r"><span>현장판매 증산 (총수량 포함)</span><span class="num">'+fmt(r.add)+'</span></div>':'')+'<div class="r" style="margin-top:3px;border-top:1px solid #333;padding-top:3px"><span>소진율</span><span class="num">'+pct(r.rate)+'</span></div>';
    tip.style.display='block';const tw=tip.offsetWidth,th=tip.offsetHeight;let lx=p.clientX+14,ly=p.clientY-th-10;if(lx+tw>innerWidth-8)lx=p.clientX-tw-14;if(ly<8)ly=p.clientY+16;tip.style.left=lx+'px';tip.style.top=ly+'px'};
   g.addEventListener('mousemove',show);g.addEventListener('touchstart',show,{passive:true});g.addEventListener('mouseleave',()=>tip.style.display='none')});
 }
