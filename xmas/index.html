@@ -182,7 +182,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   </div>
   <div class="tw"><table id="tbl">
    <thead><tr>
-    <th class="nm">제품명</th><th>정상가</th><th>총수량</th><th>온라인<br>수량</th><th>오프라인<br>수량</th><th>예약<br>합계</th><th>잔여<br>수량</th><th>소진율</th><th>3차 오픈수량<br>(해피오더)</th><th>보험용</th><th>현장판매수량<br>(오프라인)</th><th>현장판매<br>증산수량</th><th>상태</th>
+    <th class="nm">제품명</th><th>정상가</th><th>총수량</th><th>현장판매<br>증산수량</th><th>온라인<br>수량</th><th>오프라인<br>수량</th><th>예약<br>합계</th><th>잔여<br>수량</th><th>소진율</th><th>3차 오픈수량<br>(해피오더)</th><th>보험용</th><th>현장판매수량<br>(오프라인)</th><th>상태</th>
    </tr></thead>
    <tbody id="tb"></tbody>
    <tfoot id="tf"></tfoot>
@@ -266,6 +266,7 @@ function renderTable(R,T){
   '<td class="nm"><span class="vw">'+esc(r.n)+'</span>'+inp(r.id,'n',r.n,'nmi')+'</td>'+
   '<td class="num"><span class="vw">'+fmt(r.price)+'원</span>'+inp(r.id,'price',r.price,'w')+'</td>'+
   '<td class="num"><span class="vw">'+fmt(r.total)+'</span>'+inp(r.id,'total',r.total)+'</td>'+
+  '<td class="num addc"><span class="vw">'+(r.add?fmt(r.add):'-')+'</span>'+inp(r.id,'add',r.add)+'</td>'+
   '<td class="num">'+fmt(r.on)+'<small class="ed auto">해피오더</small></td>'+
   '<td class="num">'+stp(r,'off')+'</td>'+
   '<td class="num sum">'+fmt(r.sum)+'</td>'+
@@ -274,12 +275,11 @@ function renderTable(R,T){
   '<td class="num third"><span class="vw">'+fmt(r.third)+'</span>'+inp(r.id,'third',r.third)+'</td>'+
   '<td class="num ins"><span class="vw">'+fmt(r.ins)+'</span>'+inp(r.id,'ins',r.ins)+'</td>'+
   '<td class="num field'+(r.field<0?' neg':'')+'">'+fmt(r.field)+'</td>'+
-  '<td class="num addc"><span class="vw">'+(r.add?fmt(r.add):'-')+'</span>'+inp(r.id,'add',r.add)+'</td>'+
   '<td class="st">'+ST[r.st]+'</td></tr>').join('');
  const po=N(D.prev&&D.prev.on),pf=N(D.prev&&D.prev.off);
- $('#tf').innerHTML='<tr><td class="nm">합계</td><td>-</td><td class="num">'+fmt(T.total)+'</td><td class="num">'+fmt(T.on)+'</td><td class="num">'+fmt(T.off)+'</td><td class="num">'+fmt(T.sum)+'</td><td class="num">'+fmt(T.rem)+'</td><td class="num">'+pct(T.total?T.sum/T.total:NaN)+'</td><td class="num">'+fmt(T.third)+'</td><td class="num">'+fmt(T.ins)+'</td><td class="num">'+fmt(T.field)+'</td><td class="num">'+fmt(T.add)+'</td><td style="text-align:center">전체 소진율</td></tr>'+
-  '<tr class="prev"><td class="nm">전년 수량</td><td>-</td><td>-</td><td class="num"><span class="vw">'+fmt(po)+'</span>'+inp('prev','on',po)+'</td><td class="num"><span class="vw">'+fmt(pf)+'</span>'+inp('prev','off',pf)+'</td><td class="num">'+fmt(po+pf)+'</td><td colspan="7"></td></tr>'+
-  '<tr class="prog"><td class="nm">전년비 진행도</td><td>-</td><td>-</td><td class="num">'+pct(po?T.on/po:NaN)+'</td><td class="num">'+pct(pf?T.off/pf:NaN)+'</td><td class="num">'+pct(po+pf?T.sum/(po+pf):NaN)+'</td><td colspan="7"></td></tr>';
+ $('#tf').innerHTML='<tr><td class="nm">합계</td><td>-</td><td class="num">'+fmt(T.total)+'</td><td class="num">'+fmt(T.add)+'</td><td class="num">'+fmt(T.on)+'</td><td class="num">'+fmt(T.off)+'</td><td class="num">'+fmt(T.sum)+'</td><td class="num">'+fmt(T.rem)+'</td><td class="num">'+pct(T.total?T.sum/T.total:NaN)+'</td><td class="num">'+fmt(T.third)+'</td><td class="num">'+fmt(T.ins)+'</td><td class="num">'+fmt(T.field)+'</td><td style="text-align:center">전체 소진율</td></tr>'+
+  '<tr class="prev"><td class="nm">전년 수량</td><td>-</td><td>-</td><td>-</td><td class="num"><span class="vw">'+fmt(po)+'</span>'+inp('prev','on',po)+'</td><td class="num"><span class="vw">'+fmt(pf)+'</span>'+inp('prev','off',pf)+'</td><td class="num">'+fmt(po+pf)+'</td><td colspan="6"></td></tr>'+
+  '<tr class="prog"><td class="nm">전년비 진행도</td><td>-</td><td>-</td><td>-</td><td class="num">'+pct(po?T.on/po:NaN)+'</td><td class="num">'+pct(pf?T.off/pf:NaN)+'</td><td class="num">'+pct(po+pf?T.sum/(po+pf):NaN)+'</td><td colspan="6"></td></tr>';
  $('#noteV').textContent=D.note||'';
  if(document.activeElement!==$('#noteE'))$('#noteE').value=D.note||'';
  if(keep){const el=document.querySelector('input.in[data-id="'+keep[0]+'"][data-k="'+keep[1]+'"]');if(el){el.focus();try{el.setSelectionRange(keep[2],keep[2])}catch(e){}}}
