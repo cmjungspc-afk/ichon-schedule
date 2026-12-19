@@ -427,13 +427,12 @@ document.addEventListener('touchstart',e=>{if(!e.target.closest('#chart'))$('#ti
 const WD='일월화수목금토';
 let DM='all';
 const HALF={am:'오전',pm:'오후','':'시간 미정'};
-const halfOf=h=>{const m=String(h||'').match(/^(\d{1,2})/);if(!m)return'';return +m[1]<13?'am':'pm'};
+const halfOf=h=>{const m=String(h||'').match(/^(\d{1,2})/);if(!m)return'am';return +m[1]<13?'am':'pm'};
 const dkey=(d,hf)=>hf?d+'|'+hf:d;
 function renderDays(R){
  const B=D.byDay||{},O=offDay(),okk=k=>/^\d{4}-\d{2}-\d{2}(\|(am|pm))?$/.test(k);
  const useB=DM!=='off',useO=DM!=='on';
- const ds={},und={};
- [[B,useB],[O,useO]].forEach(([M,use])=>Object.keys(M).filter(okk).forEach(k=>{const d=k.slice(0,10);ds[d]=1;if(use&&k.length===10&&Object.values(M[k]||{}).some(v=>N(v)>0))und[d]=1}));
+ const ds={};[B,O].forEach(M=>Object.keys(M).filter(okk).forEach(k=>ds[k.slice(0,10)]=1));
  const days=Object.keys(ds).sort();
  document.querySelectorAll('.dtabs .tbtn').forEach(b=>b.classList.toggle('on',b.dataset.m===DM));
  $('#dadd').classList.toggle('show',DM==='off');
@@ -441,35 +440,39 @@ function renderDays(R){
  if(!days.length){$('#dsumbar').innerHTML='';$('#dth').innerHTML='';$('#dtf').innerHTML='';$('#dtb').innerHTML='<tr><td class="dempty" style="text-align:left">아직 날짜별 수량이 없어요.</td></tr>';return}
  const now=new Date(),td=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
  const lab=d=>{const x=new Date(d+'T00:00:00');return(+d.slice(5,7))+'/'+(+d.slice(8,10))+' ('+WD[x.getDay()]+')'};
- const cols=[];days.forEach(d=>{const hs=['am','pm'];if(und[d])hs.push('');hs.forEach((hf,j)=>cols.push({d,hf,first:j===0,n:hs.length}))});
+ // 오프라인 입력 때만 날짜를 오전/오후로 나눠 보여요
+ const cols=[];days.forEach(d=>{(ed?['am','pm']:['*']).forEach((hf,j)=>cols.push({d,hf,first:j===0}))});
  const tc=c=>(c.d===td?' today':'')+(c.first?' dg':'');
- const val=(M,c,id)=>N(M[dkey(c.d,c.hf)]&&M[dkey(c.d,c.hf)][id]);
- const gv=(c,id)=>(useB?val(B,c,id):0)+(useO?val(O,c,id):0);
- const anyU=cols.some(c=>c.hf==='');const col=cols.map(()=>0);let all=0;const HS={am:0,pm:0,'':0};
- $('#dth').innerHTML='<tr><th class="nm" rowspan="2">제품명</th><th rowspan="2" class="hs am">오전<br>합계</th><th rowspan="2" class="hs pm">오후<br>합계</th>'+(anyU?'<th rowspan="2" class="hs und">시간<br>미정</th>':'')+'<th rowspan="2" class="tot">합계</th>'+days.map(d=>{const n=cols.filter(c=>c.d===d).length;return'<th colspan="'+n+'" class="dg'+(d===td?' today':'')+'">'+lab(d)+'</th>'}).join('')+'</tr>'+
-  '<tr class="h2">'+cols.map(c=>'<th class="'+tc(c).trim()+(c.hf===''?' und':'')+'">'+HALF[c.hf]+'</th>').join('')+'</tr>';
- $('#dtb').innerHTML=R.map(r=>{let t=0;const hs={am:0,pm:0,'':0};const c=cols.map((cc,i)=>{const v=gv(cc,r.id);t+=v;col[i]+=v;hs[cc.hf]+=v;HS[cc.hf]+=v;
-   if(ed)return'<td class="num'+tc(cc)+(v?'':' z')+'"><span class="vw">'+(v?fmt(v):'')+'</span><input class="in din ed" inputmode="numeric" data-d="'+dkey(cc.d,cc.hf)+'" data-id="'+r.id+'" value="'+(v||'')+'" placeholder="0" aria-label="'+esc(r.n)+' '+cc.d+' '+HALF[cc.hf]+'"></td>';
-   return'<td class="num'+tc(cc)+(v?'':' z')+'">'+(v?fmt(v):'')+'</td>'}).join('');all+=t;
-  const z=v=>v?fmt(v):'';return'<tr><td class="nm">'+esc(r.n)+'</td><td class="num hs am">'+z(hs.am)+'</td><td class="num hs pm">'+z(hs.pm)+'</td>'+(anyU?'<td class="num hs und">'+z(hs[''])+'</td>':'')+'<td class="num dsum">'+(t?fmt(t):'')+'</td>'+c+'</tr>'}).join('');
- $('#dtf').innerHTML='<tr><td class="nm">합계</td><td class="num hs am">'+fmt(HS.am)+'</td><td class="num hs pm">'+fmt(HS.pm)+'</td>'+(anyU?'<td class="num hs und">'+fmt(HS[''])+'</td>':'')+'<td class="num">'+fmt(all)+'</td>'+cols.map((c,i)=>'<td class="num'+tc(c)+'">'+(col[i]?fmt(col[i]):'')+'</td>').join('')+'</tr>'+
-  '<tr class="dday"><td class="nm">일자 합계</td><td colspan="'+(anyU?4:3)+'"></td>'+days.map(d=>{let s=0;cols.forEach((c,i)=>{if(c.d===d)s+=col[i]});return'<td colspan="'+cols.filter(c=>c.d===d).length+'" class="num dg'+(d===td?' today':'')+'">'+fmt(s)+'</td>'}).join('')+'</tr>';
- const S={am:[0,0],pm:[0,0],'':[0,0]};cols.forEach((c,i)=>{R.forEach(r=>{const v=gv(c,r.id);S[c.hf][0]+=v;S[c.hf][1]+=v*r.price})});
+ const one=(M,k,id)=>N(M[k]&&M[k][id]);
+ const val=(M,d,hf,id)=>hf==='am'?one(M,d+'|am',id)+one(M,d,id):hf==='pm'?one(M,d+'|pm',id):one(M,d,id)+one(M,d+'|am',id)+one(M,d+'|pm',id);
+ const gv=(d,hf,id)=>(useB?val(B,d,hf,id):0)+(useO?val(O,d,hf,id):0);
+ const col=cols.map(()=>0);let all=0;const HS={am:0,pm:0},MS={am:0,pm:0};
+ const two=ed?' rowspan="2"':'';
+ $('#dth').innerHTML='<tr><th class="nm"'+two+'>제품명</th><th'+two+' class="hs am">오전<br>합계</th><th'+two+' class="hs pm">오후<br>합계</th><th'+two+' class="tot">합계</th>'+days.map(d=>'<th'+(ed?' colspan="2"':'')+' class="dg'+(d===td?' today':'')+'">'+lab(d)+'</th>').join('')+'</tr>'+
+  (ed?'<tr class="h2">'+cols.map(c=>'<th class="'+tc(c).trim()+'">'+HALF[c.hf]+'</th>').join('')+'</tr>':'');
+ const z=v=>v?fmt(v):'';
+ $('#dtb').innerHTML=R.map(r=>{let t=0,am=0,pm=0;days.forEach(d=>{am+=gv(d,'am',r.id);pm+=gv(d,'pm',r.id)});t=am+pm;HS.am+=am;HS.pm+=pm;MS.am+=am*r.price;MS.pm+=pm*r.price;all+=t;
+  const c=cols.map((cc,i)=>{const v=gv(cc.d,cc.hf,r.id);col[i]+=v;
+   if(ed)return'<td class="num'+tc(cc)+(v?'':' z')+'"><span class="vw">'+z(v)+'</span><input class="in din ed" inputmode="numeric" data-d="'+dkey(cc.d,cc.hf)+'" data-id="'+r.id+'" value="'+(v||'')+'" placeholder="0" aria-label="'+esc(r.n)+' '+cc.d+' '+HALF[cc.hf]+'"></td>';
+   return'<td class="num'+tc(cc)+(v?'':' z')+'">'+z(v)+'</td>'}).join('');
+  return'<tr><td class="nm">'+esc(r.n)+'</td><td class="num hs am">'+z(am)+'</td><td class="num hs pm">'+z(pm)+'</td><td class="num dsum">'+z(t)+'</td>'+c+'</tr>'}).join('');
+ $('#dtf').innerHTML='<tr><td class="nm">합계</td><td class="num hs am">'+fmt(HS.am)+'</td><td class="num hs pm">'+fmt(HS.pm)+'</td><td class="num">'+fmt(all)+'</td>'+cols.map((c,i)=>'<td class="num'+tc(c)+'">'+z(col[i])+'</td>').join('')+'</tr>'+
+  (ed?'<tr class="dday"><td class="nm">일자 합계</td><td colspan="3"></td>'+days.map(d=>{let s=0;cols.forEach((c,i)=>{if(c.d===d)s+=col[i]});return'<td colspan="2" class="num dg'+(d===td?' today':'')+'">'+fmt(s)+'</td>'}).join('')+'</tr>':'');
  const won=n=>fmt(Math.round(n/1000))+'천';
- $('#dsumbar').innerHTML=[['am','☀️ 오전 (13시 전)'],['pm','🌙 오후 (13시부터)'],['','⏳ 시간 미정']].filter(x=>x[0]!==''||S[''][0]).map(x=>'<div class="dsc '+(x[0]||'und')+'"><h4>'+x[1]+'</h4><div class="v num">'+fmt(S[x[0]][0])+'<small>개</small></div><div class="m num">정상가 기준 '+won(S[x[0]][1])+'</div></div>').join('')+'<div class="dsc"><h4>합계</h4><div class="v num">'+fmt(all)+'<small>개</small></div><div class="m num">정상가 기준 '+won(S.am[1]+S.pm[1]+S[''][1])+'</div></div>';
- $('#dayHint').textContent=(DM==='on'?'해피오더 온라인':DM==='off'?'특납·매장 예약':'온라인 + 오프라인')+' · 오전 = 13시 전, 오후 = 13시부터';
+ $('#dsumbar').innerHTML=[['am','☀️ 오전 (13시 전)',HS.am,MS.am],['pm','🌙 오후 (13시부터)',HS.pm,MS.pm],['','합계',all,MS.am+MS.pm]].map(x=>'<div class="dsc '+x[0]+'"><h4>'+x[1]+'</h4><div class="v num">'+fmt(x[2])+'<small>개</small></div><div class="m num">정상가 기준 '+won(x[3])+'</div></div>').join('');
+ $('#dayHint').textContent=(DM==='on'?'해피오더 온라인':DM==='off'?'특납·매장 예약 · 날짜 칸을 오전/오후로 나눠 적어요':'온라인 + 오프라인')+' · 오전 = 13시 전(시간 없으면 오전)';
 }
 document.querySelector('.dtabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;DM=b.dataset.m;renderDays(rows());markCells()});
 function saveOff(O){D.offDay=O;render();save('offDay',O)}
 $('#dtbl').addEventListener('change',e=>{const t=e.target;if(!t.matches('input.din'))return;
  let v=t.value.trim()===''?0:Math.round(Number(t.value.replace(/[^\d.-]/g,'')));if(!isFinite(v)||v<0){toast('0 이상의 숫자를 넣어 주세요');render();return}
- const O=JSON.parse(JSON.stringify(offDay())),d=t.dataset.d,id=t.dataset.id;O[d]=O[d]||{};if(v)O[d][id]=v;else delete O[d][id];if(!Object.keys(O[d]).length&&d.length===10)delete O[d];saveOff(O)});
+ const O=JSON.parse(JSON.stringify(offDay())),d=t.dataset.d,id=t.dataset.id;O[d]=O[d]||{};if(v)O[d][id]=v;else delete O[d][id];const pd=d.slice(0,10);if(/\|am$/.test(d)&&O[pd]){delete O[pd][id];if(!Object.keys(O[pd]).length)delete O[pd]}if(!Object.keys(O[d]).length&&d.length===10)delete O[d];saveOff(O)});
 $('#dtbl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input.din'))e.target.blur()});
 $('#dnewB').addEventListener('click',()=>{if(!USER){login(()=>$('#dnewB').click());return}const d=$('#dnew').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){toast('날짜를 골라 주세요');return}
  const O=JSON.parse(JSON.stringify(offDay()));if(Object.keys(O).concat(Object.keys(D.byDay||{})).some(k=>k.slice(0,10)===d)){toast('이미 있는 날짜예요');return}O[d+'|am']={};O[d+'|pm']={};saveOff(O);toast((+d.slice(5,7))+'/'+(+d.slice(8,10))+' 칸을 추가했어요')});
 $('#dFromList').addEventListener('click',()=>{const go=()=>{if(!OOFF.length){toast('주문 명단에 오프라인 주문이 없어요');return}
-  const O={};let tq=0,skip=0,noT=0;OOFF.forEach(o=>{const id=itemId(o.p);if(!id||!o.d){skip+=N(o.q);return}const hf=halfOf(o.h);if(!hf)noT+=N(o.q);const k=dkey(o.d,hf);O[k]=O[k]||{};O[k][id]=(O[k][id]||0)+N(o.q);tq+=N(o.q)});
-  if(!confirm('오프라인 날짜별 수량을 주문 명단 기준으로 다시 셀까요?\n총 '+tq+'개'+(noT?' (시간 없는 '+noT+'개는 「시간 미정」)':'')+(skip?'\n케이크 이름·날짜를 모르는 '+skip+'개는 빠져요':'')))return;saveOff(O);toast('주문 명단 기준으로 다시 셌어요')};
+  const O={};let tq=0,skip=0,noT=0;OOFF.forEach(o=>{const id=itemId(o.p);if(!id||!o.d){skip+=N(o.q);return}const hf=halfOf(o.h);if(!o.h)noT+=N(o.q);const k=dkey(o.d,hf);O[k]=O[k]||{};O[k][id]=(O[k][id]||0)+N(o.q);tq+=N(o.q)});
+  if(!confirm('오프라인 날짜별 수량을 주문 명단 기준으로 다시 셀까요?\n총 '+tq+'개'+(noT?' (시간 없는 '+noT+'개는 오전으로)':'')+(skip?'\n케이크 이름·날짜를 모르는 '+skip+'개는 빠져요':'')))return;saveOff(O);toast('주문 명단 기준으로 다시 셌어요')};
  if(USER)go();else login(go)});
 // ---------- 칸 눌러서 고치기 ----------
 let EDITING=null;
@@ -563,7 +566,7 @@ $('#hoFile').addEventListener('change',async e=>{const f=e.target.files&&e.targe
   const rows=[];let cancels=0,cq=0;const days={};
   A.slice(hi+1).forEach(r=>{const p=String(r[cP]||'').trim();if(!p)return;const q=N(r[cQ]);
    if(cS>=0&&/취소/.test(String(r[cS]))){cancels++;cq+=q;return}
-   const dd=cD>=0?hoDate(r[cD]):'';let tt=cT>=0?hm(r[cT]):'';if(!tt&&cD>=0&&r[cD]!=='')tt=hm(r[cD]);rows.push({p,k:hoKey(p),q,d:dd,hf:halfOf(tt)});if(dd)days[dd]=1});
+   const dd=cD>=0?hoDate(r[cD]):'';let tt=cT>=0?hm(r[cT]):'';if(!tt&&cD>=0&&r[cD]!=='')tt=hm(r[cD]);rows.push({p,k:hoKey(p),q,d:dd,hf:halfOf(tt),tt});if(dd)days[dd]=1});
   const m=f.name.match(/(20\d{12})/);
   hoPreview({tcol:cT>=0?H[cT]:'',rows,cancels,cq,file:f.name,stamp:m?m[1]:'',days:Object.keys(days).sort()});
  }catch(err){console.warn(err);toast(err.message||'파일을 읽지 못했어요')}});
@@ -577,7 +580,7 @@ function hoPreview(P){
  function draw(){const C=calc(),R=rows();let tot0=0,tot1=0;
   const old=D.ho&&D.ho.stamp&&P.stamp&&P.stamp<D.ho.stamp;
   m.innerHTML='<div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="hot"><h3 id="hot">해피오더 → 온라인 수량 반영</h3><p>'+esc(P.file)+'<br>주문 '+fmt(C.orders)+'건 · '+fmt(C.q)+'개 집계, 취소완료 '+fmt(P.cancels)+'건('+fmt(P.cq)+'개) 제외'+(P.days.length?' · 픽업 '+P.days[0].slice(5)+'~'+P.days[P.days.length-1].slice(5):'')+'</p>'+
-   '<p style="margin:4px 0">픽업 시간: '+(()=>{let a=0,b=0,u=0;P.rows.forEach(r=>{if(r.hf==='am')a+=r.q;else if(r.hf==='pm')b+=r.q;else u+=r.q});return'오전 <b>'+a+'</b>개 · 오후 <b>'+b+'</b>개'+(u?' · <span style="color:var(--red2)">시간 미정 <b>'+u+'</b>개</span>':'')+(P.tcol?' (「'+esc(P.tcol)+'」 칸 기준)':(a+b?' (요청일 칸의 시간 기준)':' <span style="color:var(--red2)">— 시간 칸을 못 찾았어요</span>'))})()+'</p>'+(old?'<div class="warn">⚠ 지난번에 반영한 파일보다 예전 파일이에요. 그래도 반영할까요?</div>':'')+
+   '<p style="margin:4px 0">픽업 시간: '+(()=>{let a=0,b=0,u=0;P.rows.forEach(r=>{if(r.hf==='pm')b+=r.q;else a+=r.q;if(!r.tt)u+=r.q});return'오전 <b>'+a+'</b>개 · 오후 <b>'+b+'</b>개'+(u?' · <span style="color:var(--mute)">(시간 없는 '+u+'개는 오전에 포함)</span>':'')+(P.tcol?' (「'+esc(P.tcol)+'」 칸 기준)':(a+b>u?' (요청일 칸의 시간 기준)':' <span style="color:var(--red2)">— 시간 칸을 못 찾았어요</span>'))})()+'</p>'+(old?'<div class="warn">⚠ 지난번에 반영한 파일보다 예전 파일이에요. 그래도 반영할까요?</div>':'')+
    (Object.keys(C.unk).length?'<div class="unk"><b>어느 품목인지 모르는 상품이 있어요.</b> 골라 주시면 다음부터 자동으로 맞춰요.'+Object.keys(C.unk).map(k=>'<div style="margin-top:6px">'+esc(C.unk[k].name)+' <b>'+fmt(C.unk[k].q)+'개</b> → <select data-k="'+esc(k)+'"><option value="">선택…</option>'+ids.map(x=>'<option value="'+x[0]+'">'+esc(x[1])+'</option>').join('')+'<option value="-">케이크 아님(빼기)</option></select></div>').join('')+'</div>':'')+
    '<table class="ht"><thead><tr><th>제품명</th><th>지금</th><th>파일</th><th>차이</th></tr></thead><tbody>'+
    R.map(r=>{const v=C.cnt[r.id]||0,d=v-r.on;tot0+=r.on;tot1+=v;return'<tr><td>'+esc(r.n)+'</td><td class="num">'+fmt(r.on)+'</td><td class="num"><b>'+fmt(v)+'</b></td><td class="num '+(d>0?'up':d<0?'dn':'')+'">'+(d>0?'+':'')+(d?fmt(d):'–')+'</td></tr>'}).join('')+
