@@ -102,6 +102,24 @@ body.edit .dadd.show{display:flex}
 #dtbl td.z{color:var(--line)}
 #dtbl td.dsum{font-weight:900;background:var(--sumbg)}
 .dempty{padding:18px 14px;color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+/* 주문 명단 */
+.vtabs{display:flex;gap:6px;max-width:1280px;margin:12px auto 0;padding:0 14px}
+.vtabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px;cursor:pointer;min-height:40px}
+.vtabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+.obar,.oform{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
+.oform{background:light-dark(#fff8e1,#2c2616)}
+.obar .osp{flex:1}
+.obar select,.obar input,.oform input{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 8px;font:inherit;font-size:14px}
+.oform input{width:130px}
+#otbl{min-width:880px}
+#otbl th,#otbl td{text-align:center}
+#otbl th.l,#otbl td.l{text-align:left}
+#otbl td.q{font-weight:900;text-align:right}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;color:#fff}
+.chip.on{background:#c2457a}.chip.off{background:#2b6cc4}
+#otbl tr.dsep td{background:var(--panel2);font-weight:900;text-align:left;color:var(--red2);border-top:2px solid var(--line)}
+#otbl .xb{border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
 /* 편집 칸 */
 .ed{display:none}
 body.edit .ed{display:inline-flex}
@@ -180,8 +198,9 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   </div>
  </div>
 </header>
+<nav class="vtabs" role="tablist"><button type="button" class="on" data-v="stat">📊 예약 현황</button><button type="button" data-v="ord">📋 주문 명단</button></nav>
 
-<main>
+<main id="statV">
  <section class="kpis" id="kpis" aria-label="요약"></section>
 
  <section class="sec" aria-labelledby="t1">
@@ -217,6 +236,29 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   </div>
  </section>
  <p class="foot">온라인 = 해피오더 주문내역 엑셀 집계(취소완료 제외, 전 채널) · 예약 합계 = 온라인 + 오프라인 · 잔여 = 총수량 − 예약 합계 · 소진율 = 예약 합계 ÷ 총수량 (60% 이상 인기) · 현장판매 = 잔여 − 3차 오픈 − 보험용</p>
+</main>
+<main id="ordV" hidden>
+ <section class="sec" aria-labelledby="t9">
+  <div class="sech"><h2 id="t9">주문 명단 (온라인 + 오프라인)</h2><span class="hint" id="oSum"></span></div>
+  <div class="obar">
+   <button type="button" class="tbtn" id="oOnB">📥 해피오더 엑셀 불러오기</button><input type="file" id="oOnF" accept=".xlsx,.xls,.csv" hidden>
+   <button type="button" class="tbtn" id="oOffB">📥 오프라인 명단 엑셀 불러오기</button><input type="file" id="oOffF" accept=".xlsx,.xls,.csv" hidden>
+   <button type="button" class="tbtn" id="oAddB">+ 오프라인 주문 추가</button>
+   <span class="osp"></span>
+   <select id="oCh" aria-label="채널"><option value="">전체 채널</option><option value="on">온라인</option><option value="off">오프라인</option></select>
+   <select id="oDay" aria-label="요청일"><option value="">전체 날짜</option></select>
+   <input type="search" id="oQ" placeholder="이름·상품·번호 찾기" aria-label="찾기">
+  </div>
+  <div class="oform" id="oForm" hidden>
+   <input id="fP" placeholder="주문상품" list="oItems"><datalist id="oItems"></datalist>
+   <input id="fQ" inputmode="numeric" placeholder="수량" style="width:64px">
+   <input id="fN" placeholder="주문자명"><input id="fT" inputmode="tel" placeholder="연락처">
+   <input id="fD" type="date" aria-label="요청일"><input id="fH" type="time" aria-label="요청시간">
+   <button type="button" class="tbtn" id="fOk">추가</button>
+  </div>
+  <div class="tw"><table id="otbl"><thead><tr><th>주문채널</th><th class="l">주문상품</th><th>주문수량</th><th class="l">주문자명</th><th>주문자 연락처</th><th>배달/픽업 요청일</th><th>배달/픽업 요청시간</th><th></th></tr></thead><tbody id="otb"></tbody><tfoot id="otf"></tfoot></table></div>
+  <p class="note">🔒 이름·연락처는 <b>이 기기(브라우저)에만</b> 저장돼요. 공유 서버와 사이트 코드는 링크만 있으면 누구나 볼 수 있어서 개인정보는 올리지 않아요. 다른 기기에서 보려면 거기서도 엑셀을 한 번 불러오면 돼요.</p>
+ </section>
 </main>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast"></div>
@@ -485,6 +527,59 @@ function hoPreview(P){
  }
  draw();m.addEventListener('click',e=>{if(e.target===m)m.remove()});
 }
+
+// ---------- 주문 명단 (이 기기에만 저장) ----------
+const OK_ON='xmbot_orders_on_'+YEAR,OK_OFF='xmbot_orders_off_'+YEAR;
+const lget=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('이 기기에 저장하지 못했어요')}};
+let OON=lget(OK_ON)||{list:[],file:''},OOFF=lget(OK_OFF)||[];
+const hm=v=>{if(v==null||v==='')return'';if(typeof v==='number'&&v<1){const m=Math.round(v*1440);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+ const x=String(v).match(/(\d{1,2})\s*[:시]\s*(\d{2})?/);if(x)return x[1].padStart(2,'0')+':'+(x[2]||'00');return String(v).trim()};
+function colOf(H,...tests){return H.findIndex(h=>tests.some(t=>t instanceof RegExp?t.test(h):h===t))}
+function sheetRows(wb){const ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true})}
+function parseList(A,needCh){
+ const hi=A.findIndex((r,i)=>i<15&&r.some(x=>/주문상품/.test(String(x)))&&r.some(x=>/주문수량/.test(String(x))));
+ if(hi<0)throw new Error('주문상품·주문수량 칸이 있는 엑셀이 아니에요');
+ const H=A[hi].map(x=>String(x).replace(/\s+/g,''));
+ const c={ch:colOf(H,/주문채널/,/^채널$/),p:colOf(H,/주문상품/),q:colOf(H,/주문수량/),n:colOf(H,/주문자명/,/주문자이름/,/^주문자$/,/고객명/),t:colOf(H,/주문자.*연락처/,/연락처/,/휴대폰/,/전화/),d:colOf(H,/요청일/,/픽업일/),h:colOf(H,/요청시간/,/픽업시간/),s:colOf(H,/주문상태/)};
+ const out=[];let cancel=0;
+ A.slice(hi+1).forEach(r=>{const p=String(r[c.p]||'').trim();if(!p)return;if(c.s>=0&&/취소/.test(String(r[c.s]))){cancel++;return}
+  const dv=c.d>=0?r[c.d]:'';let h=c.h>=0?hm(r[c.h]):'';if(!h&&typeof dv==='string'){const m=dv.match(/\d{1,2}:\d{2}/);if(m)h=hm(m[0])}
+  out.push({ch:c.ch>=0?String(r[c.ch]).trim():needCh,p,q:N(r[c.q])||1,n:c.n>=0?String(r[c.n]).trim():'',t:c.t>=0?String(r[c.t]).trim():'',d:hoDate(dv),h})});
+ return{out,cancel}}
+$('#oOnB').onclick=()=>{$('#oOnF').value='';$('#oOnF').click()};
+$('#oOffB').onclick=()=>{$('#oOffF').value='';$('#oOffF').click()};
+$('#oOnF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{toast('파일을 읽는 중…');await loadXLSX();const r=parseList(sheetRows(XLSX.read(await f.arrayBuffer(),{type:'array'})),'해피오더');
+ OON={list:r.out,file:f.name};lset(OK_ON,OON);renderOrd();toast('온라인 '+r.out.length+'건 불러왔어요'+(r.cancel?' (취소 '+r.cancel+'건 제외)':''))}catch(err){toast(err.message||'파일을 읽지 못했어요')}};
+$('#oOffF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{toast('파일을 읽는 중…');await loadXLSX();const r=parseList(sheetRows(XLSX.read(await f.arrayBuffer(),{type:'array'})),'매장(오프라인)');
+ if(OOFF.length&&!confirm('지금 있는 오프라인 '+OOFF.length+'건을 이 파일로 바꿀까요?'))return;OOFF=r.out.map(x=>Object.assign(x,{off:1}));lset(OK_OFF,OOFF);renderOrd();toast('오프라인 '+r.out.length+'건 불러왔어요')}catch(err){toast(err.message||'파일을 읽지 못했어요')}};
+$('#oAddB').onclick=()=>{const f=$('#oForm');f.hidden=!f.hidden;if(!f.hidden)$('#fP').focus()};
+$('#fOk').onclick=()=>{const p=$('#fP').value.trim(),q=Math.round(N($('#fQ').value))||1,d=$('#fD').value;if(!p){toast('주문상품을 적어 주세요');return}if(!d){toast('요청일을 골라 주세요');return}
+ OOFF.push({ch:'매장(오프라인)',p,q,n:$('#fN').value.trim(),t:$('#fT').value.trim(),d,h:$('#fH').value,off:1});lset(OK_OFF,OOFF);['fP','fQ','fN','fT','fH'].forEach(i=>$('#'+i).value='');renderOrd();toast('추가했어요')};
+$('#otb').addEventListener('click',e=>{const b=e.target.closest('.xb');if(!b)return;const i=+b.dataset.i,o=OOFF[i];if(!o||!confirm((o.n||'')+' '+o.p+' '+o.q+'개를 명단에서 뺄까요?'))return;OOFF.splice(i,1);lset(OK_OFF,OOFF);renderOrd()});
+['oCh','oDay'].forEach(i=>$('#'+i).onchange=renderOrd);$('#oQ').oninput=renderOrd;
+function renderOrd(){
+ $('#oItems').innerHTML=rows().map(r=>'<option value="'+esc(r.n)+'">').join('');
+ const all=OON.list.map(o=>Object.assign({},o,{off:0})).concat(OOFF.map((o,i)=>Object.assign({},o,{off:1,i})));
+ const days=[...new Set(all.map(o=>o.d).filter(Boolean))].sort(),sel=$('#oDay').value;
+ $('#oDay').innerHTML='<option value="">전체 날짜</option>'+days.map(d=>'<option value="'+d+'"'+(d===sel?' selected':'')+'>'+(+d.slice(5,7))+'/'+(+d.slice(8,10))+'('+WD[new Date(d+'T00:00:00').getDay()]+')</option>').join('');
+ const ch=$('#oCh').value,q=$('#oQ').value.trim().toLowerCase(),dv=$('#oDay').value;
+ const L=all.filter(o=>(!ch||(ch==='off')===!!o.off)&&(!dv||o.d===dv)&&(!q||(o.p+' '+o.n+' '+o.t+' '+o.ch).toLowerCase().includes(q)))
+  .sort((a,b)=>(a.d||'9').localeCompare(b.d||'9')||(a.h||'99').localeCompare(b.h||'99')||a.off-b.off||(a.n||'').localeCompare(b.n||''));
+ let h='',cur=null,dq=0,dn=0;const flush=()=>{};
+ const grp={};L.forEach(o=>{const k=o.d||'';(grp[k]=grp[k]||{n:0,q:0});grp[k].n++;grp[k].q+=o.q});
+ L.forEach(o=>{if(o.d!==cur){cur=o.d;const g=grp[cur||''];h+='<tr class="dsep"><td colspan="8">'+(cur?(+cur.slice(5,7))+'월 '+(+cur.slice(8,10))+'일 ('+WD[new Date(cur+'T00:00:00').getDay()]+')':'요청일 없음')+' · '+fmt(g.n)+'건 '+fmt(g.q)+'개</td></tr>'}
+  h+='<tr><td><span class="chip '+(o.off?'off':'on')+'">'+esc(o.ch||(o.off?'매장(오프라인)':'해피오더'))+'</span></td><td class="l">'+esc(o.p)+'</td><td class="q">'+fmt(o.q)+'</td><td class="l">'+esc(o.n)+'</td><td>'+esc(o.t)+'</td><td>'+(o.d?(+o.d.slice(5,7))+'/'+(+o.d.slice(8,10)):'')+'</td><td>'+esc(o.h)+'</td><td>'+(o.off?'<button type="button" class="xb" data-i="'+o.i+'" aria-label="빼기">✕</button>':'')+'</td></tr>'});
+ if(!L.length)h='<tr><td colspan="8" class="dempty">'+(all.length?'조건에 맞는 주문이 없어요':'「해피오더 엑셀 불러오기」와 「오프라인 명단 엑셀 불러오기」로 명단을 채워 주세요')+'</td></tr>';
+ $('#otb').innerHTML=h;
+ const on=L.filter(o=>!o.off),off=L.filter(o=>o.off),sq=a=>a.reduce((s,o)=>s+o.q,0);
+ $('#otf').innerHTML=L.length?'<tr><td colspan="2" class="l">합계</td><td class="q">'+fmt(sq(L))+'</td><td colspan="5" class="l">온라인 '+fmt(on.length)+'건 '+fmt(sq(on))+'개 · 오프라인 '+fmt(off.length)+'건 '+fmt(sq(off))+'개</td></tr>':'';
+ $('#oSum').textContent=(OON.file?'해피오더: '+OON.file.slice(0,40):'');
+}
+document.querySelector('.vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;
+ document.querySelectorAll('.vtabs button').forEach(x=>x.classList.toggle('on',x===b));$('#statV').hidden=v!=='stat';$('#ordV').hidden=v!=='ord';
+ if(v==='ord')renderOrd();else renderChart(rows());try{localStorage.setItem('xmbot_view',v)}catch(e){}});
+try{if(localStorage.getItem('xmbot_view')==='ord')document.querySelector('.vtabs [data-v=ord]').click()}catch(e){}
 
 render();
 if(!docRef)sync('bad','오프라인');
