@@ -544,13 +544,13 @@ $('#hoFile').addEventListener('change',async e=>{const f=e.target.files&&e.targe
   const A=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
   const hi=A.findIndex((r,i)=>i<15&&r.indexOf('주문상품')>=0&&r.indexOf('주문수량')>=0);
   if(hi<0)throw new Error('해피오더 주문내역 파일이 아니에요 (주문상품·주문수량 칸이 없어요)');
-  const H=A[hi].map(x=>String(x).trim()),cP=H.indexOf('주문상품'),cQ=H.indexOf('주문수량'),cS=H.indexOf('주문상태'),cD=H.indexOf('배달/픽업요청일'),cT=H.findIndex(h=>/요청시간|픽업시간/.test(h.replace(/\s+/g,'')));
+  const H=A[hi].map(x=>String(x).trim()),cP=H.indexOf('주문상품'),cQ=H.indexOf('주문수량'),cS=H.indexOf('주문상태'),H0=H.map(h=>h.replace(/\s+/g,'')),cD=(H.indexOf('배달/픽업요청일')>=0?H.indexOf('배달/픽업요청일'):H0.findIndex(h=>/(요청|픽업|배달|수령|방문).*(일|일자|날짜|일시)$/.test(h)&&!/주문/.test(h))),cT=H0.findIndex(h=>/(요청|픽업|배달|수령|방문).*(시간|시각)|^(시간|시각)$/.test(h)&&!/주문/.test(h));
   const rows=[];let cancels=0,cq=0;const days={};
   A.slice(hi+1).forEach(r=>{const p=String(r[cP]||'').trim();if(!p)return;const q=N(r[cQ]);
    if(cS>=0&&/취소/.test(String(r[cS]))){cancels++;cq+=q;return}
-   const dd=cD>=0?hoDate(r[cD]):'';let tt=cT>=0?hm(r[cT]):'';if(!tt&&cD>=0){const m=String(r[cD]).match(/\d{1,2}:\d{2}/);if(m)tt=m[0]}rows.push({p,k:hoKey(p),q,d:dd,hf:halfOf(tt)});if(dd)days[dd]=1});
+   const dd=cD>=0?hoDate(r[cD]):'';let tt=cT>=0?hm(r[cT]):'';if(!tt&&cD>=0&&r[cD]!=='')tt=hm(r[cD]);rows.push({p,k:hoKey(p),q,d:dd,hf:halfOf(tt)});if(dd)days[dd]=1});
   const m=f.name.match(/(20\d{12})/);
-  hoPreview({rows,cancels,cq,file:f.name,stamp:m?m[1]:'',days:Object.keys(days).sort()});
+  hoPreview({tcol:cT>=0?H[cT]:'',rows,cancels,cq,file:f.name,stamp:m?m[1]:'',days:Object.keys(days).sort()});
  }catch(err){console.warn(err);toast(err.message||'파일을 읽지 못했어요')}});
 
 function hoPreview(P){
@@ -562,7 +562,7 @@ function hoPreview(P){
  function draw(){const C=calc(),R=rows();let tot0=0,tot1=0;
   const old=D.ho&&D.ho.stamp&&P.stamp&&P.stamp<D.ho.stamp;
   m.innerHTML='<div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="hot"><h3 id="hot">해피오더 → 온라인 수량 반영</h3><p>'+esc(P.file)+'<br>주문 '+fmt(C.orders)+'건 · '+fmt(C.q)+'개 집계, 취소완료 '+fmt(P.cancels)+'건('+fmt(P.cq)+'개) 제외'+(P.days.length?' · 픽업 '+P.days[0].slice(5)+'~'+P.days[P.days.length-1].slice(5):'')+'</p>'+
-   (old?'<div class="warn">⚠ 지난번에 반영한 파일보다 예전 파일이에요. 그래도 반영할까요?</div>':'')+
+   '<p style="margin:4px 0">픽업 시간: '+(()=>{let a=0,b=0,u=0;P.rows.forEach(r=>{if(r.hf==='am')a+=r.q;else if(r.hf==='pm')b+=r.q;else u+=r.q});return'오전 <b>'+a+'</b>개 · 오후 <b>'+b+'</b>개'+(u?' · <span style="color:var(--red2)">시간 미정 <b>'+u+'</b>개</span>':'')+(P.tcol?' (「'+esc(P.tcol)+'」 칸 기준)':(a+b?' (요청일 칸의 시간 기준)':' <span style="color:var(--red2)">— 시간 칸을 못 찾았어요</span>'))})()+'</p>'+(old?'<div class="warn">⚠ 지난번에 반영한 파일보다 예전 파일이에요. 그래도 반영할까요?</div>':'')+
    (Object.keys(C.unk).length?'<div class="unk"><b>어느 품목인지 모르는 상품이 있어요.</b> 골라 주시면 다음부터 자동으로 맞춰요.'+Object.keys(C.unk).map(k=>'<div style="margin-top:6px">'+esc(C.unk[k].name)+' <b>'+fmt(C.unk[k].q)+'개</b> → <select data-k="'+esc(k)+'"><option value="">선택…</option>'+ids.map(x=>'<option value="'+x[0]+'">'+esc(x[1])+'</option>').join('')+'<option value="-">케이크 아님(빼기)</option></select></div>').join('')+'</div>':'')+
    '<table class="ht"><thead><tr><th>제품명</th><th>지금</th><th>파일</th><th>차이</th></tr></thead><tbody>'+
    R.map(r=>{const v=C.cnt[r.id]||0,d=v-r.on;tot0+=r.on;tot1+=v;return'<tr><td>'+esc(r.n)+'</td><td class="num">'+fmt(r.on)+'</td><td class="num"><b>'+fmt(v)+'</b></td><td class="num '+(d>0?'up':d<0?'dn':'')+'">'+(d>0?'+':'')+(d?fmt(d):'–')+'</td></tr>'}).join('')+
@@ -587,18 +587,21 @@ const OK_ON='xmbot_orders_on_'+YEAR,OK_OFF='xmbot_orders_off_'+YEAR;
 const lget=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('이 기기에 저장하지 못했어요')}if(k===OK_ON||k===OK_OFF||k===PK_K)onLocalChange()};
 let OON=lget(OK_ON)||{list:[],file:''},OOFF=lget(OK_OFF)||[];
-const hm=v=>{if(v==null||v==='')return'';if(typeof v==='number'&&v<1){const m=Math.round(v*1440);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
- const x=String(v).match(/(\d{1,2})\s*[:시]\s*(\d{2})?/);if(x)return x[1].padStart(2,'0')+':'+(x[2]||'00');return String(v).trim()};
+const hm=v=>{if(v==null||v==='')return'';const p2=n=>String(n).padStart(2,'0');
+ if(v instanceof Date)return p2(v.getHours())+':'+p2(v.getMinutes());
+ if(typeof v==='number'){const f=v-Math.floor(v);if(!(f>0)&&v>=1)return'';const m=Math.round(f*1440)%1440;return p2(Math.floor(m/60))+':'+p2(m%60)}
+ const t=String(v);const x=t.match(/(\d{1,2})\s*(?::|시)\s*(\d{1,2})?/);if(!x)return'';let H=+x[1];const M=+(x[2]||0);
+ if(/오후|PM|pm/.test(t)&&H<12)H+=12;if(/오전|AM|am/.test(t)&&H===12)H=0;return H<24?p2(H)+':'+p2(M):''};
 function colOf(H,...tests){return H.findIndex(h=>tests.some(t=>t instanceof RegExp?t.test(h):h===t))}
 function sheetRows(wb){const ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true})}
 function parseList(A,needCh){
  const hi=A.findIndex((r,i)=>i<15&&r.some(x=>/주문상품/.test(String(x)))&&r.some(x=>/주문수량/.test(String(x))));
  if(hi<0)throw new Error('주문상품·주문수량 칸이 있는 엑셀이 아니에요');
  const H=A[hi].map(x=>String(x).replace(/\s+/g,''));
- const c={m:colOf(H,/비고/,/메모/,/요청사항/),ch:colOf(H,/주문채널/,/^채널$/),p:colOf(H,/주문상품/),q:colOf(H,/주문수량/),n:colOf(H,/주문자명/,/주문자이름/,/^주문자$/,/고객명/),t:colOf(H,/주문자.*연락처/,/연락처/,/휴대폰/,/전화/),d:colOf(H,/요청일/,/픽업일/),h:colOf(H,/요청시간/,/픽업시간/),s:colOf(H,/주문상태/)};
+ const c={m:colOf(H,/비고/,/메모/,/요청사항/),ch:colOf(H,/주문채널/,/^채널$/),p:colOf(H,/주문상품/),q:colOf(H,/주문수량/),n:colOf(H,/주문자명/,/주문자이름/,/^주문자$/,/고객명/),t:colOf(H,/주문자.*연락처/,/연락처/,/휴대폰/,/전화/),d:colOf(H,/요청일/,/픽업일/),h:colOf(H,/(요청|픽업|배달|수령|방문).*(시간|시각)/,/^(시간|시각)$/),s:colOf(H,/주문상태/)};
  const out=[];let cancel=0;
  A.slice(hi+1).forEach(r=>{const p=String(r[c.p]||'').trim();if(!p)return;if(c.s>=0&&/취소/.test(String(r[c.s]))){cancel++;return}
-  const dv=c.d>=0?r[c.d]:'';let h=c.h>=0?hm(r[c.h]):'';if(!h&&typeof dv==='string'){const m=dv.match(/\d{1,2}:\d{2}/);if(m)h=hm(m[0])}
+  const dv=c.d>=0?r[c.d]:'';let h=c.h>=0?hm(r[c.h]):'';if(!h&&dv!=='')h=hm(dv);
   const no=colOf(H,/주문번호/);out.push({k:(no>=0&&r[no]!==''?'o'+r[no]+'|'+p:''),ch:c.ch>=0?String(r[c.ch]).trim():needCh,p,q:N(r[c.q])||1,n:c.n>=0?String(r[c.n]).trim():'',t:c.t>=0?String(r[c.t]).trim():'',d:hoDate(dv),h,m:c.m>=0?String(r[c.m]).trim():''})});
  return{out,cancel}}
 $('#oOnB').onclick=()=>{$('#oOnF').value='';$('#oOnF').click()};
