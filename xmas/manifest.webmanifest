@@ -2,7 +2,7 @@
   "name": "XM관리봇",
   "short_name": "XM관리봇",
   "id": "/ichon-schedule/xmas/",
-  "start_url": "./",
+  "start_url": "./?app=1",
   "scope": "./",
   "display": "standalone",
   "background_color": "#b8121d",
