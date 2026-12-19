@@ -320,7 +320,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1219i</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1219j</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
@@ -417,6 +417,8 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
+const VER='1219j';
+try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
 const CACHE='xmbot_'+YEAR;
@@ -962,15 +964,16 @@ try{const vv=localStorage.getItem('xmbot_view');if(vv==='ord'||vv==='tent'||vv==
    '<div class="mrow"><button type="button" id="icp">주소 복사</button><button type="button" class="p" id="icl">닫기</button></div></div>';
   document.body.appendChild(m);m.querySelector('#icl').onclick=()=>m.remove();m.addEventListener('click',e=>{if(e.target===m)m.remove()});
   m.querySelector('#icp').onclick=async()=>{try{await navigator.clipboard.writeText(URL0);toast('주소를 복사했어요')}catch(e){prompt('이 주소를 복사하세요',URL0)}}}
- function toBrowser(){ // 앱·카톡 안에서 → 진짜 브라우저로 넘기기
+ function toBrowser(auto){ // 앱·카톡 안에서 → 진짜 브라우저로 넘기기
   const kk='kakaotalk://web/openExternal?url='+encodeURIComponent(URL0);
-  const intent='intent://'+HOST+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(URL0)+';end';
-  const intentAny='intent://'+HOST+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end';
+  const intent='intent://'+HOST+'#Intent;scheme=https;package=com.android.chrome;end';
+  const intentAny='intent://'+HOST+'#Intent;scheme=https;end';
   const list=ios?(kakao?[kk,'x-safari-https://'+HOST]:['x-safari-https://'+HOST,'googlechrome://'+HOST]):(kakao?[intent,kk,intentAny]:[intent,intentAny]);
-  toast((ios?'사파리':'크롬')+'로 넘어가는 중…');let k=0;
-  const go=()=>{if(document.hidden||k>=list.length){if(!document.hidden)toast('자동으로 못 넘어갔어요. 「주소 복사」 후 '+(ios?'사파리':'크롬')+'에 붙여 넣어 주세요');return}
-   const u=list[k++];try{const a=document.createElement('a');a.href=u;a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}catch(e){try{location.href=u}catch(e2){}}
-   setTimeout(go,1300)};go()}
+  if(!auto)toast((ios?'사파리':'크롬')+'로 넘어가는 중…');let k=0;
+  const go=()=>{if(document.hidden)return;if(k>=list.length){if(!auto)toast('자동으로 못 넘어갔어요. 「주소 복사」 후 '+(ios?'사파리':'크롬')+'에 붙여 넣어 주세요');return}
+   try{location.href=list[k++]}catch(e){}setTimeout(go,1500)};go()}
+ // 카톡 안에서 열리면 (설치·로그인 유지가 안 되니) 한 번 자동으로 바깥 브라우저로 넘겨요
+ if(kakao){let done=0;try{done=sessionStorage.getItem('xm_ext')}catch(e){}if(!done){try{sessionStorage.setItem('xm_ext','1')}catch(e){}setTimeout(()=>toBrowser(true),300)}}
  async function install(){if(dp){try{const d0=dp;dp=null;d0.prompt();const r=await d0.userChoice;if(r.outcome==='accepted'){b.hidden=true;const n=$('#instBn');if(n)n.remove();return}}catch(e){console.warn(e)}}
   sheet()}
  function sheet(){const o=$('#instM');if(o)o.remove();const m=document.createElement('div');m.className='modal';m.id='instM';const br=ios?'사파리':'크롬';
