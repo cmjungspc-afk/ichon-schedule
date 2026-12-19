@@ -90,7 +90,18 @@ tfoot tr.prog td.nm{color:var(--ink)}
 tr:hover td:not(.sum):not(.third):not(.ins):not(.field){background-color:light-dark(#fbf8f4,#25211e)}
 tbody tr:hover td.nm{background:light-dark(#fbf8f4,#25211e)}
 
-#dtbl{min-width:0}
+#dtbl{min-width:0;width:auto;font-size:16px}
+#dtbl th,#dtbl td{padding:8px 10px}
+#dtbl td.num{text-align:center;font-weight:800;min-width:46px;font-size:17px}
+#dtbl thead th{font-size:13.5px;padding:7px 8px}
+#dtbl thead tr.h2 th{font-size:12.5px;font-weight:700;background:#2b4a70;top:30px}
+#dtbl thead tr.h2 th.und{background:#5a6472}
+#dtbl .dg{border-left:2px solid light-dark(#c9bcae,#4a4036)}
+#dtbl thead .dg{border-left-color:rgba(255,255,255,.35)}
+#dtbl tbody tr:nth-child(even) td{background-color:light-dark(#faf7f3,#1f1c1a)}
+#dtbl tbody tr:nth-child(even) td.nm{background:light-dark(#faf7f3,#1f1c1a)}
+#dtbl tfoot tr.dday td{font-weight:900;font-size:16px;border-top:1px solid var(--line)}
+#dtbl td.nm{font-size:15px}
 .dtabs{display:inline-flex;gap:4px}.dtabs .tbtn.on{background:#1f3a5c;color:#fff;border-color:#1f3a5c}
 .dadd{display:none;align-items:center;gap:8px;padding:9px 14px;background:light-dark(#fff8e1,#2c2616);border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap}
 .dadd.show{display:flex}
@@ -99,7 +110,7 @@ tbody tr:hover td.nm{background:light-dark(#fbf8f4,#25211e)}
 #dtbl td small{display:block;font-size:10.5px;color:var(--mute);font-weight:500}
 #dtbl th.today,#dtbl td.today{background:light-dark(#fff6dc,#2e2717)}
 #dtbl thead th.today{background:#8e0f1f}
-#dtbl td.z{color:var(--line)}
+#dtbl td.z{color:var(--mute)}
 #dtbl td.dsum{font-weight:900;background:var(--sumbg)}
 .dempty{padding:18px 14px;color:var(--mute);font-size:14px}
 [hidden]{display:none!important}
@@ -110,6 +121,11 @@ tbody tr:hover td.nm{background:light-dark(#fbf8f4,#25211e)}
 .obar,.oform{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
 .oform{background:light-dark(#fff8e1,#2c2616)}
 .obar .osp{flex:1}
+.osearch{display:inline-flex;align-items:stretch;border:2px solid #2e9e5b;border-radius:10px;overflow:hidden;background:var(--panel)}
+.obar .osearch input{border:0;border-radius:0;height:40px;font-size:15px;min-width:150px;outline:none}
+.osearch button{border:0;background:#2e9e5b;color:#fff;font-weight:800;font-size:14px;padding:0 14px;cursor:pointer;white-space:nowrap}
+.osearch button:active{background:#25864c}
+.osearch:focus-within{box-shadow:0 0 0 3px rgba(46,158,91,.25)}
 .obar select,.obar input,.oform input{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 8px;font:inherit;font-size:14px}
 .oform input{width:130px}
 #otbl{min-width:880px}
@@ -233,9 +249,9 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
  </section>
 
  <section class="sec" aria-labelledby="t3">
-  <div class="sech"><h2 id="t3">일자별 케이크 수량 (픽업일 기준)</h2><span class="hint" id="dayHint"></span>
+  <div class="sech"><h2 id="t3">일자별 케이크 수량 (픽업일 기준)</h2><span class="hint ch" id="dayHint"></span>
    <span class="dtabs" role="tablist"><button type="button" class="tbtn on" data-m="all">전체</button><button type="button" class="tbtn" data-m="on">온라인</button><button type="button" class="tbtn" data-m="off">오프라인</button></span></div>
-  <div class="dadd" id="dadd"><b>오프라인 입력</b><span>칸을 눌러 특납·매장 예약 수량을 적으면 바로 저장되고, 위 표의 오프라인 수량에 합쳐져요.</span><input type="date" id="dnew" aria-label="추가할 날짜"><button type="button" class="tbtn" id="dnewB">날짜 추가</button></div>
+  <div class="dadd" id="dadd"><b>오프라인 입력</b><span>칸을 눌러 특납·매장 예약 수량을 적으면 바로 저장되고, 위 표의 오프라인 수량에 합쳐져요.</span><input type="date" id="dnew" aria-label="추가할 날짜"><button type="button" class="tbtn" id="dnewB">날짜 추가</button><button type="button" class="tbtn" id="dFromList">📋 주문 명단 시간으로 다시 세기</button></div>
   <div class="tw"><table id="dtbl"><thead id="dth"></thead><tbody id="dtb"></tbody><tfoot id="dtf"></tfoot></table></div>
  </section>
 
@@ -259,7 +275,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
    <select id="oCh" aria-label="채널"><option value="">전체 채널</option><option value="on">온라인</option><option value="off">오프라인</option></select>
    <select id="oPk" aria-label="픽업"><option value="">픽업 전체</option><option value="no">미픽업만</option><option value="yes">픽업 완료만</option></select>
    <select id="oDay" aria-label="요청일"><option value="">전체 날짜</option></select>
-   <input type="search" id="oQ" placeholder="이름·상품·번호 찾기" aria-label="찾기">
+   <span class="osearch"><input type="search" id="oQ" placeholder="이름·상품·번호" aria-label="이름 검색"><button type="button" id="oQB">🔍 이름 검색</button></span>
   </div>
   <div class="oform" id="oForm" hidden>
    <input id="fP" placeholder="주문상품" list="oItems"><datalist id="oItems"></datalist>
@@ -398,36 +414,48 @@ document.addEventListener('touchstart',e=>{if(!e.target.closest('#chart'))$('#ti
 
 const WD='일월화수목금토';
 let DM='all';
+const HALF={am:'오전',pm:'오후','':'시간 미정'};
+const halfOf=h=>{const m=String(h||'').match(/^(\d{1,2})/);if(!m)return'';return +m[1]<13?'am':'pm'};
+const dkey=(d,hf)=>hf?d+'|'+hf:d;
 function renderDays(R){
- const B=D.byDay||{},O=offDay(),ok=d=>/^\d{4}-\d{2}-\d{2}$/.test(d);
- const ds={};Object.keys(B).filter(ok).forEach(d=>ds[d]=1);Object.keys(O).filter(ok).forEach(d=>ds[d]=1);
+ const B=D.byDay||{},O=offDay(),okk=k=>/^\d{4}-\d{2}-\d{2}(\|(am|pm))?$/.test(k);
+ const useB=DM!=='off',useO=DM!=='on';
+ const ds={},und={};
+ [[B,useB],[O,useO]].forEach(([M,use])=>Object.keys(M).filter(okk).forEach(k=>{const d=k.slice(0,10);ds[d]=1;if(use&&k.length===10&&Object.values(M[k]||{}).some(v=>N(v)>0))und[d]=1}));
  const days=Object.keys(ds).sort();
  document.querySelectorAll('.dtabs .tbtn').forEach(b=>b.classList.toggle('on',b.dataset.m===DM));
  $('#dadd').classList.toggle('show',DM==='off');
  const ed=DM==='off';
  if(!days.length){$('#dth').innerHTML='';$('#dtf').innerHTML='';$('#dtb').innerHTML='<tr><td class="dempty" style="text-align:left">아직 날짜별 수량이 없어요.</td></tr>';return}
  const now=new Date(),td=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
- const lab=d=>{const x=new Date(d+'T00:00:00');return(+d.slice(5,7))+'/'+(+d.slice(8,10))+'<br>('+WD[x.getDay()]+')'};
- const tc=d=>d===td?' today':'';
- const gv=(d,id)=>{const a=N(B[d]&&B[d][id]),b=N(O[d]&&O[d][id]);return DM==='on'?a:DM==='off'?b:a+b};
- $('#dth').innerHTML='<tr><th class="nm">제품명</th>'+days.map(d=>'<th class="'+tc(d).trim()+'">'+lab(d)+'</th>').join('')+'<th>합계</th></tr>';
- const col={};let all=0;
- $('#dtb').innerHTML=R.map(r=>{let t=0;const c=days.map(d=>{const v=gv(d,r.id);t+=v;col[d]=(col[d]||0)+v;
-   if(ed)return'<td class="num'+tc(d)+(v?'':' z')+'"><span class="vw">'+(v?fmt(v):'-')+'</span><input class="in din ed" inputmode="numeric" data-d="'+d+'" data-id="'+r.id+'" value="'+(v||'')+'" placeholder="0" aria-label="'+esc(r.n)+' '+d+'"></td>';
-   let sub='';if(DM==='all'&&v){const a=N(B[d]&&B[d][r.id]),b=v-a;if(a&&b)sub='<small>온 '+a+' · 오 '+b+'</small>'}
-   return'<td class="num'+tc(d)+(v?'':' z')+'">'+(v?fmt(v):'-')+sub+'</td>'}).join('');all+=t;
-  return'<tr><td class="nm">'+esc(r.n)+'</td>'+c+'<td class="num dsum">'+fmt(t)+'</td></tr>'}).join('');
- $('#dtf').innerHTML='<tr><td class="nm">합계</td>'+days.map(d=>'<td class="num'+tc(d)+'">'+fmt(col[d]||0)+'</td>').join('')+'<td class="num">'+fmt(all)+'</td></tr>';
- $('#dayHint').textContent=DM==='on'?'해피오더 온라인 주문 기준':DM==='off'?'특납·매장 예약 (직접 입력)':'온라인 + 오프라인';
+ const lab=d=>{const x=new Date(d+'T00:00:00');return(+d.slice(5,7))+'/'+(+d.slice(8,10))+' ('+WD[x.getDay()]+')'};
+ const cols=[];days.forEach(d=>{const hs=['am','pm'];if(und[d])hs.push('');hs.forEach((hf,j)=>cols.push({d,hf,first:j===0,n:hs.length}))});
+ const tc=c=>(c.d===td?' today':'')+(c.first?' dg':'');
+ const val=(M,c,id)=>N(M[dkey(c.d,c.hf)]&&M[dkey(c.d,c.hf)][id]);
+ const gv=(c,id)=>(useB?val(B,c,id):0)+(useO?val(O,c,id):0);
+ $('#dth').innerHTML='<tr><th class="nm" rowspan="2">제품명</th>'+days.map(d=>{const n=cols.filter(c=>c.d===d).length;return'<th colspan="'+n+'" class="dg'+(d===td?' today':'')+'">'+lab(d)+'</th>'}).join('')+'<th rowspan="2">합계</th></tr>'+
+  '<tr class="h2">'+cols.map(c=>'<th class="'+tc(c).trim()+(c.hf===''?' und':'')+'">'+HALF[c.hf]+'</th>').join('')+'</tr>';
+ const col=cols.map(()=>0);let all=0;
+ $('#dtb').innerHTML=R.map(r=>{let t=0;const c=cols.map((cc,i)=>{const v=gv(cc,r.id);t+=v;col[i]+=v;
+   if(ed)return'<td class="num'+tc(cc)+(v?'':' z')+'"><span class="vw">'+(v?fmt(v):'')+'</span><input class="in din ed" inputmode="numeric" data-d="'+dkey(cc.d,cc.hf)+'" data-id="'+r.id+'" value="'+(v||'')+'" placeholder="0" aria-label="'+esc(r.n)+' '+cc.d+' '+HALF[cc.hf]+'"></td>';
+   return'<td class="num'+tc(cc)+(v?'':' z')+'">'+(v?fmt(v):'')+'</td>'}).join('');all+=t;
+  return'<tr><td class="nm">'+esc(r.n)+'</td>'+c+'<td class="num dsum">'+(t?fmt(t):'')+'</td></tr>'}).join('');
+ $('#dtf').innerHTML='<tr><td class="nm">합계</td>'+cols.map((c,i)=>'<td class="num'+tc(c)+'">'+(col[i]?fmt(col[i]):'')+'</td>').join('')+'<td class="num">'+fmt(all)+'</td></tr>'+
+  '<tr class="dday"><td class="nm">일자 합계</td>'+days.map(d=>{let s=0;cols.forEach((c,i)=>{if(c.d===d)s+=col[i]});return'<td colspan="'+cols.filter(c=>c.d===d).length+'" class="num dg'+(d===td?' today':'')+'">'+fmt(s)+'</td>'}).join('')+'<td></td></tr>';
+ $('#dayHint').textContent=(DM==='on'?'해피오더 온라인':DM==='off'?'특납·매장 예약':'온라인 + 오프라인')+' · 오전 = 13시 전, 오후 = 13시부터';
 }
 document.querySelector('.dtabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;DM=b.dataset.m;renderDays(rows());markCells()});
 function saveOff(O){D.offDay=O;render();save('offDay',O)}
 $('#dtbl').addEventListener('change',e=>{const t=e.target;if(!t.matches('input.din'))return;
  let v=t.value.trim()===''?0:Math.round(Number(t.value.replace(/[^\d.-]/g,'')));if(!isFinite(v)||v<0){toast('0 이상의 숫자를 넣어 주세요');render();return}
- const O=JSON.parse(JSON.stringify(offDay())),d=t.dataset.d,id=t.dataset.id;O[d]=O[d]||{};if(v)O[d][id]=v;else delete O[d][id];saveOff(O)});
+ const O=JSON.parse(JSON.stringify(offDay())),d=t.dataset.d,id=t.dataset.id;O[d]=O[d]||{};if(v)O[d][id]=v;else delete O[d][id];if(!Object.keys(O[d]).length&&d.length===10)delete O[d];saveOff(O)});
 $('#dtbl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input.din'))e.target.blur()});
 $('#dnewB').addEventListener('click',()=>{if(!USER){login(()=>$('#dnewB').click());return}const d=$('#dnew').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){toast('날짜를 골라 주세요');return}
- const O=JSON.parse(JSON.stringify(offDay()));if(O[d]||(D.byDay||{})[d]){toast('이미 있는 날짜예요');return}O[d]={};saveOff(O);toast((+d.slice(5,7))+'/'+(+d.slice(8,10))+' 칸을 추가했어요')});
+ const O=JSON.parse(JSON.stringify(offDay()));if(Object.keys(O).concat(Object.keys(D.byDay||{})).some(k=>k.slice(0,10)===d)){toast('이미 있는 날짜예요');return}O[d+'|am']={};O[d+'|pm']={};saveOff(O);toast((+d.slice(5,7))+'/'+(+d.slice(8,10))+' 칸을 추가했어요')});
+$('#dFromList').addEventListener('click',()=>{const go=()=>{if(!OOFF.length){toast('주문 명단에 오프라인 주문이 없어요');return}
+  const O={};let tq=0,skip=0,noT=0;OOFF.forEach(o=>{const id=itemId(o.p);if(!id||!o.d){skip+=N(o.q);return}const hf=halfOf(o.h);if(!hf)noT+=N(o.q);const k=dkey(o.d,hf);O[k]=O[k]||{};O[k][id]=(O[k][id]||0)+N(o.q);tq+=N(o.q)});
+  if(!confirm('오프라인 날짜별 수량을 주문 명단 기준으로 다시 셀까요?\n총 '+tq+'개'+(noT?' (시간 없는 '+noT+'개는 「시간 미정」)':'')+(skip?'\n케이크 이름·날짜를 모르는 '+skip+'개는 빠져요':'')))return;saveOff(O);toast('주문 명단 기준으로 다시 셌어요')};
+ if(USER)go();else login(go)});
 // ---------- 칸 눌러서 고치기 ----------
 let EDITING=null;
 const cellSel=el=>'input.in'+['id','k','d','src','i','f'].filter(a=>el.dataset[a]!=null).map(a=>'[data-'+a+'="'+el.dataset[a]+'"]').join('');
@@ -516,11 +544,11 @@ $('#hoFile').addEventListener('change',async e=>{const f=e.target.files&&e.targe
   const A=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
   const hi=A.findIndex((r,i)=>i<15&&r.indexOf('주문상품')>=0&&r.indexOf('주문수량')>=0);
   if(hi<0)throw new Error('해피오더 주문내역 파일이 아니에요 (주문상품·주문수량 칸이 없어요)');
-  const H=A[hi].map(x=>String(x).trim()),cP=H.indexOf('주문상품'),cQ=H.indexOf('주문수량'),cS=H.indexOf('주문상태'),cD=H.indexOf('배달/픽업요청일');
+  const H=A[hi].map(x=>String(x).trim()),cP=H.indexOf('주문상품'),cQ=H.indexOf('주문수량'),cS=H.indexOf('주문상태'),cD=H.indexOf('배달/픽업요청일'),cT=H.findIndex(h=>/요청시간|픽업시간/.test(h.replace(/\s+/g,'')));
   const rows=[];let cancels=0,cq=0;const days={};
   A.slice(hi+1).forEach(r=>{const p=String(r[cP]||'').trim();if(!p)return;const q=N(r[cQ]);
    if(cS>=0&&/취소/.test(String(r[cS]))){cancels++;cq+=q;return}
-   const dd=cD>=0?hoDate(r[cD]):'';rows.push({p,k:hoKey(p),q,d:dd});if(dd)days[dd]=1});
+   const dd=cD>=0?hoDate(r[cD]):'';let tt=cT>=0?hm(r[cT]):'';if(!tt&&cD>=0){const m=String(r[cD]).match(/\d{1,2}:\d{2}/);if(m)tt=m[0]}rows.push({p,k:hoKey(p),q,d:dd,hf:halfOf(tt)});if(dd)days[dd]=1});
   const m=f.name.match(/(20\d{12})/);
   hoPreview({rows,cancels,cq,file:f.name,stamp:m?m[1]:'',days:Object.keys(days).sort()});
  }catch(err){console.warn(err);toast(err.message||'파일을 읽지 못했어요')}});
@@ -530,7 +558,7 @@ function hoPreview(P){
  const alias=Object.assign({},D.alias||{});
  const m=document.createElement('div');m.className='modal';document.body.appendChild(m);
  const ids=rows().map(r=>[r.id,r.n]);
- function calc(){const cnt={},unk={},by={};let orders=0,q=0;P.rows.forEach(r=>{const id=alias[r.k]||HO_DEFAULT[r.k];if(id==='-')return;if(id&&D.items[id]){cnt[id]=(cnt[id]||0)+r.q;orders++;q+=r.q;if(r.d){by[r.d]=by[r.d]||{};by[r.d][id]=(by[r.d][id]||0)+r.q}}else{(unk[r.k]=unk[r.k]||{name:r.p,q:0}).q+=r.q}});return{cnt,unk,orders,q,by}}
+ function calc(){const cnt={},unk={},by={};let orders=0,q=0;P.rows.forEach(r=>{const id=alias[r.k]||HO_DEFAULT[r.k];if(id==='-')return;if(id&&D.items[id]){cnt[id]=(cnt[id]||0)+r.q;orders++;q+=r.q;if(r.d){const bk=dkey(r.d,r.hf);by[bk]=by[bk]||{};by[bk][id]=(by[bk][id]||0)+r.q}}else{(unk[r.k]=unk[r.k]||{name:r.p,q:0}).q+=r.q}});return{cnt,unk,orders,q,by}}
  function draw(){const C=calc(),R=rows();let tot0=0,tot1=0;
   const old=D.ho&&D.ho.stamp&&P.stamp&&P.stamp<D.ho.stamp;
   m.innerHTML='<div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="hot"><h3 id="hot">해피오더 → 온라인 수량 반영</h3><p>'+esc(P.file)+'<br>주문 '+fmt(C.orders)+'건 · '+fmt(C.q)+'개 집계, 취소완료 '+fmt(P.cancels)+'건('+fmt(P.cq)+'개) 제외'+(P.days.length?' · 픽업 '+P.days[0].slice(5)+'~'+P.days[P.days.length-1].slice(5):'')+'</p>'+
@@ -583,7 +611,7 @@ $('#oAddB').onclick=()=>{const f=$('#oForm');f.hidden=!f.hidden;if(!f.hidden)$('
 $('#fOk').onclick=()=>{const p=$('#fP').value.trim(),q=Math.round(N($('#fQ').value))||1,d=$('#fD').value;if(!p){toast('주문상품을 적어 주세요');return}if(!d){toast('요청일을 골라 주세요');return}
  OOFF.push({k:'f'+Date.now(),ch:'매장(오프라인)',p,q,n:$('#fN').value.trim(),t:$('#fT').value.trim(),d,h:$('#fH').value,m:$('#fM').value.trim(),off:1});lset(OK_OFF,OOFF);['fP','fQ','fN','fT','fH','fM'].forEach(i=>$('#'+i).value='');renderOrd();toast('추가했어요')};
 $('#otb').addEventListener('click',e=>{const b=e.target.closest('.xb');if(!b)return;const i=+b.dataset.i,o=OOFF[i];if(!o||!confirm((o.n||'')+' '+o.p+' '+o.q+'개를 명단에서 뺄까요?'))return;OOFF.splice(i,1);lset(OK_OFF,OOFF);renderOrd()});
-['oCh','oDay','oPk'].forEach(i=>$('#'+i).onchange=renderOrd);$('#oQ').oninput=renderOrd;
+['oCh','oDay','oPk'].forEach(i=>$('#'+i).onchange=renderOrd);$('#oQ').oninput=renderOrd;$('#oQB').onclick=()=>{const q=$('#oQ');if(q.value.trim())renderOrd();q.focus()};$('#oQ').addEventListener('keydown',e=>{if(e.key==='Enter'){renderOrd();e.target.blur()}});
 const PK_K='xmbot_picked_'+YEAR;let PK=lget(PK_K)||{};
 const osig=o=>[o.p,o.q,o.n,o.t,o.d,o.h].join('|');
 function itemId(p){p=String(p||'');for(const id in D.items)if(D.items[id].n===p)return id;const A=D.alias||{},k=hoKey(p),k2=hoKey(p.replace(/\d+\s*차\s*(오픈)?/g,'').replace(/\(\s*\)/g,''));
