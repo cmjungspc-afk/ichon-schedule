@@ -98,6 +98,9 @@ tbody tr:hover td.nm{background:light-dark(#fbf8f4,#25211e)}
 .dsc .m{font-size:13.5px;color:var(--mute);font-weight:600}
 .dsc.am{border-color:#e0b24a;background:light-dark(#fff8e6,#2c2616)}.dsc.am h4{color:#a8740a}
 .dsc.pm{border-color:#5b7fb5;background:light-dark(#eef3fb,#1b2633)}.dsc.pm h4{color:#2f5b9a}
+#dtbl td.hs.am{background:light-dark(#fff3d6,#30281a)}#dtbl td.hs.pm{background:light-dark(#e6eefb,#1d2a3c)}#dtbl td.hs.und{background:light-dark(#eeeeee,#262626);color:var(--mute)}
+#dtbl td.dsum{border-right:2px solid light-dark(#c9bcae,#4a4036)}
+#dtbl thead th.hs.am{background:#a8740a}#dtbl thead th.hs.pm{background:#2f5b9a}#dtbl thead th.hs.und{background:#5a6472}
 #dtbl{min-width:0;width:auto;font-size:16px}
 #dtbl th,#dtbl td{padding:8px 10px}
 #dtbl td.num{text-align:center;font-weight:800;min-width:46px;font-size:17px}
@@ -442,15 +445,15 @@ function renderDays(R){
  const tc=c=>(c.d===td?' today':'')+(c.first?' dg':'');
  const val=(M,c,id)=>N(M[dkey(c.d,c.hf)]&&M[dkey(c.d,c.hf)][id]);
  const gv=(c,id)=>(useB?val(B,c,id):0)+(useO?val(O,c,id):0);
- $('#dth').innerHTML='<tr><th class="nm" rowspan="2">제품명</th>'+days.map(d=>{const n=cols.filter(c=>c.d===d).length;return'<th colspan="'+n+'" class="dg'+(d===td?' today':'')+'">'+lab(d)+'</th>'}).join('')+'<th rowspan="2">합계</th></tr>'+
+ const anyU=cols.some(c=>c.hf==='');const col=cols.map(()=>0);let all=0;const HS={am:0,pm:0,'':0};
+ $('#dth').innerHTML='<tr><th class="nm" rowspan="2">제품명</th><th rowspan="2" class="hs am">오전<br>합계</th><th rowspan="2" class="hs pm">오후<br>합계</th>'+(anyU?'<th rowspan="2" class="hs und">시간<br>미정</th>':'')+'<th rowspan="2" class="tot">합계</th>'+days.map(d=>{const n=cols.filter(c=>c.d===d).length;return'<th colspan="'+n+'" class="dg'+(d===td?' today':'')+'">'+lab(d)+'</th>'}).join('')+'</tr>'+
   '<tr class="h2">'+cols.map(c=>'<th class="'+tc(c).trim()+(c.hf===''?' und':'')+'">'+HALF[c.hf]+'</th>').join('')+'</tr>';
- const col=cols.map(()=>0);let all=0;
- $('#dtb').innerHTML=R.map(r=>{let t=0;const c=cols.map((cc,i)=>{const v=gv(cc,r.id);t+=v;col[i]+=v;
+ $('#dtb').innerHTML=R.map(r=>{let t=0;const hs={am:0,pm:0,'':0};const c=cols.map((cc,i)=>{const v=gv(cc,r.id);t+=v;col[i]+=v;hs[cc.hf]+=v;HS[cc.hf]+=v;
    if(ed)return'<td class="num'+tc(cc)+(v?'':' z')+'"><span class="vw">'+(v?fmt(v):'')+'</span><input class="in din ed" inputmode="numeric" data-d="'+dkey(cc.d,cc.hf)+'" data-id="'+r.id+'" value="'+(v||'')+'" placeholder="0" aria-label="'+esc(r.n)+' '+cc.d+' '+HALF[cc.hf]+'"></td>';
    return'<td class="num'+tc(cc)+(v?'':' z')+'">'+(v?fmt(v):'')+'</td>'}).join('');all+=t;
-  return'<tr><td class="nm">'+esc(r.n)+'</td>'+c+'<td class="num dsum">'+(t?fmt(t):'')+'</td></tr>'}).join('');
- $('#dtf').innerHTML='<tr><td class="nm">합계</td>'+cols.map((c,i)=>'<td class="num'+tc(c)+'">'+(col[i]?fmt(col[i]):'')+'</td>').join('')+'<td class="num">'+fmt(all)+'</td></tr>'+
-  '<tr class="dday"><td class="nm">일자 합계</td>'+days.map(d=>{let s=0;cols.forEach((c,i)=>{if(c.d===d)s+=col[i]});return'<td colspan="'+cols.filter(c=>c.d===d).length+'" class="num dg'+(d===td?' today':'')+'">'+fmt(s)+'</td>'}).join('')+'<td></td></tr>';
+  const z=v=>v?fmt(v):'';return'<tr><td class="nm">'+esc(r.n)+'</td><td class="num hs am">'+z(hs.am)+'</td><td class="num hs pm">'+z(hs.pm)+'</td>'+(anyU?'<td class="num hs und">'+z(hs[''])+'</td>':'')+'<td class="num dsum">'+(t?fmt(t):'')+'</td>'+c+'</tr>'}).join('');
+ $('#dtf').innerHTML='<tr><td class="nm">합계</td><td class="num hs am">'+fmt(HS.am)+'</td><td class="num hs pm">'+fmt(HS.pm)+'</td>'+(anyU?'<td class="num hs und">'+fmt(HS[''])+'</td>':'')+'<td class="num">'+fmt(all)+'</td>'+cols.map((c,i)=>'<td class="num'+tc(c)+'">'+(col[i]?fmt(col[i]):'')+'</td>').join('')+'</tr>'+
+  '<tr class="dday"><td class="nm">일자 합계</td><td colspan="'+(anyU?4:3)+'"></td>'+days.map(d=>{let s=0;cols.forEach((c,i)=>{if(c.d===d)s+=col[i]});return'<td colspan="'+cols.filter(c=>c.d===d).length+'" class="num dg'+(d===td?' today':'')+'">'+fmt(s)+'</td>'}).join('')+'</tr>';
  const S={am:[0,0],pm:[0,0],'':[0,0]};cols.forEach((c,i)=>{R.forEach(r=>{const v=gv(c,r.id);S[c.hf][0]+=v;S[c.hf][1]+=v*r.price})});
  const won=n=>fmt(Math.round(n/1000))+'천';
  $('#dsumbar').innerHTML=[['am','☀️ 오전 (13시 전)'],['pm','🌙 오후 (13시부터)'],['','⏳ 시간 미정']].filter(x=>x[0]!==''||S[''][0]).map(x=>'<div class="dsc '+(x[0]||'und')+'"><h4>'+x[1]+'</h4><div class="v num">'+fmt(S[x[0]][0])+'<small>개</small></div><div class="m num">정상가 기준 '+won(S[x[0]][1])+'</div></div>').join('')+'<div class="dsc"><h4>합계</h4><div class="v num">'+fmt(all)+'<small>개</small></div><div class="m num">정상가 기준 '+won(S.am[1]+S.pm[1]+S[''][1])+'</div></div>';
