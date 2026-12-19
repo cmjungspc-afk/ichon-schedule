@@ -510,8 +510,8 @@ function sync(state,text){$('#dot').className='dot '+state;$('#syncT').textConte
 // ---------- Firebase ----------
 try{firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();AUTH=firebase.auth();docRef=DB.doc(DOC)}catch(e){sync('bad','오프라인')}
 if(docRef){
- docRef.onSnapshot(sn=>{EXISTS=sn.exists;if(sn.exists){const d=sn.data()||{};D={items:d.items||{},prev:d.prev||{on:0,off:0},note:d.note||'',alias:d.alias||{},ho:d.ho||null,byDay:d.byDay||{},offDay:d.offDay||null};FROM='live';if(USER&&!d.offDay)setTimeout(()=>save('offDay',OFF_SEED),0);UPD=d.updatedAt&&d.updatedAt.toMillis?d.updatedAt.toMillis():UPD;try{localStorage.setItem(CACHE,JSON.stringify(D))}catch(e){}}
-  sync(sn.metadata.fromCache?'warn':'ok',sn.metadata.fromCache?'저장된 화면':'실시간 공유 중');render()},
+ docRef.onSnapshot(sn=>{EXISTS=sn.exists;if(sn.exists){const d=sn.data()||{};D={items:d.items||{},prev:d.prev||{on:0,off:0},note:d.note||'',alias:d.alias||{},ho:d.ho||null,byDay:d.byDay||{},offDay:d.offDay||null,addApplied:d.addApplied||{}};FROM='live';if(USER&&!d.offDay)setTimeout(()=>save('offDay',OFF_SEED),0);UPD=d.updatedAt&&d.updatedAt.toMillis?d.updatedAt.toMillis():UPD;try{localStorage.setItem(CACHE,JSON.stringify(D))}catch(e){}}
+  sync(sn.metadata.fromCache?'warn':'ok',sn.metadata.fromCache?'저장된 화면':'실시간 공유 중');render();if(PEND_ADD)tryApplyAdd()},
   e=>{sync('bad','연결 안 됨');console.warn(e)});
  AUTH.onAuthStateChanged(u=>{USER=u&&u.email===ADMIN_EMAIL?u:null;if(!USER&&EDIT)setEdit(false);if(USER&&FROM==='live'&&!D.offDay)save('offDay',OFF_SEED)});
 }
@@ -717,6 +717,24 @@ function renderSyncBar(){const el=$('#oSync');if(!el)return;
  if(!USER){el.className='osync warn';el.innerHTML='공유 명단을 보는 중이에요. 고친 내용을 다른 기기에도 보내려면 <button type="button" class="tbtn" id="oLogin">로그인</button>';$('#oLogin').onclick=()=>login(pushOrd);return}
  const at=N(REMOTE&&REMOTE.at)||localAt(),t=at?new Date(at):null;el.className='osync ok';el.textContent='🔄 모든 기기와 함께 보는 명단이에요'+(t?' · 마지막 저장 '+(t.getMonth()+1)+'/'+t.getDate()+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'):'')}
 if(DB){ORD_REF=DB.doc(ORD_DOC);ORD_REF.onSnapshot(sn=>{const first=REMOTE===null;onRemote(sn.exists?sn.data():{},first)},e=>console.warn(e))}
+addEventListener('hashchange',()=>{if(/^#(add|off)=/.test(location.hash))location.reload()});
+// 링크로 오프라인 주문 추가: #add=<base64url(JSON {id, rows:[[상품,수량,이름,연락처,요청일,시간,비고],...]})>
+let PEND_ADD=null;
+function tryApplyAdd(){if(!PEND_ADD||FROM!=='live')return;
+ const P=PEND_ADD;if((D.addApplied||{})[P.id]){PEND_ADD=null;return}
+ if(!USER){if(!P.asked){P.asked=1;toast('현황 표에도 반영하려면 관리자 비밀번호로 로그인해 주세요');login(tryApplyAdd)}return}
+ PEND_ADD=null;const O=JSON.parse(JSON.stringify(offDay()));let n=0;
+ P.rows.forEach(r=>{const id=itemId(r[0]);if(!id||!r[4])return;const k=dkey(r[4],halfOf(r[5]));O[k]=O[k]||{};O[k][id]=(O[k][id]||0)+(N(r[1])||1);n+=N(r[1])||1});
+ D.addApplied=Object.assign({},D.addApplied,{[P.id]:1});saveOff(O);save('addApplied.'+P.id,true);toast('현황 오프라인 수량에도 '+n+'개 더했어요')}
+(function(){const m=location.hash.match(/^#add=([\w-]+)/);if(!m)return;
+ try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));const P=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
+  const sig=o=>[o.p,o.q,o.n,o.d].join('|');const have=new Set(OOFF.map(sig));let add=0;
+  P.rows.forEach((r,i)=>{const o={k:'a'+P.id+'-'+i,ch:'매장(오프라인)',p:r[0],q:N(r[1])||1,n:r[2]||'',t:r[3]||'',d:r[4]||'',h:r[5]||'',m:r[6]||'',off:1};if(have.has(sig(o)))return;OOFF.push(o);add++});
+  if(add){lset(OK_OFF,OOFF)}
+  toast(add?'주문 명단에 '+add+'건 추가했어요':'이미 명단에 있는 주문이에요');
+  PEND_ADD=P;setTimeout(tryApplyAdd,0);
+ }catch(e){console.warn(e);toast('추가 링크를 읽지 못했어요')}
+ history.replaceState(null,'',location.pathname+location.search)})();
 // 링크로 오프라인 명단 받기: #off=<base64url(JSON [[상품,수량,이름,연락처,요청일,시간],...])>
 (function(){const m=location.hash.match(/^#off=([\w-]+)/);if(!m)return;
  try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array([...b].map(c=>c.charCodeAt(0)));const A=JSON.parse(new TextDecoder().decode(u));
