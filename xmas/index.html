@@ -320,11 +320,11 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황</p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1219h</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
-   <button class="btn" id="instBtn" type="button" hidden>📲 앱 설치</button>
+   <button class="btn" id="instBtn" type="button" hidden onclick="window.__inst&&window.__inst()">📲 앱 설치</button>
    <button class="btn" id="hoBtn" type="button" title="해피오더 주문내역 엑셀로 온라인 수량 갱신">📥 해피오더 올리기</button><input type="file" id="hoFile" accept=".xlsx,.xls,.csv" hidden>
   </div>
  </div>
@@ -966,10 +966,18 @@ try{const vv=localStorage.getItem('xmbot_view');if(vv==='ord'||vv==='tent'||vv==
   let u;if(ios)u=kakao?'kakaotalk://web/openExternal?url='+encodeURIComponent(URL0):'x-safari-https://'+HOST;
   else u=kakao?'kakaotalk://web/openExternal?url='+encodeURIComponent(URL0):'intent://'+HOST+'#Intent;scheme=https;package=com.android.chrome;end';
   toast((ios?'사파리':'크롬')+'로 넘어가는 중…');location.href=u;
-  setTimeout(()=>{if(!document.hidden)guide('<p><b>브라우저로 자동으로 못 넘어갔어요.</b><br>「주소 복사」 후 '+(ios?'사파리':'크롬')+'에 붙여 넣어 열어 주세요.</p>')},1800)}
- async function install(){if(dp){dp.prompt();const r=await dp.userChoice;if(r.outcome==='accepted'){b.hidden=true;const n=$('#instBn');if(n)n.remove()}dp=null;return}
-  if(standalone||inapp){toBrowser();return}guide()}
- b.onclick=install;
+  setTimeout(()=>{if(!document.hidden)toast('자동으로 못 넘어갔어요. 「주소 복사」 후 '+(ios?'사파리':'크롬')+'에 붙여 넣어 주세요')},1800)}
+ async function install(){if(dp){try{const d0=dp;dp=null;d0.prompt();const r=await d0.userChoice;if(r.outcome==='accepted'){b.hidden=true;const n=$('#instBn');if(n)n.remove();return}}catch(e){console.warn(e)}}
+  sheet()}
+ function sheet(){const o=$('#instM');if(o)o.remove();const m=document.createElement('div');m.className='modal';m.id='instM';const br=ios?'사파리':'크롬';
+  m.innerHTML='<div class="mbox" style="max-width:420px"><h3>📲 XM관리봇 앱 설치</h3>'+
+   ((standalone||inapp)?'<p style="text-align:left">지금은 다른 앱 안이라 여기서는 설치할 수 없어요. <b>'+br+'로 연 다음</b> 설치해 주세요.</p><button type="button" id="igo" style="width:100%;height:52px;border:0;border-radius:12px;background:#1d6b40;color:#fff;font-weight:900;font-size:17px;cursor:pointer;margin-bottom:10px">🌐 '+br+'로 열기</button>':'')+
+   '<p style="text-align:left;line-height:1.7;margin:0 0 10px">'+(ios?'① 아래쪽 <b>공유 버튼(□↑)</b><br>② <b>「홈 화면에 추가」</b><br>③ 오른쪽 위 <b>「추가」</b>':'① '+br+' 오른쪽 위 <b>⋮</b><br>② <b>「홈 화면에 추가」</b> 또는 <b>「앱 설치」</b>')+'</p>'+
+   '<div class="mrow"><button type="button" id="icp">주소 복사</button><button type="button" class="p" id="icl">닫기</button></div></div>';
+  document.body.appendChild(m);m.querySelector('#icl').onclick=()=>m.remove();m.addEventListener('click',e=>{if(e.target===m)m.remove()});
+  const g=m.querySelector('#igo');if(g)g.onclick=()=>{try{toBrowser()}catch(e){toast('자동으로 못 열었어요. 주소 복사를 눌러 주세요')}};
+  m.querySelector('#icp').onclick=async()=>{try{await navigator.clipboard.writeText(URL0);toast('주소를 복사했어요')}catch(e){prompt('이 주소를 복사하세요',URL0)}}}
+ b.onclick=null;window.__inst=install;
  function banner(){if($('#instBn'))return;const d=document.createElement('button');d.type='button';d.id='instBn';d.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:76;background:#1d6b40;color:#fff;border:0;padding:16px 26px;border-radius:999px;font-weight:900;font-size:17px;box-shadow:0 10px 28px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap';d.textContent='📲 여기를 눌러 XM관리봇 설치';d.onclick=install;document.body.appendChild(d)}
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(want)banner()});
  if(want&&!standalone&&!inapp){if(ios)setTimeout(()=>guide(),400);else setTimeout(()=>{if(!dp)guide()},2500)}
