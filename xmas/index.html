@@ -754,7 +754,7 @@ function renderOrd(){
  $('#oDay').innerHTML='<option value="">전체 날짜</option>'+days.map(d=>'<option value="'+d+'"'+(d===sel?' selected':'')+'>'+(+d.slice(5,7))+'/'+(+d.slice(8,10))+'('+WD[new Date(d+'T00:00:00').getDay()]+')</option>').join('');
  const ch=$('#oCh').value,q=$('#oQ').value.trim().toLowerCase(),dv=$('#oDay').value,pk=$('#oPk').value;
  const ordOf=o=>{const id=itemId(o.p);return id?N(D.items[id].ord):99};
- const L=all.filter(o=>(!ch||(ch==='off')===!!o.off)&&(!dv||o.d===dv)&&(!pk||(pk==='yes')===!!PK[o.k])&&(!q||(o.p+' '+itemName(o.p)+' '+o.n+' '+o.t+' '+o.ch+' '+(o.m||'')).toLowerCase().includes(q)))
+ const L=all.filter(o=>(!ODIFF||(o.off&&ODIFF.has(o.d+'|'+itemId(o.p))))&&(!ch||(ch==='off')===!!o.off)&&(!dv||o.d===dv)&&(!pk||(pk==='yes')===!!PK[o.k])&&(!q||(o.p+' '+itemName(o.p)+' '+o.n+' '+o.t+' '+o.ch+' '+(o.m||'')).toLowerCase().includes(q)))
   .sort((a,b)=>(a.d||'9').localeCompare(b.d||'9')||(a.h||'99').localeCompare(b.h||'99')||ordOf(a)-ordOf(b)||(a.n||'').localeCompare(b.n||''));
  const grp={};L.forEach(o=>{const k=o.d||'';const g=(grp[k]=grp[k]||{n:0,q:0,p:0});g.n++;g.q+=o.q;if(PK[o.k])g.p++});
  let h='',cur=null;const dash='<span style="opacity:.4">-</span>';
@@ -841,6 +841,7 @@ document.querySelector('.vtabs').addEventListener('click',e=>{const b=e.target.c
  document.querySelectorAll('.vtabs button').forEach(x=>x.classList.toggle('on',x===b));$('#statV').hidden=v!=='stat';$('#ordV').hidden=v!=='ord';$('#tentV').hidden=v!=='tent';$('#labelV').hidden=v!=='label';$('#matV').hidden=v!=='mat';if(v==='label'&&!$('#labelF').src)$('#labelF').src='../label/index.html';
  if(v==='ord')renderOrd();else if(v==='tent')renderTent();else if(v==='mat')renderMat();else renderChart(rows());try{localStorage.setItem('xmbot_view',v)}catch(e){}});
 // ---------- 명단 ↔ 현황 점검 ----------
+let ODIFF=null;
 function renderCheck(){const el=$('#oChk');if(!el)return;if(!OOFF.length){el.innerHTML='';return}
  const L={},H={},O=offDay();let lt=0,ht=0,unk=0;const dupK={},dups=[];
  OOFF.forEach(o=>{const id=itemId(o.p);if(!id||!o.d){unk+=N(o.q);return}(L[o.d]=L[o.d]||{})[id]=(L[o.d][id]||0)+N(o.q);lt+=N(o.q);
@@ -848,6 +849,7 @@ function renderCheck(){const el=$('#oChk');if(!el)return;if(!OOFF.length){el.inn
  Object.keys(O).forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}/.test(k))return;const d=k.slice(0,10);Object.keys(O[k]||{}).forEach(id=>{const v=N(O[k][id]);(H[d]=H[d]||{})[id]=(H[d][id]||0)+v;ht+=v})});
  const diffs=[];new Set(Object.keys(L).concat(Object.keys(H))).forEach(d=>{const ids=new Set(Object.keys(L[d]||{}).concat(Object.keys(H[d]||{})));ids.forEach(id=>{const a=N((L[d]||{})[id]),b=N((H[d]||{})[id]);if(a!==b)diffs.push({d,id,a,b})})});
  diffs.sort((x,y)=>x.d.localeCompare(y.d)||x.id.localeCompare(y.id));
+ if(!diffs.length)ODIFF=null;
  if(!diffs.length&&!unk&&!dups.length){el.className='ochk ok';el.innerHTML='✅ 오프라인 명단 '+fmt(lt)+'개 = 예약 현황 '+fmt(ht)+'개 · 날짜·케이크별로 모두 일치해요';return}
  const nm=id=>esc((D.items[id]||{}).n||id),dl=d=>(+d.slice(5,7))+'/'+(+d.slice(8,10));
  el.className='ochk bad';
@@ -855,8 +857,9 @@ function renderCheck(){const el=$('#oChk');if(!el)return;if(!OOFF.length){el.inn
   (diffs.length?'<div class="cl">'+diffs.map(x=>'<span>'+dl(x.d)+' '+nm(x.id)+' — 명단 <b>'+x.a+'</b> / 현황 <b>'+x.b+'</b></span>').join('')+'</div>':'')+
   (dups.length?'<div class="cl">'+dups.map(o=>'<span class="dp">같은 주문 두 번? '+dl(o.d)+' '+esc(o.n)+' '+esc(itemName(o.p))+' '+o.q+'개</span>').join('')+'</div>':'')+
   (unk?'<div class="cl"><span class="dp">케이크 이름이나 날짜를 몰라 못 센 주문 '+unk+'개</span></div>':'')+
-  (dups.length?'<div style="margin-top:6px;font-size:12.5px;color:var(--mute)">① 「겹친 주문 보기」로 같은 주문 한 줄을 ✕로 지우고 ② 「현황을 명단에 맞추기」를 눌러 주세요</div>':'')+'<div class="ca"><button type="button" class="tbtn" id="chkDup">🔍 겹친 주문 보기</button><button type="button" class="tbtn p" id="chkFix">현황을 명단에 맞추기</button></div>';
- $('#chkDup').onclick=()=>{const n=dups[0]?dups[0].n:'';$('#oQ').value=n;renderOrd();if(!n)toast('겹친 주문은 없어요')};
+  '<div style="margin-top:6px;font-size:12.5px;color:var(--mute)">'+(dups.length?'① 「겹친 주문 보기」로 같은 주문 한 줄을 ✕로 지우고 ② 「현황을 명단에 맞추기」를 눌러 주세요':'「차이 나는 주문만 보기」로 해당 주문을 확인하고, 잘못 들어간 줄은 ✕로 지우거나 수량을 고치세요. 명단이 맞으면 「현황을 명단에 맞추기」를 누르면 돼요.')+'</div>'+'<div class="ca">'+(diffs.length?'<button type="button" class="tbtn" id="chkDiff">'+(ODIFF?'✖ 전체 주문 다시 보기':'🔍 차이 나는 주문만 보기')+'</button>':'')+(dups.length?'<button type="button" class="tbtn" id="chkDup">🔍 겹친 주문 보기</button>':'')+'<button type="button" class="tbtn p" id="chkFix">현황을 명단에 맞추기</button></div>';
+ if($('#chkDup'))$('#chkDup').onclick=()=>{$('#oQ').value=dups[0].n;renderOrd()};
+ if($('#chkDiff'))$('#chkDiff').onclick=()=>{ODIFF=ODIFF?null:new Set(diffs.map(x=>x.d+'|'+x.id));$('#oQ').value='';renderOrd()};
  $('#chkFix').onclick=()=>$('#dFromList').click()}
 // ---------- 주문 명단 공유 (관리자 비밀번호로 암호화해서 저장) ----------
 const KEY_K='xmbot_okey',AT_K='xmbot_ord_at_'+YEAR,ORD_DOC='xmas/'+YEAR+'-orders';
