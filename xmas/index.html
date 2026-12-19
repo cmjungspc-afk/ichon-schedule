@@ -73,7 +73,6 @@ td.rem{font-weight:700}
 td.third{background:var(--thirdbg)}
 td.ins{background:var(--insbg);color:var(--mute)}
 td.field{background:var(--fieldbg);font-weight:900;color:var(--green)}
-td.addc{font-weight:800;color:var(--ink)}
 td.field.neg{color:var(--red2)}
 td.st{text-align:center}
 .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);color:var(--mute)}
@@ -91,6 +90,12 @@ tfoot tr.prog td.nm{color:var(--ink)}
 tr:hover td:not(.sum):not(.third):not(.ins):not(.field){background-color:light-dark(#fbf8f4,#25211e)}
 tbody tr:hover td.nm{background:light-dark(#fbf8f4,#25211e)}
 
+#dtbl{min-width:0}
+#dtbl th.today,#dtbl td.today{background:light-dark(#fff6dc,#2e2717)}
+#dtbl thead th.today{background:#8e0f1f}
+#dtbl td.z{color:var(--line)}
+#dtbl td.dsum{font-weight:900;background:var(--sumbg)}
+.dempty{padding:18px 14px;color:var(--mute);font-size:14px}
 /* 편집 칸 */
 .ed{display:none}
 body.edit .ed{display:inline-flex}
@@ -179,16 +184,21 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
    <span class="hint" id="upd"></span>
   </div>
   <div class="editbar">
-   <b>입력 모드</b><span>온라인 수량은 「📥 해피오더 올리기」로 자동 반영돼요. 오프라인은 −/+ 로 1개씩, 현장판매 증산수량은 점포별로 추가로 받은 수량을 적어요(총수량에 더해지고, 총수량 칸에는 증산 전 기본 수량을 적어요). 숫자 칸은 직접 고치면 바로 저장되고 다른 직원 화면에도 바로 보여요.</span>
+   <b>입력 모드</b><span>온라인 수량은 「📥 해피오더 올리기」로 자동 반영돼요. 오프라인은 −/+ 로 1개씩, 숫자 칸은 직접 고치면 바로 저장되고 다른 직원 화면에도 바로 보여요.</span>
   </div>
   <div class="tw"><table id="tbl">
    <thead><tr>
-    <th class="nm">제품명</th><th>정상가</th><th>총수량</th><th>현장판매<br>증산수량</th><th>온라인<br>수량</th><th>오프라인<br>수량</th><th>예약<br>합계</th><th>잔여<br>수량</th><th>소진율</th><th>3차 오픈수량<br>(해피오더)</th><th>보험용</th><th>현장판매수량<br>(오프라인)</th><th>상태</th>
+    <th class="nm">제품명</th><th>정상가</th><th>총수량</th><th>온라인<br>수량</th><th>오프라인<br>수량</th><th>예약<br>합계</th><th>잔여<br>수량</th><th>소진율</th><th>3차 오픈수량<br>(해피오더)</th><th>보험용</th><th>현장판매수량<br>(오프라인)</th><th>상태</th>
    </tr></thead>
    <tbody id="tb"></tbody>
    <tfoot id="tf"></tfoot>
   </table></div>
   <div class="note"><span class="vw" id="noteV"></span><textarea class="ed" id="noteE" aria-label="메모" style="display:none"></textarea></div>
+ </section>
+
+ <section class="sec" aria-labelledby="t3">
+  <div class="sech"><h2 id="t3">일자별 케이크 수량 (픽업일 기준)</h2><span class="hint" id="dayHint"></span></div>
+  <div class="tw"><table id="dtbl"><thead id="dth"></thead><tbody id="dtb"></tbody><tfoot id="dtf"></tfoot></table></div>
  </section>
 
  <section class="sec" aria-labelledby="t2">
@@ -198,7 +208,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
    <div id="chart"></div>
   </div>
  </section>
- <p class="foot">온라인 = 해피오더 주문내역 엑셀 집계(취소완료 제외, 전 채널) · 예약 합계 = 온라인 + 오프라인 · 잔여 = 총수량 − 예약 합계 · 소진율 = 예약 합계 ÷ 총수량 (60% 이상 인기) · 현장판매 = 잔여 − 3차 오픈 − 보험용 · 총수량 = 기본 배정 + 현장판매 증산수량</p>
+ <p class="foot">온라인 = 해피오더 주문내역 엑셀 집계(취소완료 제외, 전 채널) · 예약 합계 = 온라인 + 오프라인 · 잔여 = 총수량 − 예약 합계 · 소진율 = 예약 합계 ÷ 총수량 (60% 이상 인기) · 현장판매 = 잔여 − 3차 오픈 − 보험용</p>
 </main>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast"></div>
@@ -254,7 +264,7 @@ function renderKPI(R,T){
   card('목표 달성률 (전년 '+fmt(goal)+'개 기준)',goal?T.sum/goal:NaN,'예약 '+fmt(T.sum)+'개',left>0?'잔여목표 '+fmt(left)+'개':'목표 초과 +'+fmt(-left)+'개')+
   card('온라인 목표 달성률 ('+fmt(po)+'개)',po?T.on/po:NaN,'온라인 예약 '+fmt(T.on)+'개',po-T.on>0?'남은 '+fmt(po-T.on)+'개':'초과 +'+fmt(T.on-po)+'개')+
   card('오프라인 목표 달성률 ('+fmt(pf)+'개)',pf?T.off/pf:NaN,'오프라인(특납 포함) '+fmt(T.off)+'개',pf-T.off>0?'남은 '+fmt(pf-T.off)+'개':'초과 +'+fmt(T.off-pf)+'개')+
-  card('전체 배정 대비 소진율 ('+fmt(T.total)+'개)',T.total?T.sum/T.total:NaN,'잔여수량 '+fmt(T.rem)+'개','현장판매 '+fmt(T.field)+'개'+(T.add?' · 증산 '+fmt(T.add)+'개 포함':''));
+  card('전체 배정 대비 소진율 ('+fmt(T.total)+'개)',T.total?T.sum/T.total:NaN,'잔여수량 '+fmt(T.rem)+'개','현장판매 '+fmt(T.field)+'개');
 }
 
 function inp(id,k,v,cls){return'<input class="in ed '+(cls||'')+'" inputmode="numeric" data-id="'+id+'" data-k="'+k+'" value="'+esc(v)+'" aria-label="'+k+'">'}
@@ -266,8 +276,7 @@ function renderTable(R,T){
  $('#tb').innerHTML=R.map(r=>'<tr>'+
   '<td class="nm"><span class="vw">'+esc(r.n)+'</span>'+inp(r.id,'n',r.n,'nmi')+'</td>'+
   '<td class="num"><span class="vw">'+fmt(r.price)+'원</span>'+inp(r.id,'price',r.price,'w')+'</td>'+
-  '<td class="num"><span class="vw">'+fmt(r.total)+(r.add?'<small class="fgap">기본 '+fmt(r.base)+' + 증산 '+fmt(r.add)+'</small>':'')+'</span>'+inp(r.id,'total',r.base)+'</td>'+
-  '<td class="num addc"><span class="vw">'+(r.add?fmt(r.add):'-')+'</span>'+inp(r.id,'add',r.add)+'</td>'+
+  '<td class="num"><span class="vw">'+fmt(r.total)+'</span>'+inp(r.id,'total',r.total)+'</td>'+
   '<td class="num">'+fmt(r.on)+'<small class="ed auto">해피오더</small></td>'+
   '<td class="num">'+stp(r,'off')+'</td>'+
   '<td class="num sum">'+fmt(r.sum)+'</td>'+
@@ -278,9 +287,9 @@ function renderTable(R,T){
   '<td class="num field'+(r.field<0?' neg':'')+'">'+fmt(r.field)+'</td>'+
   '<td class="st">'+ST[r.st]+'</td></tr>').join('');
  const po=N(D.prev&&D.prev.on),pf=N(D.prev&&D.prev.off);
- $('#tf').innerHTML='<tr><td class="nm">합계</td><td>-</td><td class="num">'+fmt(T.total)+'</td><td class="num">'+fmt(T.add)+'</td><td class="num">'+fmt(T.on)+'</td><td class="num">'+fmt(T.off)+'</td><td class="num">'+fmt(T.sum)+'</td><td class="num">'+fmt(T.rem)+'</td><td class="num">'+pct(T.total?T.sum/T.total:NaN)+'</td><td class="num">'+fmt(T.third)+'</td><td class="num">'+fmt(T.ins)+'</td><td class="num">'+fmt(T.field)+'</td><td style="text-align:center">전체 소진율</td></tr>'+
-  '<tr class="prev"><td class="nm">전년 수량</td><td>-</td><td>-</td><td>-</td><td class="num"><span class="vw">'+fmt(po)+'</span>'+inp('prev','on',po)+'</td><td class="num"><span class="vw">'+fmt(pf)+'</span>'+inp('prev','off',pf)+'</td><td class="num">'+fmt(po+pf)+'</td><td colspan="6"></td></tr>'+
-  '<tr class="prog"><td class="nm">전년비 진행도</td><td>-</td><td>-</td><td>-</td><td class="num">'+pct(po?T.on/po:NaN)+'</td><td class="num">'+pct(pf?T.off/pf:NaN)+'</td><td class="num">'+pct(po+pf?T.sum/(po+pf):NaN)+'</td><td colspan="6"></td></tr>';
+ $('#tf').innerHTML='<tr><td class="nm">합계</td><td>-</td><td class="num">'+fmt(T.total)+'</td><td class="num">'+fmt(T.on)+'</td><td class="num">'+fmt(T.off)+'</td><td class="num">'+fmt(T.sum)+'</td><td class="num">'+fmt(T.rem)+'</td><td class="num">'+pct(T.total?T.sum/T.total:NaN)+'</td><td class="num">'+fmt(T.third)+'</td><td class="num">'+fmt(T.ins)+'</td><td class="num">'+fmt(T.field)+'</td><td style="text-align:center">전체 소진율</td></tr>'+
+  '<tr class="prev"><td class="nm">전년 수량</td><td>-</td><td>-</td><td class="num"><span class="vw">'+fmt(po)+'</span>'+inp('prev','on',po)+'</td><td class="num"><span class="vw">'+fmt(pf)+'</span>'+inp('prev','off',pf)+'</td><td class="num">'+fmt(po+pf)+'</td><td colspan="6"></td></tr>'+
+  '<tr class="prog"><td class="nm">전년비 진행도</td><td>-</td><td>-</td><td class="num">'+pct(po?T.on/po:NaN)+'</td><td class="num">'+pct(pf?T.off/pf:NaN)+'</td><td class="num">'+pct(po+pf?T.sum/(po+pf):NaN)+'</td><td colspan="6"></td></tr>';
  $('#noteV').textContent=D.note||'';
  if(document.activeElement!==$('#noteE'))$('#noteE').value=D.note||'';
  if(keep){const el=document.querySelector('input.in[data-id="'+keep[0]+'"][data-k="'+keep[1]+'"]');if(el){el.focus();try{el.setSelectionRange(keep[2],keep[2])}catch(e){}}}
@@ -308,13 +317,27 @@ function renderChart(R){
  s+='</svg>';$('#chart').innerHTML=s;
  const tip=$('#tip');
  $('#chart').querySelectorAll('g.row').forEach(g=>{const r=R[+g.dataset.i];
-  const show=e=>{const p=e.touches?e.touches[0]:e;tip.innerHTML='<b>'+esc(r.n)+'</b><div class="r"><span><i style="background:var(--on)"></i>온라인</span><span class="num">'+fmt(r.on)+'</span></div><div class="r"><span><i style="background:var(--off)"></i>오프라인</span><span class="num">'+fmt(r.off)+'</span></div><div class="r"><span><i style="background:var(--c3)"></i>3차 오픈</span><span class="num">'+fmt(r.third)+'</span></div><div class="r"><span><i style="background:var(--cins)"></i>보험용</span><span class="num">'+fmt(r.ins)+'</span></div><div class="r"><span><i style="background:var(--rem)"></i>현장판매</span><span class="num">'+fmt(r.field)+'</span></div><div class="r" style="color:#aab"><span>잔여 합계</span><span class="num">'+fmt(r.rem)+'</span></div>'+(r.add?'<div class="r"><span>현장판매 증산 (총수량 포함)</span><span class="num">'+fmt(r.add)+'</span></div>':'')+'<div class="r" style="margin-top:3px;border-top:1px solid #333;padding-top:3px"><span>소진율</span><span class="num">'+pct(r.rate)+'</span></div>';
+  const show=e=>{const p=e.touches?e.touches[0]:e;tip.innerHTML='<b>'+esc(r.n)+'</b><div class="r"><span><i style="background:var(--on)"></i>온라인</span><span class="num">'+fmt(r.on)+'</span></div><div class="r"><span><i style="background:var(--off)"></i>오프라인</span><span class="num">'+fmt(r.off)+'</span></div><div class="r"><span><i style="background:var(--c3)"></i>3차 오픈</span><span class="num">'+fmt(r.third)+'</span></div><div class="r"><span><i style="background:var(--cins)"></i>보험용</span><span class="num">'+fmt(r.ins)+'</span></div><div class="r"><span><i style="background:var(--rem)"></i>현장판매</span><span class="num">'+fmt(r.field)+'</span></div><div class="r" style="color:#aab"><span>잔여 합계</span><span class="num">'+fmt(r.rem)+'</span></div>'+'<div class="r" style="margin-top:3px;border-top:1px solid #333;padding-top:3px"><span>소진율</span><span class="num">'+pct(r.rate)+'</span></div>';
    tip.style.display='block';const tw=tip.offsetWidth,th=tip.offsetHeight;let lx=p.clientX+14,ly=p.clientY-th-10;if(lx+tw>innerWidth-8)lx=p.clientX-tw-14;if(ly<8)ly=p.clientY+16;tip.style.left=lx+'px';tip.style.top=ly+'px'};
   g.addEventListener('mousemove',show);g.addEventListener('touchstart',show,{passive:true});g.addEventListener('mouseleave',()=>tip.style.display='none')});
 }
 document.addEventListener('touchstart',e=>{if(!e.target.closest('#chart'))$('#tip').style.display='none'},{passive:true});
 
-function render(){const R=rows(),T=totals(R);renderKPI(R,T);renderTable(R,T);renderChart(R);
+const WD='일월화수목금토';
+function renderDays(R){
+ const B=D.byDay||{},days=Object.keys(B).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+ if(!days.length){$('#dth').innerHTML='';$('#dtf').innerHTML='';$('#dtb').innerHTML='<tr><td class="dempty" style="text-align:left">「📥 해피오더 올리기」로 주문내역 엑셀을 올리면 픽업일별 수량이 여기에 나와요.</td></tr>';$('#dayHint').textContent='';return}
+ const now=new Date(),td=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ const lab=d=>{const x=new Date(d+'T00:00:00');return(+d.slice(5,7))+'/'+(+d.slice(8,10))+'<br>('+WD[x.getDay()]+')'};
+ const tc=d=>d===td?' today':'';
+ $('#dth').innerHTML='<tr><th class="nm">제품명</th>'+days.map(d=>'<th class="'+tc(d).trim()+'">'+lab(d)+'</th>').join('')+'<th>합계</th></tr>';
+ const col={};let all=0;
+ $('#dtb').innerHTML=R.map(r=>{let t=0;const c=days.map(d=>{const v=N(B[d]&&B[d][r.id]);t+=v;col[d]=(col[d]||0)+v;return'<td class="num'+tc(d)+(v?'':' z')+'">'+(v?fmt(v):'-')+'</td>'}).join('');all+=t;
+  return'<tr><td class="nm">'+esc(r.n)+'</td>'+c+'<td class="num dsum">'+fmt(t)+'</td></tr>'}).join('');
+ $('#dtf').innerHTML='<tr><td class="nm">합계</td>'+days.map(d=>'<td class="num'+tc(d)+'">'+fmt(col[d]||0)+'</td>').join('')+'<td class="num">'+fmt(all)+'</td></tr>';
+ $('#dayHint').textContent='해피오더 온라인 주문 기준 · 오프라인 예약은 날짜가 없어 빠져요';
+}
+function render(){const R=rows(),T=totals(R);renderKPI(R,T);renderTable(R,T);renderChart(R);renderDays(R);
  const u=UPD?new Date(UPD):null,hh=v=>String(v).padStart(2,'0');let t=FROM==='seed'?'엑셀 기준 첫 값이에요':(u?'마지막 수정 '+(u.getMonth()+1)+'/'+u.getDate()+' '+hh(u.getHours())+':'+hh(u.getMinutes()):'');
  const ho=D.ho;if(ho&&ho.stamp){const m=String(ho.stamp);t='해피오더 '+(+m.slice(4,6))+'/'+(+m.slice(6,8))+' '+m.slice(8,10)+':'+m.slice(10,12)+' 파일 반영 (주문 '+fmt(ho.orders)+'건, 취소 '+fmt(ho.cancels)+'건 제외) · '+t}
  $('#upd').textContent=t}
@@ -326,7 +349,7 @@ function sync(state,text){$('#dot').className='dot '+state;$('#syncT').textConte
 // ---------- Firebase ----------
 try{firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();AUTH=firebase.auth();docRef=DB.doc(DOC)}catch(e){sync('bad','오프라인')}
 if(docRef){
- docRef.onSnapshot(sn=>{EXISTS=sn.exists;if(sn.exists){const d=sn.data()||{};D={items:d.items||{},prev:d.prev||{on:0,off:0},note:d.note||'',alias:d.alias||{},ho:d.ho||null};FROM='live';UPD=d.updatedAt&&d.updatedAt.toMillis?d.updatedAt.toMillis():UPD;try{localStorage.setItem(CACHE,JSON.stringify(D))}catch(e){}}
+ docRef.onSnapshot(sn=>{EXISTS=sn.exists;if(sn.exists){const d=sn.data()||{};D={items:d.items||{},prev:d.prev||{on:0,off:0},note:d.note||'',alias:d.alias||{},ho:d.ho||null,byDay:d.byDay||{}};FROM='live';UPD=d.updatedAt&&d.updatedAt.toMillis?d.updatedAt.toMillis():UPD;try{localStorage.setItem(CACHE,JSON.stringify(D))}catch(e){}}
   sync(sn.metadata.fromCache?'warn':'ok',sn.metadata.fromCache?'저장된 화면':'실시간 공유 중');render()},
   e=>{sync('bad','연결 안 됨');console.warn(e)});
  AUTH.onAuthStateChanged(u=>{USER=u&&u.email===ADMIN_EMAIL?u:null;if(!USER&&EDIT)setEdit(false)});
@@ -348,6 +371,7 @@ $('#tbl').addEventListener('click',e=>{const b=e.target.closest('button[data-inc
 $('#tbl').addEventListener('change',e=>{const t=e.target;if(!t.matches('input.in'))return;const id=t.dataset.id,k=t.dataset.k;
  let v=t.value.trim();if(k!=='n'){v=Math.round(Number(v.replace(/[^\d.-]/g,'')));if(!isFinite(v)||v<0){toast('0 이상의 숫자를 넣어 주세요');render();return}}
  else if(!v){render();return}
+ if(k==='total'&&D.items[id]&&N(D.items[id].add)){delete D.items[id].add;save('items.'+id+'.add',firebase.firestore.FieldValue.delete())}
  local(id,k,v);render();save(id==='prev'?'prev.'+k:'items.'+id+'.'+k,v)});
 $('#tbl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input.in'))e.target.blur()});
 $('#noteE').addEventListener('change',e=>{D.note=e.target.value;render();save('note',e.target.value)});
@@ -377,6 +401,9 @@ function login(after){
 const HO_DEFAULT={'홀리데이스트로베리트리':'i01','겨울회전목마':'i02','겨울초대장':'i03','스노우폴라베어':'i04','스노우맨트리라이트':'i05','쇼콜라트리':'i06','JOY초코생크림':'i07','JOY화이트생크림':'i08','화이트윈터리스':'i09','말차윈터리스':'i10','베리윈터가든':'i11','스트로베리타르트':'i12','홀리데이스트로베리타르트':'i12'};
 const hoKey=s=>String(s||'').replace(/^\s*(\[[^\]]*\]\s*)+/,'').replace(/\s+/g,'').replace(/케이크$/,'').toUpperCase();
 let xlsxP=null;
+function hoDate(v){if(v==null||v==='')return'';if(typeof v==='number'&&v>20000&&v<80000){const x=new Date(Math.round((v-25569)*864e5));return x.toISOString().slice(0,10)}
+ if(v instanceof Date)return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');
+ const m=String(v).match(/(20\d{2})[-.\/년\s]*(\d{1,2})[-.\/월\s]*(\d{1,2})/);return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):''}
 function loadXLSX(){if(window.XLSX)return Promise.resolve();if(!xlsxP)xlsxP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cmjungspc-afk.github.io/ichon-pl/xlsx.full.min.js';sc.onload=()=>res();sc.onerror=()=>{xlsxP=null;rej(new Error('엑셀 읽기 도구를 불러오지 못했어요. 인터넷을 확인해 주세요'))};document.head.appendChild(sc)});return xlsxP}
 $('#hoBtn').addEventListener('click',()=>{const pick=()=>{$('#hoFile').value='';$('#hoFile').click()};if(USER)pick();else login(pick)});
 $('#hoFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
@@ -389,7 +416,7 @@ $('#hoFile').addEventListener('change',async e=>{const f=e.target.files&&e.targe
   const rows=[];let cancels=0,cq=0;const days={};
   A.slice(hi+1).forEach(r=>{const p=String(r[cP]||'').trim();if(!p)return;const q=N(r[cQ]);
    if(cS>=0&&/취소/.test(String(r[cS]))){cancels++;cq+=q;return}
-   rows.push({p,k:hoKey(p),q});if(cD>=0&&r[cD])days[String(r[cD]).slice(0,10)]=1});
+   const dd=cD>=0?hoDate(r[cD]):'';rows.push({p,k:hoKey(p),q,d:dd});if(dd)days[dd]=1});
   const m=f.name.match(/(20\d{12})/);
   hoPreview({rows,cancels,cq,file:f.name,stamp:m?m[1]:'',days:Object.keys(days).sort()});
  }catch(err){console.warn(err);toast(err.message||'파일을 읽지 못했어요')}});
@@ -399,7 +426,7 @@ function hoPreview(P){
  const alias=Object.assign({},D.alias||{});
  const m=document.createElement('div');m.className='modal';document.body.appendChild(m);
  const ids=rows().map(r=>[r.id,r.n]);
- function calc(){const cnt={},unk={};let orders=0,q=0;P.rows.forEach(r=>{const id=alias[r.k]||HO_DEFAULT[r.k];if(id==='-')return;if(id&&D.items[id]){cnt[id]=(cnt[id]||0)+r.q;orders++;q+=r.q}else{(unk[r.k]=unk[r.k]||{name:r.p,q:0}).q+=r.q}});return{cnt,unk,orders,q}}
+ function calc(){const cnt={},unk={},by={};let orders=0,q=0;P.rows.forEach(r=>{const id=alias[r.k]||HO_DEFAULT[r.k];if(id==='-')return;if(id&&D.items[id]){cnt[id]=(cnt[id]||0)+r.q;orders++;q+=r.q;if(r.d){by[r.d]=by[r.d]||{};by[r.d][id]=(by[r.d][id]||0)+r.q}}else{(unk[r.k]=unk[r.k]||{name:r.p,q:0}).q+=r.q}});return{cnt,unk,orders,q,by}}
  function draw(){const C=calc(),R=rows();let tot0=0,tot1=0;
   const old=D.ho&&D.ho.stamp&&P.stamp&&P.stamp<D.ho.stamp;
   m.innerHTML='<div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="hot"><h3 id="hot">해피오더 → 온라인 수량 반영</h3><p>'+esc(P.file)+'<br>주문 '+fmt(C.orders)+'건 · '+fmt(C.q)+'개 집계, 취소완료 '+fmt(P.cancels)+'건('+fmt(P.cq)+'개) 제외'+(P.days.length?' · 픽업 '+P.days[0].slice(5)+'~'+P.days[P.days.length-1].slice(5):'')+'</p>'+
@@ -408,16 +435,16 @@ function hoPreview(P){
    '<table class="ht"><thead><tr><th>제품명</th><th>지금</th><th>파일</th><th>차이</th></tr></thead><tbody>'+
    R.map(r=>{const v=C.cnt[r.id]||0,d=v-r.on;tot0+=r.on;tot1+=v;return'<tr><td>'+esc(r.n)+'</td><td class="num">'+fmt(r.on)+'</td><td class="num"><b>'+fmt(v)+'</b></td><td class="num '+(d>0?'up':d<0?'dn':'')+'">'+(d>0?'+':'')+(d?fmt(d):'–')+'</td></tr>'}).join('')+
    '<tr><td><b>합계</b></td><td class="num">'+fmt(tot0)+'</td><td class="num"><b>'+fmt(tot1)+'</b></td><td class="num">'+(tot1-tot0>0?'+':'')+fmt(tot1-tot0)+'</td></tr></tbody></table>'+
-   '<p style="margin:6px 0 0">오프라인·3차 오픈수량·보험용은 그대로 두고 <b>온라인 수량만</b> 바꿔요. 이름·연락처는 저장하지 않아요.</p>'+
+   '<p style="margin:6px 0 0">오프라인·3차 오픈수량·보험용은 그대로 두고 <b>온라인 수량과 일자별 수량만</b> 바꿔요. 이름·연락처는 저장하지 않아요.</p>'+
    '<div class="mrow"><button type="button" id="hc">취소</button><button type="button" class="p" id="ha">반영하기</button></div></div>';
   m.querySelectorAll('select[data-k]').forEach(sel=>sel.onchange=()=>{if(sel.value)alias[sel.dataset.k]=sel.value;else delete alias[sel.dataset.k];draw()});
   m.querySelector('#hc').onclick=()=>m.remove();
   m.querySelector('#ha').onclick=async()=>{const C2=calc();if(Object.keys(C2.unk).length&&!confirm('품목을 고르지 않은 상품은 빼고 반영할까요?'))return;
-   const up={alias,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),ho:{at:firebase.firestore.FieldValue.serverTimestamp(),stamp:P.stamp,file:P.file.slice(0,120),orders:C2.orders,cancels:P.cancels,qty:C2.q}};
+   const up={alias,byDay:C2.by,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),ho:{at:firebase.firestore.FieldValue.serverTimestamp(),stamp:P.stamp,file:P.file.slice(0,120),orders:C2.orders,cancels:P.cancels,qty:C2.q}};
    Object.keys(D.items).forEach(id=>{up['items.'+id+'.on']=C2.cnt[id]||0});
    m.querySelector('#ha').disabled=true;
    try{if(!docRef||!USER)throw{code:'permission-denied'};await ensureDoc();await docRef.update(up);
-    Object.keys(D.items).forEach(id=>D.items[id].on=C2.cnt[id]||0);D.alias=alias;D.ho={stamp:P.stamp,orders:C2.orders,cancels:P.cancels};render();m.remove();toast('온라인 수량을 반영했어요 ('+fmt(C2.q)+'개)')}
+    Object.keys(D.items).forEach(id=>D.items[id].on=C2.cnt[id]||0);D.alias=alias;D.byDay=C2.by;D.ho={stamp:P.stamp,orders:C2.orders,cancels:P.cancels};render();m.remove();toast('온라인 수량을 반영했어요 ('+fmt(C2.q)+'개)')}
    catch(e){console.warn(e);m.querySelector('#ha').disabled=false;toast(e&&e.code==='permission-denied'?'수정 권한이 없어요. 다시 로그인해 주세요':'저장하지 못했어요. 인터넷을 확인해 주세요')}};
  }
  draw();m.addEventListener('click',e=>{if(e.target===m)m.remove()});
