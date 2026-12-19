@@ -977,7 +977,7 @@ try{const vv=localStorage.getItem('xmbot_view');if(vv==='ord'||vv==='tent'||vv==
   document.body.appendChild(m);m.querySelector('#icl').onclick=()=>m.remove();m.addEventListener('click',e=>{if(e.target===m)m.remove()});
   const g=m.querySelector('#igo');if(g)g.onclick=()=>{try{toBrowser()}catch(e){toast('자동으로 못 열었어요. 주소 복사를 눌러 주세요')}};
   m.querySelector('#icp').onclick=async()=>{try{await navigator.clipboard.writeText(URL0);toast('주소를 복사했어요')}catch(e){prompt('이 주소를 복사하세요',URL0)}}}
- b.onclick=null;window.__inst=install;
+ window.__inst=install;
  function banner(){if($('#instBn'))return;const d=document.createElement('button');d.type='button';d.id='instBn';d.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:76;background:#1d6b40;color:#fff;border:0;padding:16px 26px;border-radius:999px;font-weight:900;font-size:17px;box-shadow:0 10px 28px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap';d.textContent='📲 여기를 눌러 XM관리봇 설치';d.onclick=install;document.body.appendChild(d)}
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(want)banner()});
  if(want&&!standalone&&!inapp){if(ios)setTimeout(()=>guide(),400);else setTimeout(()=>{if(!dp)guide()},2500)}
