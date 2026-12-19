@@ -741,8 +741,16 @@ $('#otb').addEventListener('click',e=>{const b=e.target.closest('.xb');if(!b)ret
 ['oCh','oDay','oPk'].forEach(i=>$('#'+i).onchange=renderOrd);$('#oQ').oninput=renderOrd;$('#oQB').onclick=()=>{const q=$('#oQ');if(q.value.trim())renderOrd();q.focus()};$('#oQ').addEventListener('keydown',e=>{if(e.key==='Enter'){renderOrd();e.target.blur()}});
 const PK_K='xmbot_picked_'+YEAR;let PK=lget(PK_K)||{};
 const osig=o=>[o.p,o.q,o.n,o.t,o.d,o.h].join('|');
-function itemId(p){p=String(p||'');for(const id in D.items)if(D.items[id].n===p)return id;const A=D.alias||{},k=hoKey(p),k2=hoKey(p.replace(/\d+\s*차\s*(오픈)?/g,'').replace(/\(\s*\)/g,''));
- const id=A[k]||HO_DEFAULT[k]||A[k2]||HO_DEFAULT[k2];return id&&id!=='-'&&D.items[id]?id:null}
+const NICK={'트리':'i01','목마':'i02','회전목마':'i02','초대':'i03','초대장':'i03','베어':'i04','곰':'i04','폴라베어':'i04','스노':'i05','스노우맨':'i05','꼬마눈사람':'i05','초숲':'i06','쇼콜라':'i06','쇼콜라트리':'i06','초생':'i07','초코생크림':'i07','화생':'i08','화이트생크림':'i08','리스':'i09','딸기리스':'i09','화이트윈터리스':'i09','그린':'i10','그린리스':'i10','보석':'i11','보석상자':'i11','베리윈터':'i11','딸타':'i12','타르트':'i12'};
+function itemId(p){p=String(p||'').trim();if(!p)return null;const ok=id=>id&&id!=='-'&&D.items[id]?id:null;
+ for(const id in D.items)if(D.items[id].n===p)return id;
+ const m=p.match(/^(\d{1,2})(?!\d)/);if(m){const no=+m[1];if(no>=1&&no<=12){for(const id in D.items){const n=String(D.items[id].n||'').match(/^(\d{1,2})(?!\d)/);if(n&&+n[1]===no)return id}const g=ok('i'+String(no).padStart(2,'0'));if(g)return g}}
+ const si=SEED_ROWS.findIndex(r=>r[0]===p);if(si>=0&&ok('i'+String(si+1).padStart(2,'0')))return'i'+String(si+1).padStart(2,'0');
+ const A=D.alias||{},k=hoKey(p),k2=hoKey(p.replace(/\d+\s*차\s*(오픈)?/g,'').replace(/\(\s*\)/g,''));
+ const a=ok(A[k]||HO_DEFAULT[k]||A[k2]||HO_DEFAULT[k2]);if(a)return a;
+ const bare=p.replace(/^\d+/,'').replace(/\(.*?\)/g,'').replace(/\s+/g,'');if(ok(NICK[bare]))return NICK[bare];
+ for(const id in D.items){const n=String(D.items[id].n||'').replace(/^\d+/,'').replace(/\(.*?\)/g,'').replace(/\s+/g,'');if(n&&n===bare)return id}
+ return null}
 const itemName=p=>{const id=itemId(p);return id?D.items[id].n:p};
 function ensureKeys(){let ch=0;OON.list.forEach(o=>{if(!o.k){o.k='o'+osig(o);ch=1}});if(ch)lset(OK_ON,OON);ch=0;OOFF.forEach((o,i)=>{if(!o.k){o.k='x'+i+'|'+osig(o);ch=1}});if(ch)lset(OK_OFF,OOFF)}
 function ocell(o,f,txt,type,cls){const v=o[f]==null?'':o[f];return'<td class="'+(cls||'')+'"><span class="vw">'+txt+'</span><input class="in ed" '+(type?'type="'+type+'" ':'')+(f==='q'?'inputmode="numeric" ':'')+(f==='p'?'list="oItems" ':'')+'data-src="'+(o.off?'off':'on')+'" data-i="'+o.i+'" data-f="'+f+'" value="'+esc(v)+'" aria-label="'+f+'"></td>'}
