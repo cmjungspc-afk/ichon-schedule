@@ -132,10 +132,63 @@ tbody tr:hover td.nm{background:light-dark(#fbf8f4,#25211e)}
 #dtbl td.dsum{font-weight:900;background:var(--sumbg)}
 .dempty{padding:18px 14px;color:var(--mute);font-size:14px}
 [hidden]{display:none!important}
+/* 텐트 보유수량 */
+.tnhero{display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap;max-width:1280px;margin:14px auto 0;padding:18px 20px;border-radius:18px;color:#fff;
+ background:radial-gradient(circle at 12% 20%,rgba(255,255,255,.18) 0 2px,transparent 3px),radial-gradient(circle at 72% 30%,rgba(255,255,255,.16) 0 2px,transparent 3px),radial-gradient(circle at 40% 80%,rgba(255,255,255,.14) 0 1.5px,transparent 2.5px),linear-gradient(135deg,#0f5132,#1d6b40 55%,#b8121d);box-shadow:0 8px 24px rgba(15,81,50,.25)}
+.tnhero h2{margin:0;font-size:22px;font-weight:900}.tnhero p{margin:2px 0 0;font-size:13px;opacity:.85}
+.tnbig{display:flex;align-items:baseline;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:8px 16px}
+.tnbig span{font-size:13px;opacity:.9}.tnbig b{font-size:34px;font-weight:900;line-height:1}.tnbig small{font-size:15px}
+.tncakes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-width:1280px;margin:12px auto 0}
+.tck{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:8px}
+.tck .no{width:26px;height:26px;border-radius:8px;background:var(--red);color:#fff;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.tck .nm{flex:1;font-size:13.5px;font-weight:700;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tck b{font-size:20px;font-weight:900}.tck.zero{opacity:.45}
+.tnfloors{max-width:1280px;margin:14px auto 30px;display:flex;flex-direction:column;gap:12px}
+.tfl{display:flex;gap:12px;align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
+.tfl .lv{flex:none;width:64px;border-radius:12px;background:linear-gradient(180deg,#1f3a5c,#162a44);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tfl .lv b{font-size:22px;font-weight:900;line-height:1}.tfl .lv small{font-size:11px;opacity:.8}
+.tfl .locs{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.tloc{position:relative;border:1px solid var(--line);border-radius:14px;padding:12px 14px 10px;background:var(--panel2);cursor:pointer;text-align:left;color:var(--ink);font:inherit;transition:transform .08s,box-shadow .15s}
+.tloc:hover{box-shadow:0 6px 18px rgba(0,0,0,.08)}.tloc:active{transform:scale(.98)}
+.tloc::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;border-radius:14px 14px 0 0;background:repeating-linear-gradient(90deg,#b8121d 0 14px,#fff 14px 28px)}
+.tloc.fr::before{background:linear-gradient(90deg,#4aa3df,#9fd3f5)}.tloc.sc::before{background:linear-gradient(90deg,#d4a017,#f3c552)}
+.tloc .hd{display:flex;align-items:center;gap:8px;margin-top:2px}
+.tloc .ic{font-size:22px}.tloc .tt{flex:1;font-weight:900;font-size:15px}
+.tloc .cnt{font-size:28px;font-weight:900;line-height:1;color:var(--green)}.tloc .cnt small{font-size:13px;margin-left:1px;color:var(--mute);font-weight:700}
+.tloc .cnt.z{color:var(--mute)}
+.tloc .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;min-height:24px}
+.tloc .chips span{font-size:12px;font-weight:700;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+.tloc .chips span b{color:var(--red2);margin-left:3px}
+.tloc .chips em{font-size:12px;color:var(--mute);font-style:normal}
+.tloc .at{font-size:11px;color:var(--mute);margin-top:6px}
+.tsheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:70;display:flex;align-items:flex-end;justify-content:center}
+.tsheet .bx{background:var(--panel);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+@media (min-width:700px){.tsheet{align-items:center}.tsheet .bx{border-radius:20px}}
+.tsheet h3{margin:0;font-size:19px;font-weight:900;display:flex;align-items:center;gap:8px}
+.tsheet .sub{font-size:13px;color:var(--mute);margin:2px 0 10px}
+.trow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.trow .nm{flex:1;font-weight:700;font-size:15px}
+.trow button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:22px;font-weight:900;cursor:pointer;color:var(--ink)}
+.trow button.p{background:var(--green);border-color:var(--green);color:#fff}
+.trow input{width:64px;height:44px;border:1px solid var(--line);border-radius:10px;text-align:center;font-size:20px;font-weight:900;background:var(--panel);color:var(--ink)}
+.trow.has .nm{color:var(--green)}
+.tsheet .ft{display:flex;gap:8px;margin-top:12px}
+.tsheet .ft button{flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:800;font-size:15px;cursor:pointer;color:var(--ink)}
+.tsheet .ft button.p{background:var(--red);border-color:var(--red);color:#fff}
+@media (max-width:560px){.tfl{flex-direction:column}.tfl .lv{width:auto;flex-direction:row;padding:6px 12px;justify-content:flex-start;gap:8px}.tfl .locs{grid-template-columns:1fr 1fr}.tloc{padding:10px 10px 8px}.tloc .cnt{font-size:24px}.tloc .tt{font-size:14px}.tncakes{grid-template-columns:1fr 1fr;margin-left:10px;margin-right:10px}.tnhero{margin:12px 10px 0}.tnfloors{margin-left:10px;margin-right:10px}}
 /* 주문 명단 */
-.vtabs{display:flex;gap:6px;max-width:1280px;margin:12px auto 0;padding:0 14px}
-.vtabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px;cursor:pointer;min-height:40px}
-.vtabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+.vtabs{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:1280px;margin:0 auto;padding:10px 14px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.vtabs button{display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:10px 8px;font-weight:900;font-size:16px;cursor:pointer;min-height:54px;box-shadow:0 2px 6px rgba(0,0,0,.06);transition:transform .08s,box-shadow .15s}
+.vtabs button i{font-style:normal;font-size:22px;line-height:1}
+.vtabs button:hover{box-shadow:0 6px 16px rgba(0,0,0,.12)}.vtabs button:active{transform:scale(.97)}
+.vtabs button.on{color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.vtabs button[data-v=stat].on{background:linear-gradient(135deg,#b8121d,#e0444c)}
+.vtabs button[data-v=ord].on{background:linear-gradient(135deg,#1f3a5c,#3a6aa8)}
+.vtabs button[data-v=tent].on{background:linear-gradient(135deg,#0f5132,#2e9e5b)}
+.vtabs button[data-v=label].on{background:linear-gradient(135deg,#8a5a00,#d4a017)}
+@media (max-width:560px){.vtabs{gap:6px;padding:8px 52px 8px 10px}.vtabs button{flex-direction:column;gap:2px;font-size:12px;white-space:nowrap;letter-spacing:-.04em;min-height:60px;padding:6px 2px;border-radius:12px}.vtabs button i{font-size:22px}}
+#labelV{max-width:1280px;margin:4px auto 0;padding:0 14px 20px}
+#labelV iframe{width:100%;height:calc(100vh - 170px);min-height:560px;border:0;border-radius:16px;background:var(--panel);box-shadow:0 4px 18px rgba(0,0,0,.1)}
 .obar,.oform{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
 .oform{background:light-dark(#fff8e1,#2c2616)}
 .obar .osp{flex:1}
@@ -246,7 +299,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   </div>
  </div>
 </header>
-<nav class="vtabs" role="tablist"><button type="button" class="on" data-v="stat">📊 예약 현황</button><button type="button" data-v="ord">📋 주문 명단</button></nav>
+<nav class="vtabs" role="tablist"><button type="button" class="on" data-v="stat"><i>📊</i><span>예약 현황</span></button><button type="button" data-v="ord"><i>📋</i><span>주문 명단</span></button><button type="button" data-v="tent"><i>⛺</i><span>텐트 보유수량</span></button><button type="button" data-v="label"><i>🏷️</i><span>라벨봇</span></button></nav>
 
 <main id="statV">
  <section class="kpis" id="kpis" aria-label="요약"></section>
@@ -284,6 +337,15 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   </div>
  </section>
  <p class="foot">온라인 = 해피오더 주문내역 엑셀 집계(취소완료 제외, 전 채널) · 예약 합계 = 온라인 + 오프라인 · 잔여 = 총수량 − 예약 합계 · 소진율 = 예약 합계 ÷ 총수량 (60% 이상 인기) · 현장판매 = 잔여 − 3차 오픈 − 보험용</p>
+</main>
+<main id="labelV" hidden><iframe id="labelF" title="라벨봇" loading="lazy"></iframe></main>
+<main id="tentV" hidden>
+ <section class="tnhero">
+  <div><h2>⛺ 텐트 보유수량</h2><p id="tnSub">칸을 눌러 케이크 수량을 바로 적어요 · 모든 기기 실시간 공유</p></div>
+  <div class="tnbig"><span>전체 보유</span><b class="num" id="tnAll">0</b><small>개</small></div>
+ </section>
+ <div class="tncakes" id="tnCakes"></div>
+ <div class="tnfloors" id="tnFloors"></div>
 </main>
 <main id="ordV" hidden>
  <section class="sec" aria-labelledby="t9">
@@ -510,8 +572,8 @@ function sync(state,text){$('#dot').className='dot '+state;$('#syncT').textConte
 // ---------- Firebase ----------
 try{firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();AUTH=firebase.auth();docRef=DB.doc(DOC)}catch(e){sync('bad','오프라인')}
 if(docRef){
- docRef.onSnapshot(sn=>{EXISTS=sn.exists;if(sn.exists){const d=sn.data()||{};D={items:d.items||{},prev:d.prev||{on:0,off:0},note:d.note||'',alias:d.alias||{},ho:d.ho||null,byDay:d.byDay||{},offDay:d.offDay||null,addApplied:d.addApplied||{}};FROM='live';if(USER&&!d.offDay)setTimeout(()=>save('offDay',OFF_SEED),0);UPD=d.updatedAt&&d.updatedAt.toMillis?d.updatedAt.toMillis():UPD;try{localStorage.setItem(CACHE,JSON.stringify(D))}catch(e){}}
-  sync(sn.metadata.fromCache?'warn':'ok',sn.metadata.fromCache?'저장된 화면':'실시간 공유 중');render();if(PEND_ADD)tryApplyAdd()},
+ docRef.onSnapshot(sn=>{EXISTS=sn.exists;if(sn.exists){const d=sn.data()||{};D={items:d.items||{},prev:d.prev||{on:0,off:0},note:d.note||'',alias:d.alias||{},ho:d.ho||null,byDay:d.byDay||{},offDay:d.offDay||null,addApplied:d.addApplied||{},tent:d.tent||{},tentAt:d.tentAt||{}};FROM='live';if(USER&&!d.offDay)setTimeout(()=>save('offDay',OFF_SEED),0);UPD=d.updatedAt&&d.updatedAt.toMillis?d.updatedAt.toMillis():UPD;try{localStorage.setItem(CACHE,JSON.stringify(D))}catch(e){}}
+  sync(sn.metadata.fromCache?'warn':'ok',sn.metadata.fromCache?'저장된 화면':'실시간 공유 중');render();renderTent();if(TSHEET&&document.body.contains(TSHEET))TSHEET._draw();if(PEND_ADD)tryApplyAdd()},
   e=>{sync('bad','연결 안 됨');console.warn(e)});
  AUTH.onAuthStateChanged(u=>{USER=u&&u.email===ADMIN_EMAIL?u:null;if(!USER&&EDIT)setEdit(false);if(USER&&FROM==='live'&&!D.offDay)save('offDay',OFF_SEED)});
 }
@@ -685,9 +747,50 @@ $('#otbl').addEventListener('change',e=>{const t=e.target;if(!t.matches('input.i
  if(f==='p'&&!v){renderOrd();return}
  o[f]=v;if(t.dataset.src==='off')lset(OK_OFF,OOFF);else lset(OK_ON,OON);renderOrd()});
 $('#otbl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input.in'))e.target.blur()});
+// ---------- 텐트 보유수량 ----------
+const TLOCS=[
+ {f:'3',n:'3층',locs:[['f3a','3층 텐트','⛺','']]},
+ {f:'2.5',n:'2.5층',locs:[['f25a','2.5층 텐트 A','⛺',''],['f25b','2.5층 텐트 B','⛺','']]},
+ {f:'2',n:'2층',locs:[['f2a','2층 텐트 A','⛺',''],['f2b','2층 텐트 B','⛺','']]},
+ {f:'1.5',n:'1.5층',locs:[['f15a','1.5층 텐트 A','⛺',''],['f15b','1.5층 텐트 B','⛺','']]},
+ {f:'1',n:'1층',locs:[['f1front','정문 텐트','⛺',''],['f1back','후문 텐트','⛺',''],['f1fridge','냉장고','🧊','fr'],['f1show','쇼케이스','🎂','sc']]}
+];
+const TNAME={};TLOCS.forEach(F=>F.locs.forEach(l=>TNAME[l[0]]=l[1]));
+const tq=(loc,id)=>N(((D.tent||{})[loc]||{})[id]);
+const shortN=n=>String(n).replace(/^\d+/,'').replace(/\(.*\)/,'');
+function ago(t){if(!t)return'';const m=Math.floor((Date.now()-t)/60000);return m<1?'방금 수정':m<60?m+'분 전 수정':Math.floor(m/60)+'시간 전 수정'}
+function renderTent(){if($('#tentV').hidden)return;const R=rows();let all=0;const per={};
+ TLOCS.forEach(F=>F.locs.forEach(l=>R.forEach(r=>{const v=tq(l[0],r.id);per[r.id]=(per[r.id]||0)+v;all+=v})));
+ $('#tnAll').textContent=fmt(all);
+ $('#tnCakes').innerHTML=R.map(r=>'<div class="tck'+(per[r.id]?'':' zero')+'"><span class="no">'+esc(String(r.n).slice(0,2))+'</span><span class="nm">'+esc(shortN(r.n))+'</span><b class="num">'+fmt(per[r.id]||0)+'</b></div>').join('');
+ const AT=D.tentAt||{};
+ $('#tnFloors').innerHTML=TLOCS.map(F=>'<div class="tfl"><div class="lv"><b>'+F.f+'F</b><small>'+F.n+'</small></div><div class="locs">'+F.locs.map(l=>{let t=0;const ch=R.filter(r=>tq(l[0],r.id)>0).map(r=>{const v=tq(l[0],r.id);t+=v;return'<span>'+esc(shortN(r.n))+'<b>'+v+'</b></span>'}).join('');
+  return'<button type="button" class="tloc '+l[3]+'" data-loc="'+l[0]+'"><div class="hd"><span class="ic">'+l[2]+'</span><span class="tt">'+esc(l[1].replace(/^[\d.]+층\s*/,''))+'</span><span class="cnt num'+(t?'':' z')+'">'+fmt(t)+'<small>개</small></span></div><div class="chips">'+(ch||'<em>비어 있어요</em>')+'</div><div class="at">'+ago(AT[l[0]])+'</div></button>'}).join('')+'</div></div>').join('');
+}
+async function tsave(obj){if(!docRef||!USER){toast('관리자 로그인이 필요해요');return false}
+ try{await ensureDoc();await docRef.update(Object.assign(obj,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));return true}catch(e){console.warn(e);toast('저장하지 못했어요. 인터넷을 확인해 주세요');return false}}
+function openLoc(loc){const R=rows();const m=document.createElement('div');m.className='tsheet';document.body.appendChild(m);
+ const draw=()=>{let t=0;R.forEach(r=>t+=tq(loc,r.id));
+  m.innerHTML='<div class="bx" role="dialog" aria-modal="true"><h3>'+esc(TNAME[loc])+' <span class="num" style="margin-left:auto;color:var(--green)">'+fmt(t)+'개</span></h3><div class="sub">−/+ 로 1개씩, 숫자를 눌러 바로 적어도 돼요</div>'+
+   R.map(r=>{const v=tq(loc,r.id);return'<div class="trow'+(v?' has':'')+'"><span class="nm">'+esc(r.n)+'</span><button type="button" data-i="-1" data-id="'+r.id+'" aria-label="빼기">−</button><input inputmode="numeric" data-id="'+r.id+'" value="'+v+'" aria-label="'+esc(r.n)+' 수량"><button type="button" class="p" data-i="1" data-id="'+r.id+'" aria-label="더하기">+</button></div>'}).join('')+
+   '<div class="ft"><button type="button" id="tClr">비우기</button><button type="button" class="p" id="tDone">닫기</button></div></div>'};
+ draw();
+ const local=(id,v)=>{D.tent=D.tent||{};D.tent[loc]=Object.assign({},D.tent[loc],{[id]:v});D.tentAt=Object.assign({},D.tentAt,{[loc]:Date.now()})};
+ m.addEventListener('click',async e=>{if(e.target===m){m.remove();renderTent();return}
+  const b=e.target.closest('button[data-i]');if(b){const id=b.dataset.id,d=+b.dataset.i,cur=tq(loc,id);if(cur+d<0)return;local(id,cur+d);draw();renderTent();if(navigator.vibrate)navigator.vibrate(8);
+   tsave({['tent.'+loc+'.'+id]:firebase.firestore.FieldValue.increment(d),['tentAt.'+loc]:Date.now()});return}
+  if(e.target.id==='tDone'){m.remove();renderTent();return}
+  if(e.target.id==='tClr'){if(!confirm(TNAME[loc]+' 수량을 모두 0으로 비울까요?'))return;D.tent=Object.assign({},D.tent,{[loc]:{}});draw();renderTent();tsave({['tent.'+loc]:{},['tentAt.'+loc]:Date.now()})}});
+ m.addEventListener('change',e=>{const t=e.target;if(!t.matches('input[data-id]'))return;const v=Math.round(Number(t.value.replace(/[^\d]/g,'')));if(!isFinite(v)||v<0){toast('0 이상 숫자를 넣어 주세요');draw();return}
+  local(t.dataset.id,v);draw();renderTent();tsave({['tent.'+loc+'.'+t.dataset.id]:v,['tentAt.'+loc]:Date.now()})});
+ m.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.target.blur();if(e.key==='Escape'){m.remove();renderTent()}});
+ m._draw=draw;TSHEET=m}
+let TSHEET=null;
+$('#tnFloors').addEventListener('click',e=>{const b=e.target.closest('.tloc');if(!b)return;const loc=b.dataset.loc;if(USER)openLoc(loc);else login(()=>openLoc(loc))});
+setInterval(()=>{if(!$('#tentV').hidden)renderTent()},60000);
 document.querySelector('.vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;
- document.querySelectorAll('.vtabs button').forEach(x=>x.classList.toggle('on',x===b));$('#statV').hidden=v!=='stat';$('#ordV').hidden=v!=='ord';
- if(v==='ord')renderOrd();else renderChart(rows());try{localStorage.setItem('xmbot_view',v)}catch(e){}});
+ document.querySelectorAll('.vtabs button').forEach(x=>x.classList.toggle('on',x===b));$('#statV').hidden=v!=='stat';$('#ordV').hidden=v!=='ord';$('#tentV').hidden=v!=='tent';$('#labelV').hidden=v!=='label';if(v==='label'&&!$('#labelF').src)$('#labelF').src='../label/index.html';
+ if(v==='ord')renderOrd();else if(v==='tent')renderTent();else renderChart(rows());try{localStorage.setItem('xmbot_view',v)}catch(e){}});
 // ---------- 주문 명단 공유 (관리자 비밀번호로 암호화해서 저장) ----------
 const KEY_K='xmbot_okey',AT_K='xmbot_ord_at_'+YEAR,ORD_DOC='xmas/'+YEAR+'-orders';
 let OKEY=null,ORD_REF=null,REMOTE=null,pushT=null,SYNC_BAD=false;
@@ -744,7 +847,7 @@ function tryApplyAdd(){if(!PEND_ADD||FROM!=='live')return;
  }catch(e){console.warn(e);toast('명단 링크를 읽지 못했어요')}
  history.replaceState(null,'',location.pathname+location.search)})();
 
-try{if(localStorage.getItem('xmbot_view')==='ord')document.querySelector('.vtabs [data-v=ord]').click()}catch(e){}
+try{const vv=localStorage.getItem('xmbot_view');if(vv==='ord'||vv==='tent'||vv==='label')document.querySelector('.vtabs [data-v='+vv+']').click()}catch(e){}
 
 render();
 if(!docRef)sync('bad','오프라인');
