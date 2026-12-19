@@ -90,6 +90,13 @@ tfoot tr.prog td.nm{color:var(--ink)}
 tr:hover td:not(.sum):not(.third):not(.ins):not(.field){background-color:light-dark(#fbf8f4,#25211e)}
 tbody tr:hover td.nm{background:light-dark(#fbf8f4,#25211e)}
 
+.dchips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
+.dchips:empty{display:none}
+.dchips button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;font-weight:800;font-size:14px;cursor:pointer;min-height:38px}
+.dchips button.on{background:var(--red);border-color:var(--red);color:#fff}
+#dtbl td.num.am{background-color:light-dark(#fffaf0,#29241a)}#dtbl td.num.pm{background-color:light-dark(#f4f7fd,#1c2330)}
+#dtbl thead tr.h2 th.am{background:#a8740a}#dtbl thead tr.h2 th.pm{background:#2f5b9a}
+#dtbl.single{font-size:18px}#dtbl.single td.num{font-size:24px;min-width:90px;padding:10px 16px}#dtbl.single td.nm{font-size:17px}#dtbl.single thead th{font-size:15px}
 .dsumbar{display:flex;gap:10px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}
 .dsumbar:empty{display:none}
 .dsc{flex:1 1 150px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel2)}
@@ -263,6 +270,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <div class="sech"><h2 id="t3">일자별 케이크 수량 (픽업일 기준)</h2><span class="hint ch" id="dayHint"></span>
    <span class="dtabs" role="tablist"><button type="button" class="tbtn on" data-m="all">전체</button><button type="button" class="tbtn" data-m="on">온라인</button><button type="button" class="tbtn" data-m="off">오프라인</button></span></div>
   <div class="dadd" id="dadd"><b>오프라인 입력</b><span>칸을 눌러 특납·매장 예약 수량을 적으면 바로 저장되고, 위 표의 오프라인 수량에 합쳐져요.</span><input type="date" id="dnew" aria-label="추가할 날짜"><button type="button" class="tbtn" id="dnewB">날짜 추가</button><button type="button" class="tbtn" id="dFromList">📋 주문 명단 시간으로 다시 세기</button></div>
+  <div class="dchips" id="dchips"></div>
   <div class="dsumbar" id="dsumbar"></div>
   <div class="tw"><table id="dtbl"><thead id="dth"></thead><tbody id="dtb"></tbody><tfoot id="dtf"></tfoot></table></div>
  </section>
@@ -429,39 +437,43 @@ let DM='all';
 const HALF={am:'오전',pm:'오후','':'시간 미정'};
 const halfOf=h=>{const m=String(h||'').match(/^(\d{1,2})/);if(!m)return'am';return +m[1]<13?'am':'pm'};
 const dkey=(d,hf)=>hf?d+'|'+hf:d;
+let DSEL=null;
 function renderDays(R){
  const B=D.byDay||{},O=offDay(),okk=k=>/^\d{4}-\d{2}-\d{2}(\|(am|pm))?$/.test(k);
  const useB=DM!=='off',useO=DM!=='on';
  const ds={};[B,O].forEach(M=>Object.keys(M).filter(okk).forEach(k=>ds[k.slice(0,10)]=1));
- const days=Object.keys(ds).sort();
+ const allDays=Object.keys(ds).sort();
  document.querySelectorAll('.dtabs .tbtn').forEach(b=>b.classList.toggle('on',b.dataset.m===DM));
  $('#dadd').classList.toggle('show',DM==='off');
  const ed=DM==='off';
- if(!days.length){$('#dsumbar').innerHTML='';$('#dth').innerHTML='';$('#dtf').innerHTML='';$('#dtb').innerHTML='<tr><td class="dempty" style="text-align:left">아직 날짜별 수량이 없어요.</td></tr>';return}
  const now=new Date(),td=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ if(DSEL===null)DSEL=allDays.includes(td)?td:'';
+ if(DSEL&&!allDays.includes(DSEL))DSEL='';
  const lab=d=>{const x=new Date(d+'T00:00:00');return(+d.slice(5,7))+'/'+(+d.slice(8,10))+' ('+WD[x.getDay()]+')'};
- // 오프라인 입력 때만 날짜를 오전/오후로 나눠 보여요
- const cols=[];days.forEach(d=>{(ed?['am','pm']:['*']).forEach((hf,j)=>cols.push({d,hf,first:j===0}))});
- const tc=c=>(c.d===td?' today':'')+(c.first?' dg':'');
+ $('#dchips').innerHTML=allDays.length?'<button type="button" data-ds=""'+(DSEL===''?' class="on"':'')+'>전체 날짜</button>'+allDays.map(d=>'<button type="button" data-ds="'+d+'"'+(DSEL===d?' class="on"':'')+'>'+lab(d)+(d===td?' · 오늘':'')+'</button>').join(''):'';
+ if(!allDays.length){$('#dsumbar').innerHTML='';$('#dth').innerHTML='';$('#dtf').innerHTML='';$('#dtb').innerHTML='<tr><td class="dempty" style="text-align:left">아직 날짜별 수량이 없어요.</td></tr>';return}
+ const days=DSEL?[DSEL]:allDays,single=!!DSEL;
+ const cols=[];days.forEach(d=>['am','pm'].forEach((hf,j)=>cols.push({d,hf,first:j===0})));
+ const tc=c=>(c.d===td&&!single?' today':'')+(c.first?' dg':'')+' '+c.hf;
  const one=(M,k,id)=>N(M[k]&&M[k][id]);
- const val=(M,d,hf,id)=>hf==='am'?one(M,d+'|am',id)+one(M,d,id):hf==='pm'?one(M,d+'|pm',id):one(M,d,id)+one(M,d+'|am',id)+one(M,d+'|pm',id);
+ const val=(M,d,hf,id)=>hf==='am'?one(M,d+'|am',id)+one(M,d,id):one(M,d+'|pm',id);
  const gv=(d,hf,id)=>(useB?val(B,d,hf,id):0)+(useO?val(O,d,hf,id):0);
- const col=cols.map(()=>0);let all=0;const HS={am:0,pm:0},MS={am:0,pm:0};
- const two=ed?' rowspan="2"':'';
- $('#dth').innerHTML='<tr><th class="nm"'+two+'>제품명</th><th'+two+' class="hs am">오전<br>합계</th><th'+two+' class="hs pm">오후<br>합계</th><th'+two+' class="tot">합계</th>'+days.map(d=>'<th'+(ed?' colspan="2"':'')+' class="dg'+(d===td?' today':'')+'">'+lab(d)+'</th>').join('')+'</tr>'+
-  (ed?'<tr class="h2">'+cols.map(c=>'<th class="'+tc(c).trim()+'">'+HALF[c.hf]+'</th>').join('')+'</tr>':'');
- const z=v=>v?fmt(v):'';
- $('#dtb').innerHTML=R.map(r=>{let t=0,am=0,pm=0;days.forEach(d=>{am+=gv(d,'am',r.id);pm+=gv(d,'pm',r.id)});t=am+pm;HS.am+=am;HS.pm+=pm;MS.am+=am*r.price;MS.pm+=pm*r.price;all+=t;
-  const c=cols.map((cc,i)=>{const v=gv(cc.d,cc.hf,r.id);col[i]+=v;
+ const col=cols.map(()=>0);let all=0;const z=v=>v?fmt(v):'';
+ $('#dtbl').classList.toggle('single',single);
+ $('#dth').innerHTML='<tr><th class="nm" rowspan="2">제품명</th><th rowspan="2" class="tot">'+(single?'이날<br>합계':'합계')+'</th>'+days.map(d=>'<th colspan="2" class="dg'+(d===td&&!single?' today':'')+'">'+lab(d)+'</th>').join('')+'</tr>'+
+  '<tr class="h2">'+cols.map(c=>'<th class="'+tc(c).trim()+'">'+(c.hf==='am'?'☀️ 오전':'🌙 오후')+'</th>').join('')+'</tr>';
+ $('#dtb').innerHTML=R.map(r=>{let t=0;
+  const c=cols.map((cc,i)=>{const v=gv(cc.d,cc.hf,r.id);col[i]+=v;t+=v;
    if(ed)return'<td class="num'+tc(cc)+(v?'':' z')+'"><span class="vw">'+z(v)+'</span><input class="in din ed" inputmode="numeric" data-d="'+dkey(cc.d,cc.hf)+'" data-id="'+r.id+'" value="'+(v||'')+'" placeholder="0" aria-label="'+esc(r.n)+' '+cc.d+' '+HALF[cc.hf]+'"></td>';
-   return'<td class="num'+tc(cc)+(v?'':' z')+'">'+z(v)+'</td>'}).join('');
-  return'<tr><td class="nm">'+esc(r.n)+'</td><td class="num hs am">'+z(am)+'</td><td class="num hs pm">'+z(pm)+'</td><td class="num dsum">'+z(t)+'</td>'+c+'</tr>'}).join('');
- $('#dtf').innerHTML='<tr><td class="nm">합계</td><td class="num hs am">'+fmt(HS.am)+'</td><td class="num hs pm">'+fmt(HS.pm)+'</td><td class="num">'+fmt(all)+'</td>'+cols.map((c,i)=>'<td class="num'+tc(c)+'">'+z(col[i])+'</td>').join('')+'</tr>'+
-  (ed?'<tr class="dday"><td class="nm">일자 합계</td><td colspan="3"></td>'+days.map(d=>{let s=0;cols.forEach((c,i)=>{if(c.d===d)s+=col[i]});return'<td colspan="2" class="num dg'+(d===td?' today':'')+'">'+fmt(s)+'</td>'}).join('')+'</tr>':'');
- const won=n=>fmt(Math.round(n/1000))+'천';
- $('#dsumbar').innerHTML=[['am','☀️ 오전 (13시 전)',HS.am,MS.am],['pm','🌙 오후 (13시부터)',HS.pm,MS.pm],['','합계',all,MS.am+MS.pm]].map(x=>'<div class="dsc '+x[0]+'"><h4>'+x[1]+'</h4><div class="v num">'+fmt(x[2])+'<small>개</small></div><div class="m num">정상가 기준 '+won(x[3])+'</div></div>').join('');
- $('#dayHint').textContent=(DM==='on'?'해피오더 온라인':DM==='off'?'특납·매장 예약 · 날짜 칸을 오전/오후로 나눠 적어요':'온라인 + 오프라인')+' · 오전 = 13시 전(시간 없으면 오전)';
+   return'<td class="num'+tc(cc)+(v?'':' z')+'">'+z(v)+'</td>'}).join('');all+=t;
+  if(single&&!t&&!ed)return'';
+  return'<tr><td class="nm">'+esc(r.n)+'</td><td class="num dsum">'+z(t)+'</td>'+c+'</tr>'}).join('')||'<tr><td colspan="4" class="dempty">이날은 픽업 케이크가 없어요</td></tr>';
+ $('#dtf').innerHTML='<tr><td class="nm">합계</td><td class="num">'+fmt(all)+'</td>'+cols.map((c,i)=>'<td class="num'+tc(c)+'">'+z(col[i])+'</td>').join('')+'</tr>';
+ if(single){const a=col[0],p=col[1];$('#dsumbar').innerHTML='<div class="dsc am"><h4>☀️ '+lab(DSEL)+' 오전 픽업 (13시 전)</h4><div class="v num">'+fmt(a)+'<small>개</small></div></div><div class="dsc pm"><h4>🌙 '+lab(DSEL)+' 오후 픽업 (13시부터)</h4><div class="v num">'+fmt(p)+'<small>개</small></div></div><div class="dsc"><h4>이날 합계</h4><div class="v num">'+fmt(a+p)+'<small>개</small></div></div>'}
+ else $('#dsumbar').innerHTML='';
+ $('#dayHint').textContent=(DM==='on'?'해피오더 온라인':DM==='off'?'특납·매장 예약 · 칸을 눌러 적어요':'온라인 + 오프라인')+' · 오전 = 13시 전(시간 없으면 오전)';
 }
+document.addEventListener('click',e=>{const b=e.target.closest('#dchips [data-ds]');if(!b)return;DSEL=b.dataset.ds;renderDays(rows());markCells()});
 document.querySelector('.dtabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;DM=b.dataset.m;renderDays(rows());markCells()});
 function saveOff(O){D.offDay=O;render();save('offDay',O)}
 $('#dtbl').addEventListener('change',e=>{const t=e.target;if(!t.matches('input.din'))return;
