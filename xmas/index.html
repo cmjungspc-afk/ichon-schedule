@@ -221,6 +221,8 @@ tbody tr:hover td.nm{background:light-dark(#fbf8f4,#25211e)}
 .obar select,.obar input,.oform input{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 8px;font:inherit;font-size:14px}
 .oform input{width:130px}
 #otbl{min-width:880px}
+.ochk{padding:10px 14px;font-size:13.5px;border-bottom:1px solid var(--line)}.ochk:empty{display:none}.ochk.ok{color:var(--green);font-weight:700}.ochk.bad{background:light-dark(#fff1f1,#2c1a1b)}.ochk.bad>b{color:var(--red2);font-size:15px}
+.ochk .cl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ochk .cl span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px 8px}.ochk .cl span.dp{border-color:#e0a03a;background:light-dark(#fff6e0,#2c2616)}.ochk .ca{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.ochk .tbtn.p{background:var(--red);border-color:var(--red);color:#fff}
 .osync{padding:8px 14px;font-size:13px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap}.osync.ok{color:var(--green)}.osync.warn{background:light-dark(#fff8e1,#2c2616)}.osync:empty{display:none}
 #otbl th,#otbl td{text-align:center}
 #otbl th.l,#otbl td.l{text-align:left}
@@ -396,6 +398,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
    <button type="button" class="tbtn" id="fOk">추가</button>
   </div>
   <div class="osync" id="oSync"></div>
+  <div class="ochk" id="oChk"></div>
   <div class="tw"><table id="otbl"><thead><tr><th>픽업</th><th>주문채널</th><th class="l">주문상품</th><th>주문수량</th><th class="l">주문자명</th><th>주문자 연락처</th><th>배달/픽업 요청일</th><th>배달/픽업 요청시간</th><th class="l">비고</th><th></th></tr></thead><tbody id="otb"></tbody><tfoot id="otf"></tfoot></table></div>
   <p class="note">✔ 왼쪽 동그라미를 누르면 픽업 완료로 표시돼요 · 칸을 누르면 바로 고칠 수 있어요<br>🔒 명단은 관리자 비밀번호로 암호화해서 공유해요. 비밀번호로 한 번 로그인한 기기에서만 이름·연락처가 보여요.</p>
  </section>
@@ -566,7 +569,7 @@ function renderDays(R){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#dchips [data-ds]');if(!b)return;DSEL=b.dataset.ds;renderDays(rows());markCells()});
 document.querySelector('.dtabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;DM=b.dataset.m;renderDays(rows());markCells()});
-function saveOff(O){D.offDay=O;render();save('offDay',O)}
+function saveOff(O){D.offDay=O;render();save('offDay',O);if(!$('#ordV').hidden)renderOrd()}
 $('#dtbl').addEventListener('change',e=>{const t=e.target;if(!t.matches('input.din'))return;
  let v=t.value.trim()===''?0:Math.round(Number(t.value.replace(/[^\d.-]/g,'')));if(!isFinite(v)||v<0){toast('0 이상의 숫자를 넣어 주세요');render();return}
  const O=JSON.parse(JSON.stringify(offDay())),d=t.dataset.d,id=t.dataset.id;O[d]=O[d]||{};if(v)O[d][id]=v;else delete O[d][id];const pd=d.slice(0,10);if(/\|am$/.test(d)&&O[pd]){delete O[pd][id];if(!Object.keys(O[pd]).length)delete O[pd]}if(!Object.keys(O[d]).length&&d.length===10)delete O[d];saveOff(O)});
@@ -601,7 +604,7 @@ function sync(state,text){$('#dot').className='dot '+state;$('#syncT').textConte
 try{firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();AUTH=firebase.auth();docRef=DB.doc(DOC)}catch(e){sync('bad','오프라인')}
 if(docRef){
  docRef.onSnapshot(sn=>{EXISTS=sn.exists;if(sn.exists){const d=sn.data()||{};D={items:d.items||{},prev:d.prev||{on:0,off:0},note:d.note||'',alias:d.alias||{},ho:d.ho||null,byDay:d.byDay||{},offDay:d.offDay||null,addApplied:d.addApplied||{},tent:d.tent||{},tentAt:d.tentAt||{},mat:d.mat||null};FROM='live';if(USER&&!d.offDay)setTimeout(()=>save('offDay',OFF_SEED),0);UPD=d.updatedAt&&d.updatedAt.toMillis?d.updatedAt.toMillis():UPD;try{localStorage.setItem(CACHE,JSON.stringify(D))}catch(e){}}
-  sync(sn.metadata.fromCache?'warn':'ok',sn.metadata.fromCache?'저장된 화면':'실시간 공유 중');render();renderTent();renderMat();if(TSHEET&&document.body.contains(TSHEET))TSHEET._draw();if(PEND_ADD)tryApplyAdd()},
+  sync(sn.metadata.fromCache?'warn':'ok',sn.metadata.fromCache?'저장된 화면':'실시간 공유 중');render();renderTent();renderMat();if(!$('#ordV').hidden&&!EDITING)renderOrd();if(TSHEET&&document.body.contains(TSHEET))TSHEET._draw();if(PEND_ADD)tryApplyAdd()},
   e=>{sync('bad','연결 안 됨');console.warn(e)});
  AUTH.onAuthStateChanged(u=>{USER=u&&u.email===ADMIN_EMAIL?u:null;AUTH_READY=true;setTimeout(()=>{if(typeof tryApplyAdd==='function')tryApplyAdd()},0);if(!USER&&EDIT)setEdit(false);if(USER&&FROM==='live'&&!D.offDay)save('offDay',OFF_SEED)});
 }
@@ -767,7 +770,7 @@ function renderOrd(){
  const on=L.filter(o=>!o.off),off=L.filter(o=>o.off),sq=a=>a.reduce((s,o)=>s+o.q,0),pd=L.filter(o=>PK[o.k]);
  $('#otf').innerHTML=L.length?'<tr><td colspan="3" class="l">합계</td><td class="q">'+fmt(sq(L))+'</td><td colspan="6" class="l">온라인 '+fmt(on.length)+'건 '+fmt(sq(on))+'개 · 오프라인 '+fmt(off.length)+'건 '+fmt(sq(off))+'개 · 픽업 완료 '+fmt(pd.length)+'건 '+fmt(sq(pd))+'개</td></tr>':'';
  $('#oSum').textContent=(OON.file?'해피오더: '+OON.file.slice(0,40):'');
- markCells();renderSyncBar();
+ markCells();renderSyncBar();renderCheck();
 }
 $('#otb').addEventListener('click',e=>{const b=e.target.closest('.pk');if(!b)return;const k=b.dataset.k;if(PK[k])delete PK[k];else PK[k]=Date.now();lset(PK_K,PK);if(navigator.vibrate)navigator.vibrate(8);renderOrd()});
 $('#otbl').addEventListener('change',e=>{const t=e.target;if(!t.matches('input.in'))return;const L=t.dataset.src==='off'?OOFF:OON.list,o=L[+t.dataset.i],f=t.dataset.f;if(!o)return;
@@ -837,6 +840,24 @@ $('#mtbl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('
 document.querySelector('.vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;
  document.querySelectorAll('.vtabs button').forEach(x=>x.classList.toggle('on',x===b));$('#statV').hidden=v!=='stat';$('#ordV').hidden=v!=='ord';$('#tentV').hidden=v!=='tent';$('#labelV').hidden=v!=='label';$('#matV').hidden=v!=='mat';if(v==='label'&&!$('#labelF').src)$('#labelF').src='../label/index.html';
  if(v==='ord')renderOrd();else if(v==='tent')renderTent();else if(v==='mat')renderMat();else renderChart(rows());try{localStorage.setItem('xmbot_view',v)}catch(e){}});
+// ---------- 명단 ↔ 현황 점검 ----------
+function renderCheck(){const el=$('#oChk');if(!el)return;if(!OOFF.length){el.innerHTML='';return}
+ const L={},H={},O=offDay();let lt=0,ht=0,unk=0;const dupK={},dups=[];
+ OOFF.forEach(o=>{const id=itemId(o.p);if(!id||!o.d){unk+=N(o.q);return}(L[o.d]=L[o.d]||{})[id]=(L[o.d][id]||0)+N(o.q);lt+=N(o.q);
+  const k=[o.d,id,(o.n||'').trim()].join('|');if(o.n&&dupK[k])dups.push(o);dupK[k]=1});
+ Object.keys(O).forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}/.test(k))return;const d=k.slice(0,10);Object.keys(O[k]||{}).forEach(id=>{const v=N(O[k][id]);(H[d]=H[d]||{})[id]=(H[d][id]||0)+v;ht+=v})});
+ const diffs=[];new Set(Object.keys(L).concat(Object.keys(H))).forEach(d=>{const ids=new Set(Object.keys(L[d]||{}).concat(Object.keys(H[d]||{})));ids.forEach(id=>{const a=N((L[d]||{})[id]),b=N((H[d]||{})[id]);if(a!==b)diffs.push({d,id,a,b})})});
+ diffs.sort((x,y)=>x.d.localeCompare(y.d)||x.id.localeCompare(y.id));
+ if(!diffs.length&&!unk&&!dups.length){el.className='ochk ok';el.innerHTML='✅ 오프라인 명단 '+fmt(lt)+'개 = 예약 현황 '+fmt(ht)+'개 · 날짜·케이크별로 모두 일치해요';return}
+ const nm=id=>esc((D.items[id]||{}).n||id),dl=d=>(+d.slice(5,7))+'/'+(+d.slice(8,10));
+ el.className='ochk bad';
+ el.innerHTML='<b>⚠ 오프라인 명단 '+fmt(lt+unk)+'개 · 예약 현황 '+fmt(ht)+'개'+(lt+unk!==ht?' → '+Math.abs(lt+unk-ht)+'개 차이':'')+'</b>'+
+  (diffs.length?'<div class="cl">'+diffs.map(x=>'<span>'+dl(x.d)+' '+nm(x.id)+' — 명단 <b>'+x.a+'</b> / 현황 <b>'+x.b+'</b></span>').join('')+'</div>':'')+
+  (dups.length?'<div class="cl">'+dups.map(o=>'<span class="dp">같은 주문 두 번? '+dl(o.d)+' '+esc(o.n)+' '+esc(itemName(o.p))+' '+o.q+'개</span>').join('')+'</div>':'')+
+  (unk?'<div class="cl"><span class="dp">케이크 이름이나 날짜를 몰라 못 센 주문 '+unk+'개</span></div>':'')+
+  (dups.length?'<div style="margin-top:6px;font-size:12.5px;color:var(--mute)">① 「겹친 주문 보기」로 같은 주문 한 줄을 ✕로 지우고 ② 「현황을 명단에 맞추기」를 눌러 주세요</div>':'')+'<div class="ca"><button type="button" class="tbtn" id="chkDup">🔍 겹친 주문 보기</button><button type="button" class="tbtn p" id="chkFix">현황을 명단에 맞추기</button></div>';
+ $('#chkDup').onclick=()=>{const n=dups[0]?dups[0].n:'';$('#oQ').value=n;renderOrd();if(!n)toast('겹친 주문은 없어요')};
+ $('#chkFix').onclick=()=>$('#dFromList').click()}
 // ---------- 주문 명단 공유 (관리자 비밀번호로 암호화해서 저장) ----------
 const KEY_K='xmbot_okey',AT_K='xmbot_ord_at_'+YEAR,ORD_DOC='xmas/'+YEAR+'-orders';
 let OKEY=null,ORD_REF=null,REMOTE=null,pushT=null,SYNC_BAD=false;
