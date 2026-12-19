@@ -953,18 +953,27 @@ try{const vv=localStorage.getItem('xmbot_view');if(vv==='ord'||vv==='tent'||vv==
 (function(){let dp=null;const b=$('#instBtn');const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  if(standalone&&/[?&]app=1/.test(location.search))return;
  b.hidden=false;
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
- const URL0='https://cmjungspc-afk.github.io/ichon-schedule/xmas/';
- b.onclick=async()=>{if(dp){dp.prompt();const r=await dp.userChoice;if(r.outcome==='accepted')b.hidden=true;dp=null;return}
-  const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua),inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
-  const m=document.createElement('div');m.className='modal';
-  const how=standalone||inapp?'<p><b>지금은 다른 앱 안에서 열려 있어서 여기서는 설치가 안 돼요.</b><br>아래 주소를 복사해서 '+(ios?'사파리':'크롬')+'에 붙여 넣어 연 다음 설치해 주세요.</p>':'';
-  m.innerHTML='<div class="mbox" style="max-width:420px"><h3>📲 XM관리봇 앱 설치</h3>'+how+
-   '<p style="text-align:left;line-height:1.7">'+(ios?'① <b>사파리</b>로 이 페이지를 열어요<br>② 아래쪽 <b>공유 버튼(□↑)</b>을 눌러요<br>③ <b>「홈 화면에 추가」</b> → 「추가」':'① <b>크롬</b>으로 이 페이지를 열어요<br>② 오른쪽 위 <b>⋮</b> 를 눌러요<br>③ <b>「홈 화면에 추가」</b> 또는 <b>「앱 설치」</b>')+'</p>'+
+ const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),kakao=/KAKAOTALK/i.test(ua),inapp=kakao||/NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+ const HOST='cmjungspc-afk.github.io/ichon-schedule/xmas/?install=1',URL0='https://'+HOST;
+ const want=/[?&]install=1/.test(location.search);
+ function guide(extra){if($('#instM'))return;const m=document.createElement('div');m.className='modal';m.id='instM';
+  m.innerHTML='<div class="mbox" style="max-width:420px"><h3>📲 XM관리봇 앱 설치</h3>'+(extra||'')+
+   '<p style="text-align:left;line-height:1.7">'+(ios?'① 아래쪽 <b>공유 버튼(□↑)</b>을 눌러요<br>② <b>「홈 화면에 추가」</b>를 눌러요<br>③ 오른쪽 위 <b>「추가」</b>':'① 오른쪽 위 <b>⋮</b> 를 눌러요<br>② <b>「홈 화면에 추가」</b> 또는 <b>「앱 설치」</b>를 눌러요')+'</p>'+
    '<div class="mrow"><button type="button" id="icp">주소 복사</button><button type="button" class="p" id="icl">닫기</button></div></div>';
   document.body.appendChild(m);m.querySelector('#icl').onclick=()=>m.remove();m.addEventListener('click',e=>{if(e.target===m)m.remove()});
-  m.querySelector('#icp').onclick=async()=>{try{await navigator.clipboard.writeText(URL0);toast('주소를 복사했어요')}catch(e){prompt('이 주소를 복사하세요',URL0)}}};
- addEventListener('appinstalled',()=>b.hidden=true)})();
+  m.querySelector('#icp').onclick=async()=>{try{await navigator.clipboard.writeText(URL0);toast('주소를 복사했어요')}catch(e){prompt('이 주소를 복사하세요',URL0)}}}
+ function toBrowser(){ // 앱·카톡 안에서 → 진짜 브라우저로 넘기기
+  let u;if(ios)u=kakao?'kakaotalk://web/openExternal?url='+encodeURIComponent(URL0):'x-safari-https://'+HOST;
+  else u=kakao?'kakaotalk://web/openExternal?url='+encodeURIComponent(URL0):'intent://'+HOST+'#Intent;scheme=https;package=com.android.chrome;end';
+  toast((ios?'사파리':'크롬')+'로 넘어가는 중…');location.href=u;
+  setTimeout(()=>{if(!document.hidden)guide('<p><b>브라우저로 자동으로 못 넘어갔어요.</b><br>「주소 복사」 후 '+(ios?'사파리':'크롬')+'에 붙여 넣어 열어 주세요.</p>')},1800)}
+ async function install(){if(dp){dp.prompt();const r=await dp.userChoice;if(r.outcome==='accepted'){b.hidden=true;const n=$('#instBn');if(n)n.remove()}dp=null;return}
+  if(standalone||inapp){toBrowser();return}guide()}
+ b.onclick=install;
+ function banner(){if($('#instBn'))return;const d=document.createElement('button');d.type='button';d.id='instBn';d.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:76;background:#1d6b40;color:#fff;border:0;padding:16px 26px;border-radius:999px;font-weight:900;font-size:17px;box-shadow:0 10px 28px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap';d.textContent='📲 여기를 눌러 XM관리봇 설치';d.onclick=install;document.body.appendChild(d)}
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(want)banner()});
+ if(want&&!standalone&&!inapp){if(ios)setTimeout(()=>guide(),400);else setTimeout(()=>{if(!dp)guide()},2500)}
+ addEventListener('appinstalled',()=>{b.hidden=true;const n=$('#instBn');if(n)n.remove();toast('설치했어요! 홈 화면에서 열어 보세요')})})();
 
 render();
 if(!docRef)sync('bad','오프라인');
