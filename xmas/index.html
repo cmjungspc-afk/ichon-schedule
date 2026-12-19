@@ -579,6 +579,14 @@ function renderOrd(){
 document.querySelector('.vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;
  document.querySelectorAll('.vtabs button').forEach(x=>x.classList.toggle('on',x===b));$('#statV').hidden=v!=='stat';$('#ordV').hidden=v!=='ord';
  if(v==='ord')renderOrd();else renderChart(rows());try{localStorage.setItem('xmbot_view',v)}catch(e){}});
+// 링크로 오프라인 명단 받기: #off=<base64url(JSON [[상품,수량,이름,연락처,요청일,시간],...])>
+(function(){const m=location.hash.match(/^#off=([\w-]+)/);if(!m)return;
+ try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array([...b].map(c=>c.charCodeAt(0)));const A=JSON.parse(new TextDecoder().decode(u));
+  const L=A.map(r=>({ch:'매장(오프라인)',p:r[0],q:N(r[1])||1,n:r[2]||'',t:r[3]||'',d:r[4]||'',h:r[5]||'',off:1}));
+  const tq=L.reduce((x,o)=>x+o.q,0);
+  if(confirm('오프라인 명단 '+L.length+'건 ('+tq+'개)을 이 기기에 넣을까요?'+(OOFF.length?'\n지금 있는 오프라인 '+OOFF.length+'건은 이걸로 바뀌어요.':''))){OOFF=L;lset(OK_OFF,OOFF);try{localStorage.setItem('xmbot_view','ord')}catch(e){}setTimeout(()=>toast('오프라인 '+L.length+'건 넣었어요'),300)}
+ }catch(e){console.warn(e);toast('명단 링크를 읽지 못했어요')}
+ history.replaceState(null,'',location.pathname+location.search)})();
 try{if(localStorage.getItem('xmbot_view')==='ord')document.querySelector('.vtabs [data-v=ord]').click()}catch(e){}
 
 render();
