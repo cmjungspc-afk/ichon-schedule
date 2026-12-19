@@ -91,6 +91,12 @@ tr:hover td:not(.sum):not(.third):not(.ins):not(.field){background-color:light-d
 tbody tr:hover td.nm{background:light-dark(#fbf8f4,#25211e)}
 
 #dtbl{min-width:0}
+.dtabs{display:inline-flex;gap:4px}.dtabs .tbtn.on{background:#1f3a5c;color:#fff;border-color:#1f3a5c}
+.dadd{display:none;align-items:center;gap:8px;padding:9px 14px;background:light-dark(#fff8e1,#2c2616);border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap}
+body.edit .dadd.show{display:flex}
+.dadd input{height:34px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 8px;font:inherit}
+#dtbl .din{width:50px}
+#dtbl td small{display:block;font-size:10.5px;color:var(--mute);font-weight:500}
 #dtbl th.today,#dtbl td.today{background:light-dark(#fff6dc,#2e2717)}
 #dtbl thead th.today{background:#8e0f1f}
 #dtbl td.z{color:var(--line)}
@@ -184,7 +190,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
    <span class="hint" id="upd"></span>
   </div>
   <div class="editbar">
-   <b>입력 모드</b><span>온라인 수량은 「📥 해피오더 올리기」로 자동 반영돼요. 오프라인은 −/+ 로 1개씩, 숫자 칸은 직접 고치면 바로 저장되고 다른 직원 화면에도 바로 보여요.</span>
+   <b>입력 모드</b><span>온라인 수량은 「📥 해피오더 올리기」로 자동 반영돼요. 오프라인은 아래 「일자별 케이크 수량」 표의 「오프라인」에서 날짜별로 적어요. 숫자 칸은 직접 고치면 바로 저장되고 다른 직원 화면에도 바로 보여요.</span>
   </div>
   <div class="tw"><table id="tbl">
    <thead><tr>
@@ -197,7 +203,9 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
  </section>
 
  <section class="sec" aria-labelledby="t3">
-  <div class="sech"><h2 id="t3">일자별 케이크 수량 (픽업일 기준)</h2><span class="hint" id="dayHint"></span></div>
+  <div class="sech"><h2 id="t3">일자별 케이크 수량 (픽업일 기준)</h2><span class="hint" id="dayHint"></span>
+   <span class="dtabs" role="tablist"><button type="button" class="tbtn on" data-m="all">전체</button><button type="button" class="tbtn" data-m="on">온라인</button><button type="button" class="tbtn" data-m="off">오프라인</button></span></div>
+  <div class="dadd" id="dadd"><b>오프라인 입력</b><span>특납·매장 예약을 픽업일 칸에 적으면 바로 저장되고, 위 표의 오프라인 수량에 합쳐져요.</span><input type="date" id="dnew" aria-label="추가할 날짜"><button type="button" class="tbtn" id="dnewB">날짜 추가</button></div>
   <div class="tw"><table id="dtbl"><thead id="dth"></thead><tbody id="dtb"></tbody><tfoot id="dtf"></tfoot></table></div>
  </section>
 
@@ -237,6 +245,16 @@ const SEED_ROWS=[
  ['11베리윈터(보석상자)',54000,84,6,26,33,3],
  ['12타르트',56000,198,67,2,56,3]
 ];
+// 특납보고 정리 (12/19 기준) — 오프라인 날짜별 첫 값
+const OFF_SEED={
+ '2026-12-21':{i01:1,i03:3,i08:1,i09:3},
+ '2026-12-22':{i07:1},
+ '2026-12-23':{i02:1,i03:1,i04:13,i06:9,i07:1,i08:23,i09:1,i10:9,i11:1,i12:3},
+ '2026-12-24':{i03:2,i06:3,i07:1,i08:23,i09:1,i10:19,i11:26,i12:3},
+ '2026-12-25':{i03:1,i05:1,i08:1}
+};
+function offDay(){return D.offDay||OFF_SEED}
+function offSum(){const o={},B=offDay();Object.keys(B).forEach(d=>{const x=B[d]||{};Object.keys(x).forEach(id=>o[id]=(o[id]||0)+N(x[id]))});return o}
 function seed(){const items={};SEED_ROWS.forEach((r,i)=>{items['i'+String(i+1).padStart(2,'0')]={n:r[0],price:r[1],total:r[2],on:r[3],off:r[4],third:r[5],ins:r[6],ord:i+1}});
  return{items,prev:{on:324,off:103},note:'※ 01트리 69,000원, 11베리윈터(보석상자) 54,000원 반영 완료. 02회전목마·03초대장은 2단(64,000원), 09딸기리스는 화이트윈터리스(52,000원) 기준 단가입니다.'}}
 
@@ -250,7 +268,7 @@ let D=null,FROM='seed',UPD=null,EDIT=false,DB=null,AUTH=null,USER=null,docRef=nu
 try{const c=JSON.parse(localStorage.getItem(CACHE)||'null');if(c&&c.items){D=c;FROM='cache'}}catch(e){}
 if(!D)D=seed();
 
-function rows(){return Object.keys(D.items||{}).map(id=>{const it=D.items[id];const base=N(it.total),on=N(it.on),off=N(it.off),third=N(it.third),ins=N(it.ins),add=N(it.add),total=base+add;
+function rows(){const OS=offSum();return Object.keys(D.items||{}).map(id=>{const it=D.items[id];const base=N(it.total),on=N(it.on),off=N(OS[id]),third=N(it.third),ins=N(it.ins),add=N(it.add),total=base+add;
  const sum=on+off,rem=total-sum,rate=total>0?sum/total:0,field=rem-third-ins;
  return{id,n:it.n||'',price:N(it.price),base,total,on,off,sum,rem,rate,third,ins,field,add,ord:N(it.ord),st:rem<=0?'out':rate>=.6?'hot':'norm'}}).sort((a,b)=>a.ord-b.ord||a.n.localeCompare(b.n))}
 
@@ -278,7 +296,7 @@ function renderTable(R,T){
   '<td class="num"><span class="vw">'+fmt(r.price)+'원</span>'+inp(r.id,'price',r.price,'w')+'</td>'+
   '<td class="num"><span class="vw">'+fmt(r.total)+'</span>'+inp(r.id,'total',r.total)+'</td>'+
   '<td class="num">'+fmt(r.on)+'<small class="ed auto">해피오더</small></td>'+
-  '<td class="num">'+stp(r,'off')+'</td>'+
+  '<td class="num">'+fmt(r.off)+'<small class="ed auto">일자별</small></td>'+
   '<td class="num sum">'+fmt(r.sum)+'</td>'+
   '<td class="num rem">'+fmt(r.rem)+'</td>'+
   '<td class="num"><span class="rate'+(r.st==='hot'||r.st==='out'?' hot':'')+'"><span class="rb"><i style="width:'+Math.min(100,r.rate*100).toFixed(1)+'%"></i></span>'+pct(r.rate)+'</span></td>'+
@@ -324,19 +342,37 @@ function renderChart(R){
 document.addEventListener('touchstart',e=>{if(!e.target.closest('#chart'))$('#tip').style.display='none'},{passive:true});
 
 const WD='일월화수목금토';
+let DM='all';
 function renderDays(R){
- const B=D.byDay||{},days=Object.keys(B).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
- if(!days.length){$('#dth').innerHTML='';$('#dtf').innerHTML='';$('#dtb').innerHTML='<tr><td class="dempty" style="text-align:left">「📥 해피오더 올리기」로 주문내역 엑셀을 올리면 픽업일별 수량이 여기에 나와요.</td></tr>';$('#dayHint').textContent='';return}
+ const B=D.byDay||{},O=offDay(),ok=d=>/^\d{4}-\d{2}-\d{2}$/.test(d);
+ const ds={};Object.keys(B).filter(ok).forEach(d=>ds[d]=1);Object.keys(O).filter(ok).forEach(d=>ds[d]=1);
+ const days=Object.keys(ds).sort();
+ document.querySelectorAll('.dtabs .tbtn').forEach(b=>b.classList.toggle('on',b.dataset.m===DM));
+ $('#dadd').classList.toggle('show',DM==='off');
+ const ed=EDIT&&DM==='off';
+ if(!days.length){$('#dth').innerHTML='';$('#dtf').innerHTML='';$('#dtb').innerHTML='<tr><td class="dempty" style="text-align:left">아직 날짜별 수량이 없어요.</td></tr>';return}
  const now=new Date(),td=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
  const lab=d=>{const x=new Date(d+'T00:00:00');return(+d.slice(5,7))+'/'+(+d.slice(8,10))+'<br>('+WD[x.getDay()]+')'};
  const tc=d=>d===td?' today':'';
+ const gv=(d,id)=>{const a=N(B[d]&&B[d][id]),b=N(O[d]&&O[d][id]);return DM==='on'?a:DM==='off'?b:a+b};
  $('#dth').innerHTML='<tr><th class="nm">제품명</th>'+days.map(d=>'<th class="'+tc(d).trim()+'">'+lab(d)+'</th>').join('')+'<th>합계</th></tr>';
  const col={};let all=0;
- $('#dtb').innerHTML=R.map(r=>{let t=0;const c=days.map(d=>{const v=N(B[d]&&B[d][r.id]);t+=v;col[d]=(col[d]||0)+v;return'<td class="num'+tc(d)+(v?'':' z')+'">'+(v?fmt(v):'-')+'</td>'}).join('');all+=t;
+ $('#dtb').innerHTML=R.map(r=>{let t=0;const c=days.map(d=>{const v=gv(d,r.id);t+=v;col[d]=(col[d]||0)+v;
+   if(ed)return'<td class="num'+tc(d)+'"><input class="in din" inputmode="numeric" data-d="'+d+'" data-id="'+r.id+'" value="'+(v||'')+'" placeholder="-" aria-label="'+esc(r.n)+' '+d+'"></td>';
+   let sub='';if(DM==='all'&&v){const a=N(B[d]&&B[d][r.id]),b=v-a;if(a&&b)sub='<small>온 '+a+' · 오 '+b+'</small>'}
+   return'<td class="num'+tc(d)+(v?'':' z')+'">'+(v?fmt(v):'-')+sub+'</td>'}).join('');all+=t;
   return'<tr><td class="nm">'+esc(r.n)+'</td>'+c+'<td class="num dsum">'+fmt(t)+'</td></tr>'}).join('');
  $('#dtf').innerHTML='<tr><td class="nm">합계</td>'+days.map(d=>'<td class="num'+tc(d)+'">'+fmt(col[d]||0)+'</td>').join('')+'<td class="num">'+fmt(all)+'</td></tr>';
- $('#dayHint').textContent='해피오더 온라인 주문 기준 · 오프라인 예약은 날짜가 없어 빠져요';
+ $('#dayHint').textContent=DM==='on'?'해피오더 온라인 주문 기준':DM==='off'?'특납·매장 예약 (직접 입력)':'온라인 + 오프라인';
 }
+document.querySelector('.dtabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;DM=b.dataset.m;renderDays(rows())});
+function saveOff(O){D.offDay=O;render();save('offDay',O)}
+$('#dtbl').addEventListener('change',e=>{const t=e.target;if(!t.matches('input.din'))return;
+ let v=t.value.trim()===''?0:Math.round(Number(t.value.replace(/[^\d.-]/g,'')));if(!isFinite(v)||v<0){toast('0 이상의 숫자를 넣어 주세요');render();return}
+ const O=JSON.parse(JSON.stringify(offDay())),d=t.dataset.d,id=t.dataset.id;O[d]=O[d]||{};if(v)O[d][id]=v;else delete O[d][id];saveOff(O)});
+$('#dtbl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input.din'))e.target.blur()});
+$('#dnewB').addEventListener('click',()=>{const d=$('#dnew').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){toast('날짜를 골라 주세요');return}
+ const O=JSON.parse(JSON.stringify(offDay()));if(O[d]||(D.byDay||{})[d]){toast('이미 있는 날짜예요');return}O[d]={};saveOff(O);toast((+d.slice(5,7))+'/'+(+d.slice(8,10))+' 칸을 추가했어요')});
 function render(){const R=rows(),T=totals(R);renderKPI(R,T);renderTable(R,T);renderChart(R);renderDays(R);
  const u=UPD?new Date(UPD):null,hh=v=>String(v).padStart(2,'0');let t=FROM==='seed'?'엑셀 기준 첫 값이에요':(u?'마지막 수정 '+(u.getMonth()+1)+'/'+u.getDate()+' '+hh(u.getHours())+':'+hh(u.getMinutes()):'');
  const ho=D.ho;if(ho&&ho.stamp){const m=String(ho.stamp);t='해피오더 '+(+m.slice(4,6))+'/'+(+m.slice(6,8))+' '+m.slice(8,10)+':'+m.slice(10,12)+' 파일 반영 (주문 '+fmt(ho.orders)+'건, 취소 '+fmt(ho.cancels)+'건 제외) · '+t}
@@ -349,10 +385,10 @@ function sync(state,text){$('#dot').className='dot '+state;$('#syncT').textConte
 // ---------- Firebase ----------
 try{firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();AUTH=firebase.auth();docRef=DB.doc(DOC)}catch(e){sync('bad','오프라인')}
 if(docRef){
- docRef.onSnapshot(sn=>{EXISTS=sn.exists;if(sn.exists){const d=sn.data()||{};D={items:d.items||{},prev:d.prev||{on:0,off:0},note:d.note||'',alias:d.alias||{},ho:d.ho||null,byDay:d.byDay||{}};FROM='live';UPD=d.updatedAt&&d.updatedAt.toMillis?d.updatedAt.toMillis():UPD;try{localStorage.setItem(CACHE,JSON.stringify(D))}catch(e){}}
+ docRef.onSnapshot(sn=>{EXISTS=sn.exists;if(sn.exists){const d=sn.data()||{};D={items:d.items||{},prev:d.prev||{on:0,off:0},note:d.note||'',alias:d.alias||{},ho:d.ho||null,byDay:d.byDay||{},offDay:d.offDay||null};FROM='live';if(USER&&!d.offDay)setTimeout(()=>save('offDay',OFF_SEED),0);UPD=d.updatedAt&&d.updatedAt.toMillis?d.updatedAt.toMillis():UPD;try{localStorage.setItem(CACHE,JSON.stringify(D))}catch(e){}}
   sync(sn.metadata.fromCache?'warn':'ok',sn.metadata.fromCache?'저장된 화면':'실시간 공유 중');render()},
   e=>{sync('bad','연결 안 됨');console.warn(e)});
- AUTH.onAuthStateChanged(u=>{USER=u&&u.email===ADMIN_EMAIL?u:null;if(!USER&&EDIT)setEdit(false)});
+ AUTH.onAuthStateChanged(u=>{USER=u&&u.email===ADMIN_EMAIL?u:null;if(!USER&&EDIT)setEdit(false);if(USER&&FROM==='live'&&!D.offDay)save('offDay',OFF_SEED)});
 }
 
 async function ensureDoc(){if(EXISTS)return;await docRef.set(Object.assign(seed(),D,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}),{merge:true});EXISTS=true}
@@ -376,7 +412,7 @@ $('#tbl').addEventListener('change',e=>{const t=e.target;if(!t.matches('input.in
 $('#tbl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input.in'))e.target.blur()});
 $('#noteE').addEventListener('change',e=>{D.note=e.target.value;render();save('note',e.target.value)});
 
-function setEdit(on){EDIT=on;document.body.classList.toggle('edit',on);$('#noteE').style.display=on?'block':'none';const b=$('#editBtn');b.classList.toggle('on',on);b.textContent=on?'✔ 입력 끝내기':'✏️ 입력하기'}
+function setEdit(on){EDIT=on;document.body.classList.toggle('edit',on);renderDays(rows());$('#noteE').style.display=on?'block':'none';const b=$('#editBtn');b.classList.toggle('on',on);b.textContent=on?'✔ 입력 끝내기':'✏️ 입력하기'}
 $('#editBtn').addEventListener('click',()=>{if(EDIT){setEdit(false);return}if(USER){setEdit(true);return}login()});
 
 let fails=0,until=0;
