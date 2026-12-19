@@ -156,8 +156,9 @@ tbody tr:hover td.nm{background:light-dark(#fbf8f4,#25211e)}
 #otbl tr.dsep td{background:var(--panel2);font-weight:900;text-align:left;color:var(--red2);border-top:2px solid var(--line)}
 #otbl .pk{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--panel);color:transparent;font-weight:900;font-size:16px;cursor:pointer;line-height:1;padding:0}
 #otbl tr.done .pk{background:#2e9e5b;border-color:#2e9e5b;color:#fff}
-#otbl tr.done td:not(:first-child){opacity:.45}
-#otbl tr.done td.l:nth-child(3){text-decoration:line-through}
+#otbl tr.done td{background-color:light-dark(#fdf1f1,#2a1c1c)}
+#otbl tr.done td:not(:first-child){color:var(--mute);background-image:linear-gradient(to bottom,transparent calc(50% - 1px),#e02424 calc(50% - 1px),#e02424 calc(50% + 1px),transparent calc(50% + 1px))}
+#otbl tr.done td .chip{opacity:.5}
 #otbl td.ce .in{width:auto;min-width:70px;max-width:180px;text-align:left}
 #otbl td.memo{white-space:normal;min-width:140px;max-width:260px;font-size:13px}
 #otbl td.memo .in{min-width:180px}
