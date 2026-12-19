@@ -733,7 +733,11 @@ function parseList(A,needCh){
 $('#oOnB').onclick=()=>{$('#oOnF').value='';$('#oOnF').click()};
 $('#oOffB').onclick=()=>{$('#oOffF').value='';$('#oOffF').click()};
 $('#oOnF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{toast('파일을 읽는 중…');await loadXLSX();const r=parseList(sheetRows(XLSX.read(await f.arrayBuffer(),{type:'array'})),'해피오더');
- OON={list:r.out,file:f.name};lset(OK_ON,OON);renderOrd();toast('온라인 '+r.out.length+'건 불러왔어요'+(r.cancel?' (취소 '+r.cancel+'건 제외)':''))}catch(err){toast(err.message||'파일을 읽지 못했어요')}};
+ ensureKeys();const old={};OON.list.forEach(o=>(old[o.k]=old[o.k]||[]).push(o));let kept=0;
+ r.out.forEach(n=>{if(!n.k)n.k='o'+osig(n);n.x={n:n.n,t:n.t,h:n.h,m:n.m};const q=old[n.k],o=q&&q.shift();if(!o)return;let any=0;
+  ['n','t','m','h'].forEach(f=>{const ov=o[f]==null?'':String(o[f]);if(!ov)return;const edited=o.x?ov!==String(o.x[f]==null?'':o.x[f]):(f!=='h'&&ov!==String(n[f]==null?'':n[f]));if(edited){n[f]=o[f];any=1}});if(any)kept++});
+ const gone=Object.values(old).reduce((x,q)=>x+q.length,0);
+ OON={list:r.out,file:f.name};lset(OK_ON,OON);renderOrd();toast('온라인 '+r.out.length+'건 불러왔어요'+(r.cancel?' (취소 '+r.cancel+'건 제외)':'')+(kept?' · 직접 적은 내용 '+kept+'건 유지':'')+(gone?' · 엑셀에 없어 빠진 주문 '+gone+'건':''))}catch(err){toast(err.message||'파일을 읽지 못했어요')}};
 $('#oOffF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{toast('파일을 읽는 중…');await loadXLSX();const r=parseList(sheetRows(XLSX.read(await f.arrayBuffer(),{type:'array'})),'매장(오프라인)');
  if(OOFF.length&&!confirm('지금 있는 오프라인 '+OOFF.length+'건을 이 파일로 바꿀까요?'))return;OOFF=r.out.map(x=>Object.assign(x,{off:1}));lset(OK_OFF,OOFF);renderOrd();toast('오프라인 '+r.out.length+'건 불러왔어요')}catch(err){toast(err.message||'파일을 읽지 못했어요')}};
 $('#oUndo').onclick=undo;
