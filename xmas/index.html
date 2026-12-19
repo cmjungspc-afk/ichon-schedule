@@ -598,7 +598,7 @@ if(docRef){
  docRef.onSnapshot(sn=>{EXISTS=sn.exists;if(sn.exists){const d=sn.data()||{};D={items:d.items||{},prev:d.prev||{on:0,off:0},note:d.note||'',alias:d.alias||{},ho:d.ho||null,byDay:d.byDay||{},offDay:d.offDay||null,addApplied:d.addApplied||{},tent:d.tent||{},tentAt:d.tentAt||{},mat:d.mat||null};FROM='live';if(USER&&!d.offDay)setTimeout(()=>save('offDay',OFF_SEED),0);UPD=d.updatedAt&&d.updatedAt.toMillis?d.updatedAt.toMillis():UPD;try{localStorage.setItem(CACHE,JSON.stringify(D))}catch(e){}}
   sync(sn.metadata.fromCache?'warn':'ok',sn.metadata.fromCache?'저장된 화면':'실시간 공유 중');render();renderTent();renderMat();if(TSHEET&&document.body.contains(TSHEET))TSHEET._draw();if(PEND_ADD)tryApplyAdd()},
   e=>{sync('bad','연결 안 됨');console.warn(e)});
- AUTH.onAuthStateChanged(u=>{USER=u&&u.email===ADMIN_EMAIL?u:null;if(!USER&&EDIT)setEdit(false);if(USER&&FROM==='live'&&!D.offDay)save('offDay',OFF_SEED)});
+ AUTH.onAuthStateChanged(u=>{USER=u&&u.email===ADMIN_EMAIL?u:null;AUTH_READY=true;setTimeout(()=>{if(typeof tryApplyAdd==='function')tryApplyAdd()},0);if(!USER&&EDIT)setEdit(false);if(USER&&FROM==='live'&&!D.offDay)save('offDay',OFF_SEED)});
 }
 
 async function ensureDoc(){if(EXISTS)return;await docRef.set(Object.assign(seed(),D,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}),{merge:true});EXISTS=true}
@@ -864,12 +864,14 @@ if(DB){ORD_REF=DB.doc(ORD_DOC);ORD_REF.onSnapshot(sn=>{const first=REMOTE===null
 addEventListener('hashchange',()=>{if(/^#(add|off)=/.test(location.hash))location.reload()});
 // 링크로 오프라인 주문 추가: #add=<base64url(JSON {id, rows:[[상품,수량,이름,연락처,요청일,시간,비고],...]})>
 let PEND_ADD=null;
-function tryApplyAdd(){if(!PEND_ADD||FROM!=='live')return;
+let AUTH_READY=false;
+function tryApplyAdd(){if(!PEND_ADD||FROM!=='live'||!AUTH_READY)return;
  const P=PEND_ADD;if((D.addApplied||{})[P.id]){PEND_ADD=null;return}
- if(!USER){if(!P.asked){P.asked=1;toast('현황 표에도 반영하려면 관리자 비밀번호로 로그인해 주세요');login(tryApplyAdd)}return}
+ if(!USER){if(!P.asked){P.asked=1;toast('현황 표에도 반영하려면 관리자 비밀번호로 로그인해 주세요');login(tryApplyAdd)}addBanner();return}
  PEND_ADD=null;const O=JSON.parse(JSON.stringify(offDay()));let n=0;
  P.rows.forEach(r=>{const id=itemId(r[0]);if(!id||!r[4])return;const k=dkey(r[4],halfOf(r[5]));O[k]=O[k]||{};O[k][id]=(O[k][id]||0)+(N(r[1])||1);n+=N(r[1])||1});
- D.addApplied=Object.assign({},D.addApplied,{[P.id]:1});saveOff(O);save('addApplied.'+P.id,true);toast('현황 오프라인 수량에도 '+n+'개 더했어요')}
+ D.addApplied=Object.assign({},D.addApplied,{[P.id]:1});saveOff(O);save('addApplied.'+P.id,true);toast('현황 오프라인 수량에도 '+n+'개 더했어요');const bn=$('#addBn');if(bn)bn.remove()}
+function addBanner(){if($('#addBn'))return;const d=document.createElement('div');d.id='addBn';d.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:75;background:#b8121d;color:#fff;padding:12px 16px;border-radius:14px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer;max-width:92vw;text-align:center';d.textContent='⚠ 추가한 오프라인 주문이 아직 현황에 안 들어갔어요 · 눌러서 로그인';d.onclick=()=>login(tryApplyAdd);document.body.appendChild(d)}
 (function(){const m=location.hash.match(/^#add=([\w-]+)/);if(!m)return;
  try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));const P=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
   const sig=o=>[o.p,o.q,o.n,o.d].join('|');const have=new Set(OOFF.map(sig));let add=0;
