@@ -67,6 +67,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR"
 .noimg .card .ph{display:none}
 .noimg .card .tx{left:2.4mm}
 .sz-s.noimg .card .tx{left:1.8mm}
+.pset{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}.pset td{padding:6px 8px;border:1px solid var(--line,#ddd)}.pset td:first-child{font-weight:700;white-space:nowrap}.pset td:last-child{white-space:nowrap;color:var(--mute,#888);font-size:12px}.pset tr.chg td{background:rgba(224,36,36,.12)}.pset tr.chg td:last-child{color:#e02424;font-weight:800}.pset s{opacity:.6}
 @page{size:A4;margin:0}
 @media print{
   body{background:#fff}
@@ -238,9 +239,18 @@ details[open]>summary.main{box-shadow:none;transform:translateY(2px)}
   <button class="btn pri" id="print">인쇄하기</button>
   <div class="pmsg" id="pmsg" hidden role="status"></div>
   <div class="note" id="hint">
-    인쇄 설정: <b>용지 A4 · 여백 없음 · 배율 100%(실제 크기)</b><br>
-    배경색이 하얗게 나오면 인쇄 설정에서 ‘배경 그래픽’을 체크하세요.<br>
-    처음엔 일반 A4에 한 장 뽑아 라벨지에 겹쳐 비춰 보고, 어긋나면 위 파란 ‘인쇄 위치 조정’ 버튼에서 맞추세요.
+    <b style="font-size:14px">🖨 인쇄 창 설정 (크롬 · ‘설정 더보기’를 눌러 펼치세요)</b>
+    <table class="pset">
+      <tr class="chg"><td>여백</td><td><s>기본</s> → <b>없음</b></td><td>꼭 바꾸기</td></tr>
+      <tr class="chg"><td>옵션</td><td><b>☑ 배경 그래픽</b> 체크</td><td>꼭 바꾸기</td></tr>
+      <tr><td>용지 크기</td><td>A4</td><td>그대로</td></tr>
+      <tr><td>배율</td><td>기본값 (100%)</td><td>그대로</td></tr>
+      <tr><td>시트당 페이지 수</td><td>1</td><td>그대로</td></tr>
+      <tr><td>양면</td><td>체크 안 함</td><td>그대로</td></tr>
+    </table>
+    · 여백을 ‘없음’으로 안 하면 전체가 안쪽으로 밀려 칸과 어긋나요.<br>
+    · ‘배경 그래픽’을 꺼 두면 날짜별 배경색이 하얗게 나와요.<br>
+    · 처음엔 <b>일반 A4에 한 장</b> 뽑아 라벨지에 겹쳐 비춰 보고, 어긋나면 위 파란 ‘인쇄 위치 조정’ 버튼에서 맞추세요.
   </div>
   <button class="btn" id="wipe" style="width:100%;margin-top:10px;color:var(--mute)">처음 화면으로 초기화</button>
 </aside>
@@ -404,13 +414,14 @@ $("seg").addEventListener("click",e=>{const b=e.target.closest("button[data-z]")
     clearTimeout(tm);tm=setTimeout(()=>{armed=0;b.textContent="처음 화면으로 초기화";b.style.color="";b.style.borderColor=""},4000);return}
   try{localStorage.removeItem("xmasLabel")}catch(e){}
   try{location.reload()}catch(e){}})}
+const BLOCKED=(()=>{if(window.self===window.top)return false;try{return !window.top.location.href}catch(e){return true}})();  // 같은 사이트 안(XM관리봇 탭)에서는 인쇄 가능
 $("print").addEventListener("click",()=>{
-  const framed=window.self!==window.top;
+  const framed=BLOCKED;
   if(!framed){try{window.print()}catch(e){}}
   const m=$("pmsg");m.hidden=false;
   m.innerHTML=framed?"<b>여기(미리보기 창)에서는 인쇄가 막혀 있어요.</b><br>파일을 PC에 내려받아 더블클릭 → 크롬으로 연 다음 인쇄하기를 누르세요.":"인쇄 창이 안 뜨면 키보드 <b>Ctrl + P</b> (맥은 ⌘ + P)를 누르세요.";
 });
-if(window.self!==window.top){$("hint").insertAdjacentHTML("afterbegin","<b>미리보기 창에선 인쇄가 안 돼요.</b> 파일을 내려받아 크롬으로 열어 인쇄하세요.<br>")}
+if(BLOCKED){$("hint").insertAdjacentHTML("afterbegin","<b>미리보기 창에선 인쇄가 안 돼요.</b> 파일을 내려받아 크롬으로 열어 인쇄하세요.<br>")}
 window.__setState=o=>{if(o.size){setSize(o.size);delete o.size}Object.assign(S,o);names();for(const x of $("sw").children)x.setAttribute("aria-pressed",x.dataset.t===S.theme);fill();list();render()};
 let lastW=0;const ro=new ResizeObserver(()=>{const st=$("stage");const w=st?st.clientWidth:0;if(!w||Math.abs(w-lastW)<2)return;lastW=w;requestAnimationFrame(fit)});ro.observe($("stage"));
 names();list();fill();render();
