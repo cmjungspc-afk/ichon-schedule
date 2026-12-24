@@ -2078,7 +2078,7 @@ function report(){
   h+='<h3>🗓️ 주말 근무 횟수</h3>'+(wk.length?'<div class="rl">'+wk.map(n=>chipH(n)+'<span class="it">'+S[n].wk+'회</span>').join('')+'</div>':'<p class="hint">이 기간 주말 근무가 없어요.</p>');
   // 연장
   const ot=A.filter(n=>S[n].ot>0).sort((a,b)=>S[b].ot-S[a].ot);
-  h+='<h3>⏰ 연장 근무 누계</h3>'+(ot.length?'<div class="rl">'+ot.map(n=>chipH(n)+'<span class="it">+'+(Math.round(S[n].ot*10)/10)+'</span>').join('')+'</div>':'<p class="hint">이름 밑 점을 눌러 "+3", "+1"처럼 적으면 연장으로 합산돼요.</p>');
+  h+='<h3>⏰ 연장 근무 누계'+(ot.length?' <small style="font-weight:700;opacity:.85">· 총 '+(Math.round(ot.reduce((a,n)=>a+S[n].ot,0)*10)/10)+'시간</small>':'')+'</h3>'+(ot.length?'<div class="rl">'+ot.map(n=>chipH(n)+'<span class="it">+'+(Math.round(S[n].ot*10)/10)+'</span>').join('')+'</div>':'<p class="hint">이름 밑 점을 눌러 "+3", "+1"처럼 적으면 연장으로 합산돼요.</p>');
   $('#rpt').innerHTML=h;
 }
 
