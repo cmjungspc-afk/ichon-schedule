@@ -1039,14 +1039,18 @@ function tmParse(txt){const out=[],DW='일월화수목금토',warn=[],RM={'오':
   role=RS(r);r=r.replace(/오픈|미들|마감|오|미|마/g,' ');
   r=r.replace(/(\d+)\s*일?\s*[~\-]\s*(\d+)\s*일?/g,(x,a,b)=>{for(let i=+a;i<=+b&&i<=31;i++)if(!ds.has(i))ds.set(i,'');return' '});r=r.replace(/\d+일?/g,x=>{const k=parseInt(x);if(!ds.has(k))ds.set(k,'');return' '});if(/매일/.test(r))for(let i=0;i<7;i++)dw.add(i);if(/평일/.test(r))[1,2,3,4,5].forEach(i=>dw.add(i));if(/주말/.test(r)){dw.add(0);dw.add(6)}r=r.replace(/매일|평일|주말/g,'');for(const ch of r){const i=DW.indexOf(ch);if(i>=0)dw.add(i)}
   if(!dw.size&&!ds.size){warn.push(m[1]+' 요일·날짜를 못 읽었어요');continue}out.push({n:m[1],dw,ds,role})}return{list:out,warn}}
+/* 👔 점장·부점장(직급이 점장/부점장/FM/SM, 없으면 네임카드 맨 앞 3명)은 웬만하면 같은 조에 안 겹치게 */
+var GEN_MG=new Set();
+function genMgSet(names){let m=names.filter(n=>/^(점장|부점장|FM|SM)$/.test(RANKS[n]||''));if(m.length<2)m=roster().filter(n=>names.includes(n)&&RANKS[n]!=='TM').slice(0,3);return new Set(m)}
+const mgP=(n,arr)=>GEN_MG.has(n)&&arr.some(x=>GEN_MG.has(x))?9:0;
 function genSolve(c){
   const{names,days,need,lo,lc,vac,init,h52,hr,dows,mw,fr,goff}=c,EL0=c.el||null,tm=c.tm||new Set(),pf=c.pf||{},rnd=()=>Math.random(),noRest=!h52,cl0=c.clo!==false,boss=c.ext?'':c.boss;
-  let best=null;const fl={},dg={};genSolve.diag=null;
+  let best=null;const fl={},dg={};genSolve.diag=null;GEN_MG=genMgSet(c.names);
   const T0=Date.now();
   for(let it=0;it<1200;it++){
     if(Date.now()-T0>(best?6000:15000))break;
     const bp=rnd()*.55,st={};names.forEach(n=>st[n]={k:init.st[n]||0,o:0,m:0,c:0,w:0,p2:0,wh:init.wk[n]||0,wd:(init.wd||{})[n]||0,off:0,lc:cl0&&!!init.cl[n],lo:false,oc:0});
-    const out=[];let bad=false,short=0,nlc=0,bossDays=0,bossOpen=0,um=0;
+    const out=[];let bad=false,short=0,nlc=0,bossDays=0,bossOpen=0,um=0,mgc=0;
     for(let i=0;i<days.length&&!bad;i++){
       const d=days[i],rq=need[i],N=rq.o+rq.m+rq.c;
       if(dows[i]===1)names.forEach(n=>{st[n].wh=0;st[n].wd=0});
@@ -1078,14 +1082,15 @@ function genSolve(c){
       for(const n of W)st[n].wh+=hr+(p2.has(n)?2:0);
       short+=res.sh.o+res.sh.m+res.sh.c;nlc+=res.nl?1:0;if(res.open.includes(boss))bossOpen++;
       for(const n of names){if(!mw[n].has(d))continue;const rl=fr[n].get(d),w=res.open.includes(n)?'o':res.mid.includes(n)?'m':res.close.includes(n)?'c':'';if(!w||(rl&&!rl.includes(w)))um++}
+      for(const a of [res.open,res.mid,res.close])mgc+=Math.max(0,a.filter(n=>GEN_MG.has(n)).length-1);
       out.push({d,open:res.open,mid:res.mid,close:res.close,sh:res.sh,nl:res.nl,off:names.filter(n=>!all.has(n)),n:pl});
     }
     if(bad)continue;
     const vr=a=>{const mu=a.reduce((x,y)=>x+y,0)/a.length;return a.reduce((x,y)=>x+(y-mu)*(y-mu),0)/a.length};
     const ns=names.filter(n=>n!==boss&&!tm.has(n));
-    const score=nlc*3000+short*1000+um*800+(goff?ns.reduce((a,n)=>a+Math.abs(st[n].off-goff),0)*250:0)+bossDays*300+names.reduce((a,n)=>a+st[n].oc,0)*40+bossOpen*30+vr(ns.map(n=>st[n].o))*3+vr(ns.map(n=>st[n].m))*3+vr(ns.map(n=>st[n].c))*3+vr(ns.map(n=>st[n].w))*8;
-    if(!best||score<best.score)best={score,out,short,nlc,um,bossDays,bossOpen,st:JSON.parse(JSON.stringify(st))};
-    if(best.short===0&&best.um===0&&!best.nlc&&it>150)break;
+    const score=nlc*3000+short*1000+um*800+(goff?ns.reduce((a,n)=>a+Math.abs(st[n].off-goff),0)*250:0)+mgc*120+bossDays*300+names.reduce((a,n)=>a+st[n].oc,0)*40+bossOpen*30+vr(ns.map(n=>st[n].o))*3+vr(ns.map(n=>st[n].m))*3+vr(ns.map(n=>st[n].c))*3+vr(ns.map(n=>st[n].w))*8;
+    if(!best||score<best.score)best={score,out,short,nlc,um,mgc,bossDays,bossOpen,st:JSON.parse(JSON.stringify(st))};
+    if(best.short===0&&best.um===0&&!best.nlc&&it>(best.mgc?400:150))break;
   }
   if(!best)genSolve.diag={fl,dg};
   return best}
@@ -1149,13 +1154,13 @@ function genAssign(W,rq,st,lo,lc,boss,fr,rx,pn,el){fr=fr||{};
     const take=(arr,n)=>{const i=pool.indexOf(n);if(i>=0)pool.splice(i,1);arr.push(n)};
     if(pool.includes(boss)){if(fr[boss]==='m'&&m>0)take(mi,boss);else if(fr[boss]==='o'&&o>0)take(op,boss);else if(m>0&&(o<1||t<30||Math.random()<.5))take(mi,boss);else if(o>0)take(op,boss);else return null}
     for(const n of W){const r=fr[n];if(!r||!pool.includes(n))continue;for(const k of r.split('').sort(()=>Math.random()-.5)){if(k==='o'&&o>op.length&&!st[n].lc){take(op,n);break}else if(k==='m'&&m>mi.length){take(mi,n);break}else if(k==='c'&&c>cl.length){take(cl,n);break}}}
-    if(c>0&&!cl.some(n=>lc.includes(n))){const cand=pool.filter(n=>lc.includes(n)&&n!==boss),oO=pool.filter(n=>lo.includes(n)&&!st[n].lc&&n!==boss),so=n=>o>0&&!op.some(x=>lo.includes(x))&&oO.length<=1&&oO.includes(n)?20:0;if(cl.length>=c||!cand.length){if(!rx)continue}else{cand.sort((a,b)=>st[a].c-st[b].c+(st[a].lo?4:0)-(st[b].lo?4:0)+so(a)-so(b)+(Math.random()-.5)*1.4);take(cl,cand[0])}}
-    if(o>0&&!op.some(n=>lo.includes(n))){const cand=pool.filter(n=>lo.includes(n)&&!st[n].lc&&n!==boss);if(op.length>=o||!cand.length){if(!rx)continue}else{cand.sort((a,b)=>st[a].o-st[b].o+(Math.random()-.5)*1.4);take(op,cand[0])}}
+    if(c>0&&!cl.some(n=>lc.includes(n))){const cand=pool.filter(n=>lc.includes(n)&&n!==boss),oO=pool.filter(n=>lo.includes(n)&&!st[n].lc&&n!==boss),so=n=>o>0&&!op.some(x=>lo.includes(x))&&oO.length<=1&&oO.includes(n)?20:0;if(cl.length>=c||!cand.length){if(!rx)continue}else{cand.sort((a,b)=>st[a].c-st[b].c+(st[a].lo?4:0)-(st[b].lo?4:0)+so(a)-so(b)+mgP(a,cl)-mgP(b,cl)+(Math.random()-.5)*1.4);take(cl,cand[0])}}
+    if(o>0&&!op.some(n=>lo.includes(n))){const cand=pool.filter(n=>lo.includes(n)&&!st[n].lc&&n!==boss);if(op.length>=o||!cand.length){if(!rx)continue}else{cand.sort((a,b)=>st[a].o-st[b].o+mgP(a,op)-mgP(b,op)+(Math.random()-.5)*1.4);take(op,cand[0])}}
     if(pn&&el){const arrs={o:op,m:mi,c:cl},sz={o,m,c},claim={o:{},m:{},c:{}},okP=(n,k,x)=>k==='l'?(x==='o'?lo:x==='c'?lc:(el.lm&&el.lm.size?[...el.lm]:lo.concat(lc))).includes(n):(!el[k+x]||el[k+x].size===0||el[k+x].has(n)),cnt=n=>['l','h','p','b','s'].filter(k=>okP(n,k,'m')).length;let bad=false;
       for(const k of ['l','s','p','b','h'])for(const x of ['o','m','c']){const need=Math.min((pn[x]&&pn[x][k])||0,sz[x]);let have=0;for(const n of arrs[x])if(have<need&&!claim[x][n]&&okP(n,k,x)){claim[x][n]=k;have++}
         while(have<need){if(arrs[x].length>=sz[x]){bad=true;break}const cand=pool.filter(n=>okP(n,k,x)&&n!==boss&&(x!=='o'||!st[n].lc)).sort((a,b2)=>cnt(a)-cnt(b2)+(Math.random()-.5)*.6);if(!cand.length){bad=true;break}take(arrs[x],cand[0]);claim[x][cand[0]]=k;have++}}
       if(bad&&!rx)continue}
-    const fill=(arr,n,key,ok)=>{while(arr.length<n){const cand=pool.filter(ok);if(!cand.length)return false;cand.sort((a,b)=>st[a][key]-st[b][key]+(key==='c'?(st[a].lo?4:0)-(st[b].lo?4:0):0)+(Math.random()-.5)*1.4);take(arr,cand[0])}return true};
+    const fill=(arr,n,key,ok)=>{while(arr.length<n){const cand=pool.filter(ok);if(!cand.length)return false;cand.sort((a,b)=>st[a][key]-st[b][key]+(key==='c'?(st[a].lo?4:0)-(st[b].lo?4:0):0)+mgP(a,arr)-mgP(b,arr)+(Math.random()-.5)*1.4);take(arr,cand[0])}return true};
     if(!fill(op,o,'o',n=>!st[n].lc&&n!==boss))continue;
     if(!fill(mi,m,'m',n=>n!==boss))continue;
     if(!fill(cl,c,'c',n=>n!==boss))continue;
@@ -1195,7 +1200,7 @@ function genRun(){
     const nls=r.out.filter(x=>x.nl).map(x=>p.m+'/'+x.d+' '+[x.nl&1?'오픈':'',x.nl&2?'마감':''].filter(Boolean).join('·')+' 조장');const sl=r.out.filter(x=>x.sh.o+x.sh.m+x.sh.c>0).map(x=>p.m+'/'+x.d+' '+['o','m','c'].filter(k=>x.sh[k]).map(k=>sn[k]+x.sh[k]+'명').join(','));
     const unmet=[];for(const x of r.out)for(const n of names){if(tmN.has(n)||!ps.mw[n].has(x.d))continue;const rl=ps.fr[n].get(x.d),w=x.open.includes(n)?'o':x.mid.includes(n)?'m':x.close.includes(n)?'c':'';if(!w||(rl&&!rl.includes(w)))unmet.push(n+' '+p.m+'/'+x.d+(rl?'('+rl.split('').map(k=>({o:'오픈',m:'미들',c:'마감'}[k])).join('·')+')':'')+(w?' → 다른 자리':' → 못 넣음'))}
     const cnt=names.map(n=>n+(tmN.has(n)?'(TM)':'')+' 오'+r.st[n].o+' 중'+r.st[n].m+' 마'+r.st[n].c+(tmN.has(n)?' 근무'+r.st[n].w:' 휴'+(days.length-r.st[n].w))).join('\n');
-    msg('✅ '+p.m+'월 '+p.s+'~'+p.e+'일 스케줄을 만들었어요. (주 52시간 '+(f.h52?'준수':'해제')+') '+(EXS.size?'제외: '+[...EXS].join(', ')+'. ':'')+(boss?boss+' 출근 '+r.bossDays+'일'+r.bossTxt+'. ':'')+(sl.length?'\n지원필요: '+sl.join(' / ')+(supTip(f)?'\n'+supTip(f):''):'\n지원필요 없음')+(xlog.length?'\n🚨 연장 배정: '+xlog.join(' / '):'')+(nls.length?'\n⚠️ 조장 없이 배정된 날: '+nls.join(' / ')+' (그 칸에 조장급지원필요로 적었어요)':'')+'\n'+cnt+(unk.length?'\n※ 명단에 없는 이름: '+unk.join(', '):'')+(tmp.warn.length?'\n⚠️ TM 확인: '+tmp.warn.join(' / '):'')+(ps.warn.length?'\n⚠️ 특이사항 확인: '+ps.warn.join(' / '):'')+(unmet.length?'\n⚠️ 반영 못한 근무 요청: '+unmet.join(', ')+' (규칙·휴가와 겹쳐요)':''));
+    msg('✅ '+p.m+'월 '+p.s+'~'+p.e+'일 스케줄을 만들었어요. (주 52시간 '+(f.h52?'준수':'해제')+') '+(EXS.size?'제외: '+[...EXS].join(', ')+'. ':'')+(boss?boss+' 출근 '+r.bossDays+'일'+r.bossTxt+'. ':'')+(GEN_MG.size>1?'점장·부점장 같은 조 '+(r.mgc?r.mgc+'번':'없음')+'. ':'')+(sl.length?'\n지원필요: '+sl.join(' / ')+(supTip(f)?'\n'+supTip(f):''):'\n지원필요 없음')+(xlog.length?'\n🚨 연장 배정: '+xlog.join(' / '):'')+(nls.length?'\n⚠️ 조장 없이 배정된 날: '+nls.join(' / ')+' (그 칸에 조장급지원필요로 적었어요)':'')+'\n'+cnt+(unk.length?'\n※ 명단에 없는 이름: '+unk.join(', '):'')+(tmp.warn.length?'\n⚠️ TM 확인: '+tmp.warn.join(' / '):'')+(ps.warn.length?'\n⚠️ 특이사항 확인: '+ps.warn.join(' / '):'')+(unmet.length?'\n⚠️ 반영 못한 근무 요청: '+unmet.join(', ')+' (규칙·휴가와 겹쳐요)':''));
   }finally{busy(0)}},80)}
 $('#genGo').onclick=()=>gate(()=>{const p=P();const has=Object.values(data).some(r=>Object.values(r).some(v=>v&&(typeof v!=='object'||Object.keys(v).length)));if(has)askYN(plbl()+' 기간에 입력된 내용이 모두 새로 바뀝니다. 계속할까요?',genRun);else genRun()});
 $('#genClr').onclick=()=>gate(()=>askYN(plbl()+' 기간을 지우시겠습니까?',()=>{snap();Object.keys(data).forEach(k=>delete data[k]);save();draw();$('#genMsg').textContent='🧹 '+plbl()+' 기간을 지웠어요.'}));
