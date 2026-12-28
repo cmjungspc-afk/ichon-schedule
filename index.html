@@ -567,7 +567,7 @@ function(){if(sk)sk.textContent='🔊 화면을 터치하면 소리와 함께 �
   <div id="genBody" hidden>
   <div class="gphd"><b>🗓️ 스케줄 자동 생성</b><button type="button" id="gpx">✕ 닫기</button></div>
   <h2>🗓️ 스케줄 자동 생성</h2>
-  <div class="gper"><b>📅 만들 기간 고르기</b><div class="gperr"><div><label for="gy">연도</label><input id="gy" type="number"></div><div><label for="gmon">월</label><select id="gmon"></select></div><div><label for="gh">기간</label><select id="gh"><option value="1">1일 ~ 15일</option><option value="2">16일 ~ 말일</option></select></div></div><div class="hint" style="margin:4px 0 0">선택한 기간: <b id="genper"></b> · 근무표도 이 기간으로 바뀌어요</div></div>
+  <div class="gper"><b>📅 만들 기간 고르기</b><div class="gperr"><div><label for="gy">연도</label><select id="gy"></select></div><div><label for="gmon">월</label><select id="gmon"></select></div><div><label for="gh">기간</label><select id="gh"><option value="1">1일 ~ 15일</option><option value="2">16일 ~ 말일</option></select></div></div><div class="hint" style="margin:4px 0 0">선택한 기간: <b id="genper"></b> · 근무표도 이 기간으로 바뀌어요</div></div>
   <div class="gf" id="gexBox"><label>👥 이번 스케줄에 넣을 인원 <small>(누르면 빼기 · 회색은 스케줄에서 제외)</small></label><div id="gexRows" class="gexr"></div></div>
   <div class="gf" hidden><label for="gnames">인원 <small id="gcnt"></small></label><input id="gnames" placeholder="이름을 공백으로 구분"></div>
   <div class="gslots gyb"><b>평일</b><span>오픈<input type="number" min="0" max="9" id="gwo" class="gni"></span><span>미들<input type="number" min="0" max="9" id="gwm" class="gni"></span><span>마감<input type="number" min="0" max="9" id="gwc" class="gni"></span></div>
@@ -601,7 +601,7 @@ function(){if(sk)sk.textContent='🔊 화면을 터치하면 소리와 함께 �
 
 <section class="card" id="gridc">
   <div class="top">
-    <div><label for="year">연도</label><input id="year" type="number"></div>
+    <div><label for="year">연도</label><select id="year"></select></div>
     <div><label for="month">월</label><select id="month"></select></div>
     <div><label for="half">기간</label><select id="half"><option value="1">1일 ~ 15일</option><option value="2">16일 ~ 말일</option></select></div>
   </div>
@@ -653,6 +653,7 @@ const $=s=>document.querySelector(s);
 const WD='일월화수목금토',CATS=['off','open','mid','close'],DEF=STORE?'':'창민 유림 은주 유진 지은 혜성 예지 은지 지윤 지혜';
 let data={},focus=null;
 const now=new Date();
+{const y0=now.getFullYear(),o=[];for(let y=Math.min(2025,y0-1);y<=y0+2;y++)o.push('<option value="'+y+'">'+y+'년</option>');['#year','#gy'].forEach(i=>{const e=$(i);if(e)e.innerHTML=o.join('')})}
 $('#year').value=now.getFullYear();
 for(let i=1;i<=12;i++)$('#month').insertAdjacentHTML('beforeend','<option value="'+i+'">'+i+'월</option>');
 $('#month').value=now.getMonth()+1;$('#half').value=now.getDate()<=15?'1':'2';
