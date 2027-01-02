@@ -206,7 +206,7 @@ const netOf=(x,k,S,alt)=>{let n=needOf(x,k);if(alt){const sp=RC[x.id].sp[k];if(s
 function spHtml(x,k,S){const v=S[x.id]||0;if(x.set||!v)return '';const n=netOf(x,k,S);return `<span class="spn">세트 조합에서 여분 <b>+${v}개</b> 들어와요</span><button class="net" data-rc="${x.id}|${k}|${n}">여분 빼면 ${n}</button>`}
 function refreshSurplus(){for(const k of [0,1]){const S=surplus(k);document.querySelectorAll(`[data-sp$="|${k}"]`).forEach(el=>{el.innerHTML=spHtml(ID[el.dataset.sp.split('|')[0]],k,S)})}}
 /* ═════════ 화면 ═════════ */
-const TABS=[['in','✎','발주 입력'],['ly','◔','전년·커버'],['cv','⇄','낱개 환산'],['pd','◫','제품·구성'],['sc','▦','일정'],['gd','!','오류·안내']];
+const TABS=[['in','✎','발주 입력'],['ly','◔','전년·커버'],['cv','⇄','낱개 환산'],['pd','◫','제품·구성'],['sc','▦','비축·일정'],['gd','!','오류·안내']];
 function nav(){$('#nav').innerHTML=TABS.map(([k,i,l])=>`<button data-t="${k}" aria-current="${k===TAB}"><b>${i}</b>${l}</button>`).join('')}
 const thumb=x=>x.img?`<div class="th" style="background-image:url(img/${x.img===1?x.id:x.img}.jpg)"></div>`:`<div class="th">${x.isNew?'신규<br>사진 없음':'사진<br>없음'}</div>`;
 function totals(){let a=[0,0],n=[0,0];for(const x of ITEMS)for(const k of [0,1]){a[k]+=q(x.id,k)*x.p;n[k]+=q(x.id,k)}return {a,n}}
@@ -280,9 +280,21 @@ function vSc(){
   put('01-29','1차 · 조합(세트) 물량 출하');put('02-02','2차 · 조합(세트) 물량 출하');put(EV.dday.slice(5),'설 당일','g');put('02-09','포스 일괄 재개 (주문일 기준, 복담빵 제외)','g');put('02-10','복담빵 주문 재개','g');put(EV.posBack,'포스 재개분 점포 도착 (복담빵은 2/12)','g');
   const li=Object.keys(ev).sort().map(d=>`<li><b>${md(d)} (${'일월화수목금토'[dOf(d).getDay()]})</b><span>${ev[d].map(([t,c])=>`<span class="${c||''}">${esc(t)}</span>`).join('<br>')}</span></li>`).join('');
   const post=(()=>{const a=addD(EV.cover,1),b=addD(EV.posBack,-1);let q=0,am=0,n=0;const L=[];for(let d=a;d<=b;d=addD(d,1))n++;for(const x of ITEMS){if(!x.ly)continue;const v=lySum(x.ly,a,b).s;q+=v;am+=lyAmt(x.ly,a,b);if(v)L.push([x.nm,v])}L.sort((p,q)=>q[1]-p[1]);return {q,a:am,n,top:L.slice(0,5).map(([n,v])=>esc(n.replace('선물세트',''))+' '+v).join(' · ')}})();
+  /* 1차 출하 전 비축: 낱개 판매분 + 그 사이 팔릴 세트에 들어갈 낱개 (맛 택1은 제일 잘 나가는 플레인 카스텔라·천혜향파운드로) */
+  const ST={},stAdd=(id,k,n,from)=>{if(!n)return;const o=(ST[id]=ST[id]||{s:0,c:0,by:[]});o[k]+=n;if(from)o.by.push([from,n])};let langPre=0;
+  for(const x of ITEMS){const n=RC[x.id].pre;if(!n)continue;if(!x.set){stAdd(x.id,'s',n);continue}const c=COMP[x.id]||{};
+    for(const key in c){const m=c[key]*n;if(key==='G5')G5.forEach(g=>stAdd(g,'c',m,x.nm));else if(key==='LANG')langPre+=m;else if(SPLIT[key])stAdd(SPLIT[key][0],'c',m,x.nm);else stAdd(key,'c',m,x.nm)}}
+  let stQ=0,stA=0,stU=0;const stRows=ITEMS.filter(x=>!x.set&&ST[x.id]).map(x=>{const o=ST[x.id],t=o.s+o.c,u=up(t,x.u),sp=RC[x.id].spPre;stQ+=t;stU+=u;stA+=t*x.p;
+    return `<tr><td>${esc(x.nm)}<small>${md(addD(x.s[0],-1))}까지 버텨야</small></td><td>${o.s||'<span class="z">–</span>'}</td><td>${o.c||'<span class="z">–</span>'}</td><td class="t">${t}</td><td>${u}<small>${x.u>1?x.u+'개 단위':'낱개'}</small></td></tr>`+(o.by.length?`<tr><td colspan="5" class="bd">└ 세트: ${o.by.map(([n,v])=>esc(n.replace('선물세트','').replace('구움과자','구움'))+' '+v).join(' · ')}</td></tr>`:'')+(sp?`<tr><td colspan="5" class="bd" style="color:var(--warn)">⚠ 이 중 ${sp[1]}개는 하루에 몰린 물량(작년 ${md(lyKey(sp[0]))}) — 빼면 ${t-sp[1]}개</td></tr>`:'')}).join('');
+  const stSets=ITEMS.filter(x=>x.set&&RC[x.id].pre>0).map(x=>esc(x.nm.replace('선물세트','').replace('구움과자','구움'))+' '+RC[x.id].pre).join(' · ');
+  const exRows=EXTRA.map(x=>{const a=lySum(x.ly,EV.from,EV.cover).s,b=lySum(x.ly,addD(EV.cover,1),addD(EV.posBack,-1)).s;return `<tr><td>${esc(x.nm)}<small>발주 양식에 없음</small></td><td>${a}</td><td>${b}</td><td class="t">${a+b}</td></tr>`}).join('');
   const pre=ITEMS.filter(x=>RC[x.id].pre>0).sort((a,b)=>RC[b.id].pre-RC[a.id].pre).map(x=>`<tr><td>${esc(x.nm)}<small>1차 ${md(x.s[0])} 도착</small></td><td class="t">${RC[x.id].pre}</td></tr>`).join('');
-  return `<h2>출하 일정</h2><div class="card"><ul class="tl">${li}</ul></div>
-   <h2>1차 오기 전에 미리 채울 재고 <small>${md(EV.from)}~1차 전날 · 작년 판매</small></h2><div class="card"><table><thead><tr><th>상품</th><th>미리 필요</th></tr></thead><tbody>${pre}</tbody></table><p class="s">포스 주문이 ${md(EV.posStop)}부터 막혀요. 그 전 일반 발주로 이만큼은 갖고 있어야 1차 도착까지 버텨요. 지금 재고가 더 많으면 남는 만큼 1차에서 빼세요.</p></div>
+  return `<div class="card"><h3>1차 출하 전에 점포가 갖고 있어야 할 물량</h3><div class="sum"><div><b>${stQ}개</b><span>낱개 기준 합계</span></div><div><b>${won(stA)}</b><span>판매가</span></div><div><b>${md(addD(EV.posStop,-1))}</b><span>마지막 일반 발주</span></div></div>
+   <p class="s">포스 주문이 ${md(EV.posStop)}부터 막혀요. ${md(EV.from)}부터 품목별 1차 도착 전날까지 작년에 팔린 만큼은 미리 갖고 있어야 해요. 세트는 낱개로 조합하니까, 그 사이 팔릴 세트에 들어갈 낱개도 같이 셌어요.</p></div>
+   <h2>품목별 비축 수량 <small>지금 재고와 비교해서 모자란 만큼 ${md(addD(EV.posStop,-1))}까지 발주</small></h2><div class="card">${stRows?`<table><thead><tr><th>낱개</th><th>낱개<br>판매</th><th>세트<br>조합</th><th>합계</th><th>주문단위<br>올림</th></tr></thead><tbody>${stRows}${langPre?`<tr class="w"><td>초코 랑그드샤(세트용 본품)</td><td class="z">–</td><td>${langPre}</td><td class="t">${langPre}</td><td class="z">–</td></tr>`:''}</tbody></table>`:''}
+   <p class="s">그 사이 팔릴 세트(작년): ${stSets||'없음'} · 맛 택1 세트는 플레인 카스텔라·천혜향파운드로 잡았어요 · 올림 합계 ${stU}개 · 지금 재고가 이보다 많으면 남는 만큼 1차 발주에서 빼세요.</p></div>
+   <h2>발주 양식에 없는 상품 <small>포스가 막히면 전 기간을 비축으로</small></h2><div class="card"><table><thead><tr><th>상품</th><th>${md(EV.from)}~<br>${md(EV.cover)}</th><th>${md(addD(EV.cover,1))}~<br>${md(addD(EV.posBack,-1))}</th><th>합계</th></tr></thead><tbody>${exRows}</tbody></table><p class="s">작년 같은 날짜 판매 수량이에요. 이 상품들도 포스 일괄 중단에 걸리는지는 확인이 필요해요.</p></div>
+<h2>출하 일정</h2><div class="card"><ul class="tl">${li}</ul></div>
    <h2>설 지난 뒤 ${md(addD(EV.cover,1))}~${md(addD(EV.posBack,-1))}은 추천에 없어요</h2><div class="card"><p class="s" style="margin:0">추천과 전년 비교는 본사 실적과 같은 <b>2주(${md(EV.from)}~${md(EV.cover)})</b> 기준이에요. 포스 재개분은 ${md(EV.posBack)}에 도착해서(복담빵은 2/12) 그 사이 ${post.n}일은 남은 물량으로 팔아야 해요. 작년 같은 날들에 발주 양식 품목이 <b style="color:var(--gold)">${post.q}개 · ${won(post.a)}</b> 팔렸어요.</p>${post.top?`<p class="s">많이 나간 것: ${post.top}</p>`:''}</div>`}
 function vGd(){
   const E=[['e','환산 시트: 바닐라사브레에 셀렉트 몫이 안 더해져요','쿠키3구 + 쿠키6구 + 셀렉트여야 하는데 셀렉트가 빠져요. 1차 4(정답 5), 2차 31(정답 34). 올림하면 같아서 이번 수량엔 영향이 없지만 수식 오류예요.'],
