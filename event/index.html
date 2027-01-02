@@ -302,7 +302,7 @@ function vSc(){
   const mk={};mk[EV.posStop]='포스중단';mk[EV.dday.slice(5)]='설';mk['02-09']='포스재개';mk[EV.posBack]='재개분도착';
   const c0=(()=>{const d=dOf(EV.posStop),w=(d.getDay()+6)%7;return addD(EV.posStop,-w)})(),c1=(()=>{const d=dOf(EV.posBack),w=(d.getDay()+6)%7;return addD(EV.posBack,6-w)})();
   let cells='';for(let d=c0,i=0;d<=c1&&i<60;d=addD(d,1),i++){const a=AR[d];
-    cells+=`<button class="cd${a?' on':''}${d===CALD?' sel':''}${mk[d]?' mk':''}" ${a?`data-cal="${d}"`:'disabled'}><i>${+d.slice(3)===1||d===c0?md(d):+d.slice(3)}</i>${a?(doneOf(d)===a.length?`<b class="ok">✓ 완료</b>`:`<b>${a.length}종</b>${doneOf(d)?`<u>${doneOf(d)}/${a.length}</u>`:''}`):''}${mk[d]?`<em>${mk[d]}</em>`:''}</button>`}
+    cells+=`<button class="cd${a?' on':''}${d===CALD?' sel':''}${mk[d]?' mk':''}" ${a?`data-cal="${d}"`:'disabled'}><i>${+d.slice(3)===1||d===c0?md(d):+d.slice(3)}</i>${a?(doneOf(d)===a.length?`<b class="ok">✓</b>`:`<b>${a.length}종</b>${doneOf(d)?`<u>${doneOf(d)}/${a.length}</u>`:''}`):''}${mk[d]?`<em>${mk[d]}</em>`:''}</button>`}
   const cb=o=>`<button class="ckb" data-ck="${o.key}" aria-pressed="${ck(o.key)}">${ck(o.key)?'✓ 입고':'확인'}</button>`;
   const allBtn=d=>{const a=AR[d],n=doneOf(d);return `<div class="cka"><span>${n===a.length?'<b style="color:var(--up)">전부 확인했어요</b>':`확인 ${n} / ${a.length}`}</span><button class="btn ${n===a.length?'mut':'fill'}" data-ckall="${d}|${n===a.length?0:1}">${n===a.length?'확인 전부 취소':'이 날짜 전부 확인'}</button></div>`};
   const det=d=>{const a=AR[d];if(!a)return '';const grp={};for(const o of a)(grp[o.src]=grp[o.src]||[]).push(o);
