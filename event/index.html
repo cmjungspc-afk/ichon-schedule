@@ -105,7 +105,7 @@ ol.er,ul.er{margin:0;padding-left:20px}
 <script>
 /* ═════════ 이벤트 설정: 다음 이벤트 때는 이 묶음(EV·ITEMS·COMP)과 전년 판매 자료만 바꾸면 돼요 ═════════ */
 const EV={key:'seol27',name:'27년 설 선물류',dday:'2027-02-07',lyDday:'2026-02-17',from:'01-25',deadline:'1/3(일)',
-  posStop:'01-24',posBack:'02-11',cover:'02-10'};
+  posStop:'01-24',posBack:'02-11',cover:'02-07'}; /* cover = 추천·전년 비교 끝날. 본사 실적 기준과 같은 2주(D-13~설 당일) */
 const G5=['mad','fin','heart','shell','cpf'];
 const ITEMS=[
  {g:'카스텔라',id:'cas_plain',nm:'강남카스텔라 플레인',code:'220278',p:23000,u:1,s:['01-27','02-05'],ly:'강남카스텔라(플레인)',img:1},
@@ -113,7 +113,7 @@ const ITEMS=[
  {g:'카스텔라',id:'cas_chun',nm:'강남카스텔라 천혜향',code:'220282',p:23000,u:1,s:['01-27','02-05'],ly:'강남카스텔라(천혜향)',img:1},
  {g:'바움쿠헨·복담빵',id:'baum',nm:'바움쿠헨 플레인(홀)',code:'220285',p:26000,u:1,s:['01-27','02-04'],ly:'바움쿠헨플레인',img:1},
  {g:'바움쿠헨·복담빵',id:'b11',nm:'11겹작은바움쿠헨',code:'220286',p:4100,u:12,s:['01-30','02-05'],ly:'11겹작은바움쿠헨'},
- {g:'바움쿠헨·복담빵',id:'bok',nm:'복담빵',code:'1000082',p:3500,u:6,s:['01-31','02-05'],ly:'복담빵(낱개)',cover:'02-11'},
+ {g:'바움쿠헨·복담빵',id:'bok',nm:'복담빵',code:'1000082',p:3500,u:6,s:['01-31','02-05'],ly:'복담빵(낱개)'},
  {g:'파운드',id:'p_choco',nm:'초코체리파운드',code:'220417',p:24000,u:1,s:['01-26','02-05'],ly:'초코체리파운드',img:1},
  {g:'파운드',id:'p_chun',nm:'제주천혜향파운드',code:'220274',p:24000,u:1,s:['01-26','02-05'],ly:'제주천혜향파운드케익',img:1},
  {g:'파운드',id:'p_earl',nm:'얼그레이파운드',code:'220418',p:24000,u:1,s:['01-26','02-05'],ly:'얼그레이파운드',img:1},
@@ -218,7 +218,7 @@ function vIn(){
     return `<div class="it">${thumb(x)}<div><div class="nm">${esc(x.nm)}${x.isNew?'<i class="n">신규</i>':''}${x.ren?'<i class="r">리뉴얼</i>':''}</div><div class="meta">${fm(x.p)}원${u}${x.code?' · '+x.code:''}</div><div class="ly">${lyL}</div><div class="io">${io(0)}${io(1)}</div></div></div>`};
   return `<div class="card"><h3>내 발주 합계</h3><div class="sum"><div><b id="t1">${T.n[0]}개</b><span>1차 · ${won(T.a[0])}</span></div><div><b id="t2">${T.n[1]}개</b><span>2차 · ${won(T.a[1])}</span></div><div><b id="t3">${won(T.a[0]+T.a[1])}</b><span>판매가 합계</span></div></div>
    <div class="acts"><button class="btn fill" data-a="fill">추천 수량 전부 채우기</button><button class="btn" data-a="fillalt">몰림 빼고 채우기</button><button class="btn" data-a="copy">시트 붙여넣기용 복사</button><button class="btn" data-a="link">다른 기기로 옮기기</button><button class="btn mut" data-a="clear" style="grid-column:1/3">전부 비우기</button></div>
-   <p class="s"><b style="color:var(--gold)">채우기는 세트부터 넣고, 세트 조합에서 남는 낱개(들이수 올림 여분)를 뺀 만큼만 낱개를 넣어요.</b></p><p class="s">추천 = 작년 설 같은 D-day 구간에 이촌점에서 팔린 수량 (1차 도착일~2차 전날 / 2차 도착일~${md(EV.cover)}). 남은 재고는 안 뺀 숫자예요.</p></div>`
+   <p class="s"><b style="color:var(--gold)">채우기는 세트부터 넣고, 세트 조합에서 남는 낱개(들이수 올림 여분)를 뺀 만큼만 낱개를 넣어요.</b></p><p class="s">추천 = 작년 설 같은 D-day 구간에 이촌점에서 팔린 수량 (1차 도착일~2차 전날 / 2차 도착일~${md(EV.cover)}). 남은 재고는 안 뺀 숫자예요. 기간은 본사 실적과 같은 2주(${md(EV.from)}~${md(EV.cover)})예요.</p></div>`
    +groups.map(g=>`<h2>${esc(g)} <small>${g==='세트'?'낱개로 풀려서 들어와요 → 낱개 환산 탭':''}</small></h2><div class="card">${ITEMS.filter(x=>x.g===g).map(row).join('')}</div>`).join('')}
 /* ═════════ 전년 매출 · 내 발주 커버 ═════════ */
 function lyAmt(name,a,b){const o=AMT[name]||{};let s=0;for(let d=a,i=0;d<=b&&i<60;d=addD(d,1),i++)s+=o[lyKey(d)]||0;return s}
@@ -234,7 +234,7 @@ function vLy(){
   /* 누적 그래프 */
   const W=340,H=190,L=46,Rr=8,T=12,Bm=24,mx=Math.max(LT,IT,1)*1.08,X=i=>L+(W-L-Rr)*i/(days.length-1),Y=v=>T+(H-T-Bm)*(1-v/mx);
   const lyP=cl.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(''),inP=ci.map((v,i)=>(i?`L${X(i).toFixed(1)} ${Y(ci[i-1]).toFixed(1)}L`:'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
-  const ticks=[A,'01-29','02-02',EV.dday.slice(5),B].map(d=>{const i=days.indexOf(d);return i<0?'':`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H-Bm}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="9.5" fill="${d===EV.dday.slice(5)?'var(--gold)':'var(--mut)'}">${d===EV.dday.slice(5)?'설 ':''}${md(d)}</text>`}).join('');
+  const ticks=[...new Set([A,'01-29','02-02',EV.dday.slice(5),B])].map(d=>{const i=days.indexOf(d);return i<0?'':`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H-Bm}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="9.5" fill="${d===EV.dday.slice(5)?'var(--gold)':'var(--mut)'}">${d===EV.dday.slice(5)?'설 ':''}${md(d)}</text>`}).join('');
   const yt=[.25,.5,.75,1].map(f=>{const v=mx/1.08*f;return `<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" opacity=".5"/><text x="${L-4}" y="${Y(v)+3}" text-anchor="end" font-size="9" fill="var(--mut)">${won(v)}</text>`}).join('');
   let gap=-1;for(let i=0;i<days.length;i++)if(cl[i]>ci[i]+1){gap=i;break}
   let lastGap=-1;for(let i=days.length-1;i>=0;i--)if(cl[i]>ci[i]+1){lastGap=i;break}
@@ -253,7 +253,7 @@ function vLy(){
    <h2>날짜별로 버티나 <small>${md(A)}부터 누적 · 노랑 = 작년 매출, 초록 = 내 발주 입고</small></h2><div class="card">${svg}
    <p class="s">${IT===0?'아직 넣은 수량이 없어요. 발주 입력 탭에서 수량을 넣으면 초록 선이 그려져요.':worst>0?`초록 선이 노랑 선 아래에 있는 날은 들어온 물량보다 작년에 더 많이 팔린 날이에요. 가장 크게 모자란 날은 <b style="color:var(--dn)">${md(days[wi])}</b>, 판매가로 <b style="color:var(--dn)">${won(worst)}</b> 모자라요${wi<days.indexOf('01-31')?' — 1차가 다 들어오기 전이라 지금 재고로 버텨야 하는 구간이에요':''}.`:'전 기간 동안 들어오는 물량이 작년 판매보다 많아요.'}</p></div>
    <h2>분류별 커버 <small>작년 매출 대비 내 발주</small></h2><div class="card">${bars}<p class="s">90% 미만은 빨강(모자람), 150% 초과는 주황(많음)으로 표시해요. 세트는 세트 판매가로 셌어요.</p></div>
-   <h2>상품별 <small>작년 판매 · 내 발주 · 커버</small></h2><div class="card"><table class="lt"><thead><tr><th>상품</th><th>작년</th><th>내 발주</th><th>커버</th></tr></thead><tbody>${tbl}</tbody></table><p class="s">작년 = 1차 도착일~${md(B)}에 해당하는 작년 날짜 판매(복담빵은 2/11까지) · 신규는 작년 기록이 없어요 · 작년은 1차 도착일 이후 판매만, 내 발주는 세트에서 남는 여분 포함.</p></div>`}
+   <h2>상품별 <small>작년 판매 · 내 발주 · 커버</small></h2><div class="card"><table class="lt"><thead><tr><th>상품</th><th>작년</th><th>내 발주</th><th>커버</th></tr></thead><tbody>${tbl}</tbody></table><p class="s">작년 = 1차 도착일~${md(B)}에 해당하는 작년 날짜 판매 · 신규는 작년 기록이 없어요 · 작년은 1차 도착일 이후 판매만, 내 발주는 세트에서 남는 여분 포함.</p></div>`}
 function vCv(){
   const k=RND,E=explode(k),ids=ITEMS.filter(x=>!x.set).map(x=>x.id);let setN=0;ITEMS.forEach(x=>{if(x.set)setN+=q(x.id,k)});
   const rows=ids.map(id=>{const x=ID[id],e=E[id],c=e?e.n:0,cu=up(c,x.u),s=q(id,k),tot=cu+s;if(!c&&!s)return '';
@@ -279,10 +279,11 @@ function vSc(){
   for(const key in gs){const [d,k,g]=key.split('|');put(d,`${+k+1}차 · ${g==='바움쿠헨·복담빵'?gs[key].join(', '):g+' '+gs[key].length+'종'}`)}
   put('01-29','1차 · 조합(세트) 물량 출하');put('02-02','2차 · 조합(세트) 물량 출하');put(EV.dday.slice(5),'설 당일','g');put('02-09','포스 일괄 재개 (주문일 기준, 복담빵 제외)','g');put('02-10','복담빵 주문 재개','g');put(EV.posBack,'포스 재개분 점포 도착 (복담빵은 2/12)','g');
   const li=Object.keys(ev).sort().map(d=>`<li><b>${md(d)} (${'일월화수목금토'[dOf(d).getDay()]})</b><span>${ev[d].map(([t,c])=>`<span class="${c||''}">${esc(t)}</span>`).join('<br>')}</span></li>`).join('');
+  const post=(()=>{const a=addD(EV.cover,1),b=addD(EV.posBack,-1);let q=0,am=0,n=0;const L=[];for(let d=a;d<=b;d=addD(d,1))n++;for(const x of ITEMS){if(!x.ly)continue;const v=lySum(x.ly,a,b).s;q+=v;am+=lyAmt(x.ly,a,b);if(v)L.push([x.nm,v])}L.sort((p,q)=>q[1]-p[1]);return {q,a:am,n,top:L.slice(0,5).map(([n,v])=>esc(n.replace('선물세트',''))+' '+v).join(' · ')}})();
   const pre=ITEMS.filter(x=>RC[x.id].pre>0).sort((a,b)=>RC[b.id].pre-RC[a.id].pre).map(x=>`<tr><td>${esc(x.nm)}<small>1차 ${md(x.s[0])} 도착</small></td><td class="t">${RC[x.id].pre}</td></tr>`).join('');
   return `<h2>출하 일정</h2><div class="card"><ul class="tl">${li}</ul></div>
    <h2>1차 오기 전에 미리 채울 재고 <small>${md(EV.from)}~1차 전날 · 작년 판매</small></h2><div class="card"><table><thead><tr><th>상품</th><th>미리 필요</th></tr></thead><tbody>${pre}</tbody></table><p class="s">포스 주문이 ${md(EV.posStop)}부터 막혀요. 그 전 일반 발주로 이만큼은 갖고 있어야 1차 도착까지 버텨요. 지금 재고가 더 많으면 남는 만큼 1차에서 빼세요.</p></div>
-   <h2>2차는 ${md(EV.cover)}까지 버텨야 해요</h2><div class="card"><p class="s" style="margin:0">포스 재개분이 ${md(EV.posBack)}에 도착해요(복담빵은 2/12). 그래서 2차 추천에는 설 지난 뒤 ${md(addD(EV.dday.slice(5),1))}~${md(EV.cover)} 판매분까지 들어 있어요.</p></div>`}
+   <h2>설 지난 뒤 ${md(addD(EV.cover,1))}~${md(addD(EV.posBack,-1))}은 추천에 없어요</h2><div class="card"><p class="s" style="margin:0">추천과 전년 비교는 본사 실적과 같은 <b>2주(${md(EV.from)}~${md(EV.cover)})</b> 기준이에요. 포스 재개분은 ${md(EV.posBack)}에 도착해서(복담빵은 2/12) 그 사이 ${post.n}일은 남은 물량으로 팔아야 해요. 작년 같은 날들에 발주 양식 품목이 <b style="color:var(--gold)">${post.q}개 · ${won(post.a)}</b> 팔렸어요.</p>${post.top?`<p class="s">많이 나간 것: ${post.top}</p>`:''}</div>`}
 function vGd(){
   const E=[['e','환산 시트: 바닐라사브레에 셀렉트 몫이 안 더해져요','쿠키3구 + 쿠키6구 + 셀렉트여야 하는데 셀렉트가 빠져요. 1차 4(정답 5), 2차 31(정답 34). 올림하면 같아서 이번 수량엔 영향이 없지만 수식 오류예요.'],
    ['e','환산 시트: 세트가 1개면 카스텔라가 녹차로 잡혀요','구움(대) 1개, 셀렉트 1개가 모두 녹차 카스텔라로 계산돼요. 맛을 판매 비중이 아니라 3등분(나머지는 마지막 맛)으로 나누는 수식이라 그래요. 이촌은 작년 플레인 67 · 천혜향 23 · 녹차 11.'],
@@ -298,7 +299,7 @@ function vGd(){
   const N=[['발주 양식','제품명 · 코드 · 판매가 · 출하단위(주문단위) · 1차/2차 점포출하일'],['조합→낱개 환산 시트','세트마다 들어가는 낱개 종류와 개수 (리뉴얼되면 꼭 새로)'],['출하 일정표','포스 일괄 중단일 · 재개일 · 품목별 출하일'],['운영 제품 리스트','신규 · 리뉴얼 · 컷오프 구분과 판매가'],['전년 같은 기간 판매','데이터봇에 일자별로 있어요. 작년·올해 행사일(D-day)만 알려주면 돼요'],['지금 재고','이 앱은 재고를 안 빼요. 재고를 주면 빼서 계산하게 바꿀 수 있어요'],['제품 사진','전체 라인업 이미지 한 장이면 잘라서 넣어요']];
   return `<h2>지금 확인된 오류 <small>1/2 기준</small></h2><div class="card"><ol class="er">${E.map(([t,a,b])=>`<li><span class="tag ${t}">${t==='e'?'수식 오류':t==='c'?'확인 필요':'참고'}</span><b>${esc(a)}</b><em>${esc(b)}</em></li>`).join('')}</ol></div>
    <h2>다음 이벤트 때 필요한 자료</h2><div class="card"><ol class="er">${N.map(([a,b])=>`<li><b>${esc(a)}</b><em>${esc(b)}</em></li>`).join('')}</ol><p class="s">추석·크리스마스·연말 등 다른 이벤트도 위 자료만 주면 같은 화면으로 바꿔요.</p></div>
-   <h2>이 앱이 계산하는 방식</h2><div class="card"><ul class="er"><li><b>추천 수량</b><em>작년 설(${EV.lyDday.slice(5).replace('-','/')})과 올해 설(${md(EV.dday.slice(5))})의 D-day를 맞춰, 같은 구간에 이촌점에서 팔린 수량이에요.</em></li><li><b>들이수 여분</b><em>세트는 낱개로 풀려 주문단위(구움과자 10 · 11겹 12 · 복담빵 6 · 쿠키 6)로 올림돼 들어와요. 세트 1개만 넣어도 한 봉이 통째로 와서, 남는 만큼은 낱개 발주에서 빼요.</em></li><li><b>몰림</b><em>하루에 8개 이상이면서 기간 판매의 4분의 1이 넘으면 단체 주문으로 보고 따로 표시해요.</em></li><li><b>신규 상품</b><em>작년 기록이 없어서 최근 판매와 가격대로 잡은 숫자예요.</em></li><li><b>저장</b><em>넣은 수량은 이 기기에만 저장돼요. 다른 기기에서 보려면 "다른 기기로 옮기기" 링크를 쓰세요.</em></li><li><b>자료</b><em>전년 판매는 데이터봇 일자별 매출, 구성은 본사 환산 시트, 사진은 27 설 선물세트 라인업 이미지예요. 원가 자료는 넣지 않았어요.</em></li></ul></div>`}
+   <h2>이 앱이 계산하는 방식</h2><div class="card"><ul class="er"><li><b>기간</b><em>전년·금년 모두 2주(설 13일 전~설 당일)예요. 금년 ${md(EV.from)}~${md(EV.cover)}, 전년 2/4~2/17로 본사 실적 기준과 같아요. 설 뒤 판매분은 추천에 넣지 않았어요.</em></li><li><b>추천 수량</b><em>작년 설(${EV.lyDday.slice(5).replace('-','/')})과 올해 설(${md(EV.dday.slice(5))})의 D-day를 맞춰, 같은 구간에 이촌점에서 팔린 수량이에요.</em></li><li><b>들이수 여분</b><em>세트는 낱개로 풀려 주문단위(구움과자 10 · 11겹 12 · 복담빵 6 · 쿠키 6)로 올림돼 들어와요. 세트 1개만 넣어도 한 봉이 통째로 와서, 남는 만큼은 낱개 발주에서 빼요.</em></li><li><b>몰림</b><em>하루에 8개 이상이면서 기간 판매의 4분의 1이 넘으면 단체 주문으로 보고 따로 표시해요.</em></li><li><b>신규 상품</b><em>작년 기록이 없어서 최근 판매와 가격대로 잡은 숫자예요.</em></li><li><b>저장</b><em>넣은 수량은 이 기기에만 저장돼요. 다른 기기에서 보려면 "다른 기기로 옮기기" 링크를 쓰세요.</em></li><li><b>자료</b><em>전년 판매는 데이터봇 일자별 매출, 구성은 본사 환산 시트, 사진은 27 설 선물세트 라인업 이미지예요. 원가 자료는 넣지 않았어요.</em></li></ul></div>`}
 function render(){nav();const v={in:vIn,ly:vLy,cv:vCv,pd:vPd,sc:vSc,gd:vGd}[TAB]();$('#app').innerHTML=v}
 function refreshTotals(){const T=totals(),a=$('#t1');if(!a)return;a.textContent=T.n[0]+'개';a.nextElementSibling.textContent='1차 · '+won(T.a[0]);const b=$('#t2');b.textContent=T.n[1]+'개';b.nextElementSibling.textContent='2차 · '+won(T.a[1]);$('#t3').textContent=won(T.a[0]+T.a[1])}
 /* ═════════ 동작 ═════════ */
