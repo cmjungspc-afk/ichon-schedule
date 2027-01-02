@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1320">
+<meta name="robots" content="noindex,nofollow">
+<title>이벤트 취합봇</title>
+<style>
+:root{--bg:#0e1320;--card:#161d2e;--card2:#1c2539;--line:#2a3550;--tx:#eef1f7;--mut:#94a0b8;--gold:#e8c26a;--gold2:#b8913a;--up:#5fd39a;--dn:#ff7b7b;--warn:#ffb454;--new:#7cc4ff}
+html[data-theme=light]{--bg:#f6f3ec;--card:#fff;--card2:#f1ece0;--line:#dfd6c2;--tx:#1d2433;--mut:#6b7385;--gold:#9a7420;--gold2:#c9a24a;--up:#1f9d63;--dn:#d64545;--warn:#b86a00;--new:#1f6fb8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+header{padding:18px 16px 10px;background:linear-gradient(180deg,rgba(232,194,106,.13),transparent)}
+header .k{font-size:11px;letter-spacing:.18em;color:var(--gold);font-weight:700}
+header h1{margin:2px 0 4px;font-size:23px;letter-spacing:-.02em}
+header p{margin:0;color:var(--mut);font-size:13px}
+.top{display:flex;gap:6px;position:absolute;right:12px;top:14px}
+.top button{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700}
+.top button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+main{padding:0 12px;max-width:760px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav button{flex:1;border:0;background:transparent;color:var(--mut);font-size:12.5px;font-weight:700;padding:9px 2px;border-radius:12px;line-height:1.25}
+nav button b{display:block;font-size:17px;font-weight:400}
+nav button[aria-current=true]{background:var(--gold);color:#1a1405}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+h2{font-size:17px;margin:20px 2px 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+h2 small{font-size:12px;color:var(--mut);font-weight:500}
+h3{font-size:14px;margin:0 0 8px;color:var(--gold)}
+.s{color:var(--mut);font-size:12.5px;margin:4px 0}
+.sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.sum div{background:var(--card2);border-radius:12px;padding:10px 8px;text-align:center}
+.sum b{display:block;font-size:19px;color:var(--gold);letter-spacing:-.02em}
+.sum span{font-size:11.5px;color:var(--mut)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btn{border:1.5px solid var(--gold);background:transparent;color:var(--gold);border-radius:12px;padding:12px 8px;font-size:14px;font-weight:800}
+.btn.fill{background:var(--gold);color:#1a1405}
+.btn.mut{border-color:var(--line);color:var(--mut)}
+.it{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.it:first-of-type{border-top:0}
+.th{width:64px;height:64px;border-radius:12px;background:var(--card2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:10.5px;color:var(--mut);text-align:center;line-height:1.2;border:1px solid var(--line)}
+.nm{font-weight:800;font-size:15px;letter-spacing:-.01em}
+.nm i{font-style:normal;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 6px;margin-left:4px;vertical-align:2px}
+.nm i.n{background:var(--new);color:#06121f}.nm i.r{background:var(--gold2);color:#1a1405}
+.meta{font-size:12px;color:var(--mut)}
+.ly{font-size:12px;margin:3px 0 6px}
+.ly b{color:var(--tx)}
+.ly .sp{color:var(--warn)}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.io label{display:block;font-size:11.5px;color:var(--mut);margin-bottom:3px}
+.io label b{color:var(--gold)}
+.stp{display:flex;align-items:stretch;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card2)}
+.stp button{width:38px;border:0;background:transparent;color:var(--tx);font-size:20px;font-weight:700}
+.stp input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:var(--tx);font-size:19px;font-weight:800;text-align:center;padding:8px 0;font-variant-numeric:tabular-nums}
+.stp input:focus{outline:0}.stp:focus-within{border-color:var(--gold)}
+.rec{margin-top:4px;display:flex;gap:5px;flex-wrap:wrap}
+.rec button{border:1px dashed var(--gold2);background:transparent;color:var(--gold);border-radius:999px;font-size:11.5px;padding:3px 8px;font-weight:700}
+.rec button.alt{border-color:var(--warn);color:var(--warn)}.rec button.net{border-style:solid;border-color:var(--up);color:var(--up)}.spn{font-size:11.5px;color:var(--up);width:100%}.spn b{font-weight:800}
+.seg{display:flex;gap:6px;margin:10px 0}
+.seg button{flex:1;border:2px solid var(--gold);background:transparent;color:var(--gold);border-radius:12px;padding:11px 6px;font-size:14.5px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1a1405}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;font-size:13.5px}
+th{font-size:11.5px;color:var(--mut);font-weight:700;line-height:1.25}
+td:first-child,th:first-child{text-align:left}
+td.t{font-weight:800;color:var(--gold);font-size:15px}
+td small{display:block;color:var(--mut);font-size:11px;font-weight:400}
+tr.w td:first-child{color:var(--warn)}
+.z{color:var(--mut)}
+.bd{font-size:12px;color:var(--mut);padding:2px 0 8px;text-align:left!important}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pc .ph{aspect-ratio:4/3;background:var(--card2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px}
+.pc div.b{padding:9px 10px 11px}
+.pc b{display:block;font-size:14px}.pc span{font-size:12px;color:var(--gold);font-weight:700}
+.pc p{margin:5px 0 0;font-size:12px;color:var(--mut);line-height:1.45}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:74px 1fr;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+.tl li:first-child{border-top:0}
+.tl b{color:var(--gold);font-variant-numeric:tabular-nums}
+.tl .g{color:var(--warn)}
+ol.er,ul.er{margin:0;padding-left:20px}
+.er li{margin:9px 0;font-size:13.5px}
+.er li b{color:var(--gold)}
+.er li em{font-style:normal;color:var(--mut);display:block;font-size:12.5px}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 6px;margin-right:5px;vertical-align:1px}
+.tag.e{background:var(--dn);color:#fff}.tag.c{background:var(--warn);color:#1a1405}.tag.i{background:var(--line);color:var(--tx)}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--gold);color:#1a1405;font-weight:800;padding:10px 16px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="k">EVENT ORDER BOT · PC이촌점</div>
+  <h1>이벤트 취합봇</h1>
+  <p id="sub"></p>
+  <div class="top"><button id="bSnd" aria-pressed="true">소리 ON</button><button id="bTheme">다크</button></div>
+</header>
+<main id="app"><div class="card"><p class="s">불러오는 중이에요…</p></div></main>
+<nav id="nav"></nav>
+<div id="toast"></div>
+<script>
+/* ═════════ 이벤트 설정: 다음 이벤트 때는 이 묶음(EV·ITEMS·COMP)과 전년 판매 자료만 바꾸면 돼요 ═════════ */
+const EV={key:'seol27',name:'27년 설 선물류',dday:'2027-02-07',lyDday:'2026-02-17',from:'01-25',deadline:'1/3(일)',
+  posStop:'01-24',posBack:'02-11',cover:'02-10'};
+const G5=['mad','fin','heart','shell','cpf'];
+const ITEMS=[
+ {g:'카스텔라',id:'cas_plain',nm:'강남카스텔라 플레인',code:'220278',p:23000,u:1,s:['01-27','02-05'],ly:'강남카스텔라(플레인)',img:1},
+ {g:'카스텔라',id:'cas_green',nm:'강남카스텔라 녹차',code:'220280',p:23000,u:1,s:['01-27','02-05'],ly:'강남카스텔라(녹차)',img:1},
+ {g:'카스텔라',id:'cas_chun',nm:'강남카스텔라 천혜향',code:'220282',p:23000,u:1,s:['01-27','02-05'],ly:'강남카스텔라(천혜향)',img:1},
+ {g:'바움쿠헨·복담빵',id:'baum',nm:'바움쿠헨 플레인(홀)',code:'220285',p:26000,u:1,s:['01-27','02-04'],ly:'바움쿠헨플레인',img:1},
+ {g:'바움쿠헨·복담빵',id:'b11',nm:'11겹작은바움쿠헨',code:'220286',p:4100,u:12,s:['01-30','02-05'],ly:'11겹작은바움쿠헨'},
+ {g:'바움쿠헨·복담빵',id:'bok',nm:'복담빵',code:'1000082',p:3500,u:6,s:['01-31','02-05'],ly:'복담빵(낱개)',cover:'02-11'},
+ {g:'파운드',id:'p_choco',nm:'초코체리파운드',code:'220417',p:24000,u:1,s:['01-26','02-05'],ly:'초코체리파운드',img:1},
+ {g:'파운드',id:'p_chun',nm:'제주천혜향파운드',code:'220274',p:24000,u:1,s:['01-26','02-05'],ly:'제주천혜향파운드케익',img:1},
+ {g:'파운드',id:'p_earl',nm:'얼그레이파운드',code:'220418',p:24000,u:1,s:['01-26','02-05'],ly:'얼그레이파운드',img:1},
+ {g:'파운드',id:'p_pista',nm:'피스타치오파운드',code:'220410',p:24000,u:1,s:['01-26','02-05'],ly:'피스타치오파운드',img:1},
+ {g:'구움과자',id:'fin',nm:'피낭시에',code:'220260',p:3200,u:10,s:['01-30','02-04'],ly:'피낭시에'},
+ {g:'구움과자',id:'mad',nm:'마드렌',code:'220167',p:3200,u:10,s:['01-30','02-04'],ly:'마드렌'},
+ {g:'구움과자',id:'shell',nm:'쉘마들렌',code:'1000333',p:3800,u:10,s:['01-30','02-04'],isNew:1,fix:[10,10,20],why:'작년 설엔 없던 상품 · 최근 4주 판매로 잡은 숫자'},
+ {g:'구움과자',id:'cpf',nm:'카라멜피칸피낭시에',code:'1000574',p:3800,u:10,s:['01-30','02-04'],isNew:1,fix:[5,10,10],why:'작년 설엔 없던 상품 · 최근 4주 판매로 잡은 숫자'},
+ {g:'구움과자',id:'pecan',nm:'미니피칸타르트',code:'551802',p:3800,u:10,s:['01-30','02-04'],ly:'미니피칸타르트'},
+ {g:'구움과자',id:'heart',nm:'하트초코케익',code:'220263',p:3800,u:10,s:['01-30','02-04'],ly:'하트초코케익'},
+ {g:'쿠키',id:'v',nm:'바닐라사브레',code:'220385',p:7700,u:6,s:['01-26','02-04'],ly:'바닐라사브레'},
+ {g:'쿠키',id:'cafe',nm:'카페사브레',code:'220386',p:7700,u:6,s:['01-26','02-04'],ly:'카페사브레'},
+ {g:'쿠키',id:'choc',nm:'쇼콜라사브레',code:'220387',p:7700,u:6,s:['01-26','02-04'],ly:'쇼콜라사브레'},
+ {g:'쿠키',id:'oat',nm:'오트밀사브레',code:'220388',p:7700,u:6,s:['01-26','02-04'],ly:'오트밀사브레'},
+ {g:'쿠키',id:'nor',nm:'노르만디사브레',code:'220389',p:7700,u:6,s:['01-26','02-04'],ly:'노르만도사브레'},
+ {g:'쿠키',id:'bis',nm:'이탈리아비스코티',code:'220391',p:7700,u:6,s:['01-26','02-04'],ly:'이탈리아비스코티'},
+ {g:'세트',set:1,id:'gs',nm:'구움선물세트(소)',p:39000,u:1,s:['01-29','02-02'],ly:'구움선물세트(소)',img:1,ren:1},
+ {g:'세트',set:1,id:'gm',nm:'구움선물세트(중)',p:46000,u:1,s:['01-29','02-02'],ly:'구움선물세트(중)',img:1},
+ {g:'세트',set:1,id:'gl',nm:'구움선물세트(대)',p:61000,u:1,s:['01-29','02-02'],ly:'구움선물세트(대)',img:1,ren:1},
+ {g:'세트',set:1,id:'duo',nm:'구움과자선물세트(듀오)',p:68000,u:1,s:['01-29','02-02'],isNew:1,fix:[0,1,3],why:'신규 · 대(61,000)와 스페셜(73,000) 사이 가격대로 잡은 숫자'},
+ {g:'세트',set:1,id:'sel',nm:'구움과자선물세트(셀렉트)',p:71000,u:1,s:['01-29','02-02'],isNew:1,fix:[0,1,3],why:'신규 · 스페셜(73,000) 바로 아래 가격대로 잡은 숫자'},
+ {g:'세트',set:1,id:'gsp',nm:'구움선물세트(스페셜)',p:73000,u:1,s:['01-29','02-02'],ly:'20뉴)구움스페셜세트',img:1,ren:1,adj2:-3,why:'2차는 듀오·셀렉트로 나뉠 몫 3개를 뺐어요'},
+ {g:'세트',set:1,id:'ls',nm:'랑그드샤선물세트(소)',p:39000,u:1,s:['01-29','02-02'],ly:'26가)랑그드샤선물세트(소)',img:1},
+ {g:'세트',set:1,id:'lm',nm:'랑그드샤선물세트(중)',p:43000,u:1,s:['01-29','02-02'],ly:'26가)랑그드샤선물세트(중)',img:1},
+ {g:'세트',set:1,id:'ll',nm:'랑그드샤선물세트(대)',p:53000,u:1,s:['01-29','02-02'],ly:'26가)랑그드샤선물세트(대)',img:1},
+ {g:'세트',set:1,id:'sbok',nm:'복담빵선물세트',p:31000,u:1,s:['01-29','02-02'],ly:'복담빵선물세트',img:1},
+ {g:'세트',set:1,id:'sbaum',nm:'바움쿠헨세트',p:39000,u:1,s:['01-29','02-02'],ly:'바움쿠헨세트',img:1},
+ {g:'세트',set:1,id:'ck3',nm:'쿠키 3구 세트',p:27000,u:1,s:['01-29','02-02'],ly:'20뉴)쿠키3구세트',img:1,ren:1},
+ {g:'세트',set:1,id:'ck6',nm:'쿠키 6구 세트',p:49000,u:1,s:['01-29','02-02'],ly:'20뉴)쿠키6구세트',img:1,ren:1},
+];
+/* 세트 1개에 들어가는 낱개 (본사 '조합→낱개 환산' 시트 기준). CAS·POUND = 맛 택1이라 시트 방식대로 3가지 맛에 나눠요 */
+const COMP={
+ gs:{b11:4,G5:1}, gm:{POUND:1,G5:1}, gl:{CAS:1,G5:1,b11:4},
+ gsp:{baum:1,G5:2,pecan:2,choc:1,cafe:1},
+ duo:{cas_plain:1,p_chun:1,G5:1}, sel:{CAS:1,G5:1,v:1,choc:1,cafe:1},
+ ls:{b11:8,LANG:1}, lm:{b11:4,G5:1,LANG:1}, ll:{b11:4,G5:1,LANG:1},
+ sbaum:{b11:8}, sbok:{bok:8}, ck3:{v:1,oat:1,choc:1}, ck6:{v:1,cafe:1,choc:1,oat:1,nor:1,bis:1}};
+const SPLIT={CAS:['cas_plain','cas_chun','cas_green'],POUND:['p_chun','p_choco','p_pista']};
+const COMPTXT={gs:'11겹작은바움 4 + 구움과자 5종 각 1',gm:'파운드 1(천혜향·초코체리·피스타치오 중) + 구움과자 5종 각 1',gl:'카스텔라 1(맛 택1) + 구움과자 5종 각 1 + 11겹작은바움 4',
+ gsp:'바움쿠헨(홀) 1 + 구움과자 6종 각 2 + 쇼콜라·카페사브레 각 1',duo:'플레인 카스텔라 1 + 천혜향파운드 1 + 구움과자 5종 각 1',sel:'카스텔라 1(맛 택1) + 구움과자 5종 각 1 + 바닐라·쇼콜라·카페사브레 각 1',
+ ls:'랑그드샤 + 11겹작은바움 8 (시트 기준 · 확인 필요)',lm:'랑그드샤 + 11겹작은바움 4 + 구움과자 5종 각 1 (시트 기준 · 확인 필요)',ll:'랑그드샤 + 11겹작은바움 4 + 구움과자 5종 각 1',
+ sbaum:'11겹작은바움 8',sbok:'복담빵 8',ck3:'바닐라·오트밀·쇼콜라사브레 각 1',ck6:'사브레 5종 + 비스코티 각 1'};
+const EXTRA=[{nm:'초코 랑그드샤',p:26000,img:'lang',ly:'26)PC초코랑그드샤(12개입)',t:'발주 양식에 칸이 없어요'},{nm:'바삭한 우리찹쌀 모나카세트',p:24000,img:'monaka',ly:'PC)바삭한우리찹쌀모나카세트',t:'발주 양식에 칸이 없어요'}];
+const NEWONLY=[{nm:'구움과자선물세트(스위트)',p:45000,t:'신규 · 발주 양식에 칸이 없어요 · 구움(중) 46,000과 같은 가격대'},{nm:'카스텔라&파운드세트',p:47000,t:'신규 · 발주 양식에 칸이 없어요 · 카스텔라 + 파운드'}];
+const CUT=['티트라&구움선물세트(스페셜) 93,000','티트라&구움선물세트(대) 83,000','구움선물세트(특대) 83,000'];
+const BLOB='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';
+/* ═════════ 공통 ═════════ */
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fm=n=>Math.round(n).toLocaleString('ko-KR'),ID=Object.fromEntries(ITEMS.map(x=>[x.id,x]));
+const won=n=>n>=1e8?(n/1e8).toFixed(2)+'억':n>=1e6?(n/1e6).toFixed(1)+'백만':n>=1e3?fm(n/1e3)+'천':fm(n);
+const md=s=>(+s.slice(0,2))+'/'+(+s.slice(3));
+const YR=+EV.dday.slice(0,4),OFF=Math.round((new Date(EV.lyDday)-new Date(EV.dday))/864e5)+365*0;
+const dOf=s=>new Date(YR+'-'+s+'T00:00:00'),addD=(s,n)=>{const d=dOf(s);d.setDate(d.getDate()+n);return String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+/* 올해 날짜 → 작년 같은 D-day 날짜 */
+const LYOFF=Math.round((new Date(EV.lyDday+'T00:00:00')-new Date((YR-1)+EV.dday.slice(4)+'T00:00:00'))/864e5);
+const lyKey=s=>addD(s,LYOFF);
+let LY={},RECENT={},Q={},TAB='in',RND=0,SND=true;
+const SK='evbot_'+EV.key;
+function load(){try{Q=JSON.parse(localStorage.getItem(SK)||'{}')||{}}catch(e){Q={}}try{SND=localStorage.getItem('evbot_snd')!=='0';const t=localStorage.getItem('evbot_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}}
+function save(){try{localStorage.setItem(SK,JSON.stringify(Q))}catch(e){}}
+const q=(id,k)=>+(Q[id]&&Q[id][k])||0;
+function setQ(id,k,v){v=Math.max(0,Math.min(9999,Math.round(+v||0)));(Q[id]=Q[id]||[0,0])[k]=v;save()}
+let AC=null;function beep(f=660,d=.05){if(!SND)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';g.gain.value=.06;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+let TT=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),2200)}
+/* ═════════ 전년 판매 → 추천 수량 ═════════ */
+function lySum(name,a,b){const o=LY[name]||{};let s=0,days=[];for(let d=a;d<=b;d=addD(d,1)){const v=o[lyKey(d)]||0;s+=v;days.push([d,v]);if(days.length>60)break}return {s,days}}
+const up=(v,u)=>v>0?Math.ceil(v/u)*u:0;
+function rec(x){ /* [미리, 1차, 2차] + 몰림 */
+  if(x.fix)return {pre:x.fix[0],r:[x.fix[1],x.fix[2]],raw:null,tot:null,sp:[null,null]};
+  const end=x.cover||EV.cover,A=lySum(x.ly,EV.from,addD(x.s[0],-1)),B=lySum(x.ly,x.s[0],addD(x.s[1],-1)),C=lySum(x.ly,x.s[1],end);
+  const tot=A.s+B.s+C.s,spk=P=>{let m=null;for(const [d,v] of P.days)if(v>=8&&v>=tot*.25&&(!m||v>m[1]))m=[d,v];return m};
+  let r2=C.s+(x.adj2||0);if(r2<0)r2=0;
+  return {pre:A.s,r:[up(B.s,x.u),up(r2,x.u)],raw:[B.s,C.s],tot,sp:[spk(B),spk(C)],spPre:spk(A)}}
+const RC={};function recAll(){for(const x of ITEMS)RC[x.id]=rec(x)}
+const altOf=(x,k)=>{const R=RC[x.id],s=R.sp[k];if(!s)return null;return up(Math.max(0,(R.raw[k]+(k===1?(x.adj2||0):0))-s[1]),x.u)};
+/* ═════════ 세트 → 낱개 환산 ═════════ */
+function split3(n){const a=Math.round(n/3),b=Math.round(n/3);return [a,b,n-a-b]} /* 본사 시트 방식(추정): 앞 두 맛은 반올림, 마지막 맛이 나머지 */
+function explode(k){ /* k차 세트 수량 → {낱개id:{n, by:[[세트명,수량]]}} */
+  const O={},add=(id,n,from)=>{if(!n)return;(O[id]=O[id]||{n:0,by:[]});O[id].n+=n;O[id].by.push([from,n])};
+  for(const x of ITEMS){if(!x.set)continue;const n=q(x.id,k);if(!n)continue;const c=COMP[x.id]||{};
+    for(const key in c){const m=c[key]*n;
+      if(key==='G5')G5.forEach(g=>add(g,m,x.nm));
+      else if(SPLIT[key])split3(m).forEach((v,i)=>add(SPLIT[key][i],v,x.nm));
+      else add(key,m,x.nm)}}
+  return O}
+/* 들이수 올림 때문에 남는 낱개: 세트를 1개만 넣어도 구움과자는 한 봉(10개)씩 통째로 들어온다 → 남는 만큼은 낱개로 팔 수 있다 */
+function surplus(k){const E=explode(k),S={};for(const id in E){const x=ID[id];if(x)S[id]=up(E[id].n,x.u)-E[id].n}return S}
+const needOf=(x,k)=>{const R=RC[x.id];return R.raw?Math.max(0,R.raw[k]+(k===1?(x.adj2||0):0)):R.r[k]};
+const netOf=(x,k,S,alt)=>{let n=needOf(x,k);if(alt){const sp=RC[x.id].sp[k];if(sp)n=Math.max(0,n-sp[1])}return up(Math.max(0,n-(S[x.id]||0)),x.u)};
+function spHtml(x,k,S){const v=S[x.id]||0;if(x.set||!v)return '';const n=netOf(x,k,S);return `<span class="spn">세트 조합에서 여분 <b>+${v}개</b> 들어와요</span><button class="net" data-rc="${x.id}|${k}|${n}">여분 빼면 ${n}</button>`}
+function refreshSurplus(){for(const k of [0,1]){const S=surplus(k);document.querySelectorAll(`[data-sp$="|${k}"]`).forEach(el=>{el.innerHTML=spHtml(ID[el.dataset.sp.split('|')[0]],k,S)})}}
+/* ═════════ 화면 ═════════ */
+const TABS=[['in','✎','발주 입력'],['cv','⇄','낱개 환산'],['pd','◫','제품·구성'],['sc','▦','일정'],['gd','!','오류·안내']];
+function nav(){$('#nav').innerHTML=TABS.map(([k,i,l])=>`<button data-t="${k}" aria-current="${k===TAB}"><b>${i}</b>${l}</button>`).join('')}
+const thumb=x=>x.img?`<div class="th" style="background-image:url(img/${x.img===1?x.id:x.img}.jpg)"></div>`:`<div class="th">${x.isNew?'신규<br>사진 없음':'사진<br>없음'}</div>`;
+function totals(){let a=[0,0],n=[0,0];for(const x of ITEMS)for(const k of [0,1]){a[k]+=q(x.id,k)*x.p;n[k]+=q(x.id,k)}return {a,n}}
+function vIn(){
+  const T=totals(),groups=[...new Set(ITEMS.map(x=>x.g))],SP=[surplus(0),surplus(1)];
+  const row=x=>{const R=RC[x.id],u=x.u>1?` · ${x.u}개 단위`:'';
+    const lyL=R.tot==null?`<span class="sp">${esc(x.why)}</span>`:`작년 같은 기간 <b>${R.tot}개</b> (미리 ${R.pre} · 1차 ${R.raw[0]} · 2차 ${R.raw[1]})`+(x.why?`<br><span class="sp">${esc(x.why)}</span>`:'')+[0,1].map(k=>R.sp[k]?`<br><span class="sp">⚠ ${k+1}차 구간에 하루 ${R.sp[k][1]}개 몰림 (작년 ${md(lyKey(R.sp[k][0]))})</span>`:'').join('')+(R.spPre?`<br><span class="sp">⚠ 미리 구간에 하루 ${R.spPre[1]}개 몰림 (작년 ${md(lyKey(R.spPre[0]))})</span>`:'');
+    const io=k=>{const a=altOf(x,k);return `<div><label>${k+1}차 <b>${md(x.s[k])}</b> 출하</label><div class="stp"><button data-st="${x.id}|${k}|-1" aria-label="줄이기">−</button><input inputmode="numeric" pattern="[0-9]*" data-in="${x.id}|${k}" value="${q(x.id,k)||''}" placeholder="0"><button data-st="${x.id}|${k}|1" aria-label="늘리기">＋</button></div><div class="rec"><button data-rc="${x.id}|${k}|${R.r[k]}">추천 ${R.r[k]}</button>${a!=null&&a!==R.r[k]?`<button class="alt" data-rc="${x.id}|${k}|${a}">몰림 빼면 ${a}</button>`:''}</div><div class="rec" data-sp="${x.id}|${k}">${spHtml(x,k,SP[k])}</div></div>`};
+    return `<div class="it">${thumb(x)}<div><div class="nm">${esc(x.nm)}${x.isNew?'<i class="n">신규</i>':''}${x.ren?'<i class="r">리뉴얼</i>':''}</div><div class="meta">${fm(x.p)}원${u}${x.code?' · '+x.code:''}</div><div class="ly">${lyL}</div><div class="io">${io(0)}${io(1)}</div></div></div>`};
+  return `<div class="card"><h3>내 발주 합계</h3><div class="sum"><div><b id="t1">${T.n[0]}개</b><span>1차 · ${won(T.a[0])}</span></div><div><b id="t2">${T.n[1]}개</b><span>2차 · ${won(T.a[1])}</span></div><div><b id="t3">${won(T.a[0]+T.a[1])}</b><span>판매가 합계</span></div></div>
+   <div class="acts"><button class="btn fill" data-a="fill">추천 수량 전부 채우기</button><button class="btn" data-a="fillalt">몰림 빼고 채우기</button><button class="btn" data-a="copy">시트 붙여넣기용 복사</button><button class="btn" data-a="link">다른 기기로 옮기기</button><button class="btn mut" data-a="clear" style="grid-column:1/3">전부 비우기</button></div>
+   <p class="s"><b style="color:var(--gold)">채우기는 세트부터 넣고, 세트 조합에서 남는 낱개(들이수 올림 여분)를 뺀 만큼만 낱개를 넣어요.</b></p><p class="s">추천 = 작년 설 같은 D-day 구간에 이촌점에서 팔린 수량 (1차 도착일~2차 전날 / 2차 도착일~${md(EV.cover)}). 남은 재고는 안 뺀 숫자예요.</p></div>`
+   +groups.map(g=>`<h2>${esc(g)} <small>${g==='세트'?'낱개로 풀려서 들어와요 → 낱개 환산 탭':''}</small></h2><div class="card">${ITEMS.filter(x=>x.g===g).map(row).join('')}</div>`).join('')}
+function vCv(){
+  const k=RND,E=explode(k),ids=ITEMS.filter(x=>!x.set).map(x=>x.id);let setN=0;ITEMS.forEach(x=>{if(x.set)setN+=q(x.id,k)});
+  const rows=ids.map(id=>{const x=ID[id],e=E[id],c=e?e.n:0,cu=up(c,x.u),s=q(id,k),tot=cu+s;if(!c&&!s)return '';
+    const miss=id==='v'&&q('sel',k)?`<div class="bd" style="color:var(--warn)">⚠ 본사 시트는 셀렉트 몫 ${q('sel',k)}개가 빠져 ${c-q('sel',k)}개로 계산돼요</div>`:'';
+    return `<tr><td>${esc(x.nm)}<small>${x.u>1?x.u+'개 단위':'낱개'}</small></td><td>${c||'<span class="z">–</span>'}</td><td>${cu||'<span class="z">–</span>'}${x.u>1&&cu?`<small>${cu/x.u}${x.g==='쿠키'?'박스':'봉'} · 여분 +${cu-c}</small>`:''}</td><td>${s||'<span class="z">–</span>'}</td><td class="t">${tot}</td></tr>`+(e?`<tr><td colspan="5" class="bd">└ ${e.by.map(([n,v])=>esc(n.replace('선물세트','').replace('구움과자','구움'))+' '+v).join(' · ')}</td></tr>`:'')+(miss?`<tr><td colspan="5">${miss}</td></tr>`:'')}).join('');
+  const lang=E.LANG?`<tr class="w"><td>초코 랑그드샤(본품)<small>환산 시트에 없음</small></td><td>${E.LANG.n}</td><td class="z">?</td><td class="z">–</td><td class="t">${E.LANG.n}</td></tr>`:'';
+  const cas=['gl','sel'].some(id=>q(id,k)%3===1)?`<p class="s" style="color:var(--warn)">⚠ 카스텔라 맛은 본사 시트 방식대로 나눴어요. 세트가 1개면 녹차로 잡혀요 — 이촌은 플레인이 제일 잘 나가니 낱개 플레인으로 바꿔 조합하세요.</p>`:'';
+  return `<div class="seg" id="rnd"><button data-r="0" aria-pressed="${k===0}">1차 (${md('01-29')} 조합 출하)</button><button data-r="1" aria-pressed="${k===1}">2차 (${md('02-02')} 조합 출하)</button></div>
+   <div class="card"><h3>${k+1}차 · 세트 ${setN}개를 낱개로 풀면</h3>${rows||lang?`<table><thead><tr><th>낱개</th><th>세트<br>몫</th><th>올림<br>(주문단위)</th><th>낱개<br>발주</th><th>총<br>입고</th></tr></thead><tbody>${rows}${lang}</tbody></table>`:'<p class="s">아직 넣은 수량이 없어요. 발주 입력 탭에서 수량을 넣으면 여기에 자동으로 계산돼요.</p>'}${cas}
+   <p class="s" style="color:var(--gold)">들이수(구움과자 10 · 11겹 12 · 복담빵 6 · 쿠키 6) 때문에 세트를 1개만 넣어도 한 봉씩 통째로 들어와요. <b>여분</b>은 낱개로 팔 수 있는 수량이고, 여분 안에서는 세트를 더 넣어도 들어오는 봉 수가 같아요.</p><p class="s">세트 몫 = 본사 '조합→낱개 환산' 시트와 같은 계산 · 올림 = 주문단위(10개·12개·6개)에 맞춰 올림 · 총 입고 = 올림 + 낱개 발주 · 낱개는 세트와 출하일이 달라요(일정 탭).</p></div>`}
+function vPd(){
+  const card=(nm,p,img,t,badge)=>`<div class="pc"><div class="ph" ${img?`style="background-image:url(img/${img}.jpg)"`:''}>${img?'':'사진 없음'}</div><div class="b"><b>${esc(nm)}${badge||''}</b><span>${fm(p)}원</span>${t?`<p>${esc(t)}</p>`:''}</div></div>`;
+  const B=x=>(x.isNew?' <i class="tag" style="background:var(--new);color:#06121f">신규</i>':'')+(x.ren?' <i class="tag" style="background:var(--gold2);color:#1a1405">리뉴얼</i>':'');
+  return `<h2>세트 <small>구성은 본사 환산 시트 기준</small></h2><div class="grid">${ITEMS.filter(x=>x.set).map(x=>card(x.nm,x.p,x.img?x.id:'',COMPTXT[x.id],B(x))).join('')}${NEWONLY.map(x=>card(x.nm,x.p,'',x.t,' <i class="tag" style="background:var(--new);color:#06121f">신규</i>')).join('')}</div>
+   <h2>낱개</h2><div class="grid">${ITEMS.filter(x=>!x.set).map(x=>card(x.nm,x.p,x.img?x.id:'',(x.u>1?x.u+'개 단위 주문':'1개 단위 주문'),B(x))).join('')}</div>
+   <h2>발주 양식에 없는 운영 상품</h2><div class="grid">${EXTRA.map(x=>{const r=lySum(x.ly,EV.from,EV.cover).s;return card(x.nm,x.p,x.img,x.t+' · 작년 같은 기간 '+r+'개')}).join('')}</div>
+   <h2>컷오프 <small>이번 설부터 운영 안 함</small></h2><div class="card"><ul class="er">${CUT.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><p class="s">이촌점은 작년 설 기간에 셋 다 판매가 없었어요.</p></div>
+   <p class="s">사진은 매장 안내지에서 잘라 넣었어요. 신규 상품과 구움과자·쿠키 낱개는 사진 자료가 없어요.</p>`}
+function vSc(){
+  const ev={};const put=(d,t,c)=>{(ev[d]=ev[d]||[]).push([t,c])};
+  put(EV.posStop,'포스 일괄 주문 중단 (점포 주문일 기준)','g');
+  const gs={};for(const x of ITEMS){if(x.set)continue;for(const k of [0,1]){const key=x.s[k]+'|'+k+'|'+x.g;(gs[key]=gs[key]||[]).push(x.nm)}}
+  for(const key in gs){const [d,k,g]=key.split('|');put(d,`${+k+1}차 · ${g==='바움쿠헨·복담빵'?gs[key].join(', '):g+' '+gs[key].length+'종'}`)}
+  put('01-29','1차 · 조합(세트) 물량 출하');put('02-02','2차 · 조합(세트) 물량 출하');put(EV.dday.slice(5),'설 당일','g');put('02-09','포스 일괄 재개 (주문일 기준, 복담빵 제외)','g');put('02-10','복담빵 주문 재개','g');put(EV.posBack,'포스 재개분 점포 도착 (복담빵은 2/12)','g');
+  const li=Object.keys(ev).sort().map(d=>`<li><b>${md(d)} (${'일월화수목금토'[dOf(d).getDay()]})</b><span>${ev[d].map(([t,c])=>`<span class="${c||''}">${esc(t)}</span>`).join('<br>')}</span></li>`).join('');
+  const pre=ITEMS.filter(x=>RC[x.id].pre>0).sort((a,b)=>RC[b.id].pre-RC[a.id].pre).map(x=>`<tr><td>${esc(x.nm)}<small>1차 ${md(x.s[0])} 도착</small></td><td class="t">${RC[x.id].pre}</td></tr>`).join('');
+  return `<h2>출하 일정</h2><div class="card"><ul class="tl">${li}</ul></div>
+   <h2>1차 오기 전에 미리 채울 재고 <small>${md(EV.from)}~1차 전날 · 작년 판매</small></h2><div class="card"><table><thead><tr><th>상품</th><th>미리 필요</th></tr></thead><tbody>${pre}</tbody></table><p class="s">포스 주문이 ${md(EV.posStop)}부터 막혀요. 그 전 일반 발주로 이만큼은 갖고 있어야 1차 도착까지 버텨요. 지금 재고가 더 많으면 남는 만큼 1차에서 빼세요.</p></div>
+   <h2>2차는 ${md(EV.cover)}까지 버텨야 해요</h2><div class="card"><p class="s" style="margin:0">포스 재개분이 ${md(EV.posBack)}에 도착해요(복담빵은 2/12). 그래서 2차 추천에는 설 지난 뒤 ${md(addD(EV.dday.slice(5),1))}~${md(EV.cover)} 판매분까지 들어 있어요.</p></div>`}
+function vGd(){
+  const E=[['e','환산 시트: 바닐라사브레에 셀렉트 몫이 안 더해져요','쿠키3구 + 쿠키6구 + 셀렉트여야 하는데 셀렉트가 빠져요. 1차 4(정답 5), 2차 31(정답 34). 올림하면 같아서 이번 수량엔 영향이 없지만 수식 오류예요.'],
+   ['e','환산 시트: 세트가 1개면 카스텔라가 녹차로 잡혀요','구움(대) 1개, 셀렉트 1개가 모두 녹차 카스텔라로 계산돼요. 맛을 판매 비중이 아니라 3등분(나머지는 마지막 맛)으로 나누는 수식이라 그래요. 이촌은 작년 플레인 67 · 천혜향 23 · 녹차 11.'],
+   ['c','랑그드샤세트에 들어갈 랑그드샤 본품이 환산에 없어요','소·중·대 모두 11겹과 구움과자만 환산돼요. 본품이 어디로 들어오는지 확인이 필요해요.'],
+   ['c','랑그드샤세트 소·중의 11겹 수량이 발주 양식 표기와 달라요','양식엔 소 = 랑그드샤/11겹, 중 = 랑그드샤/구움과자(11겹 없음)인데, 환산 시트는 소 11겹 8개(바움쿠헨세트와 같은 수), 중 11겹 4개로 계산해요.'],
+   ['c','구움(대) 머리글은 "11겹 5EA"인데 계산은 4개예요','세트당 4개로 환산돼요(5세트 → 20개). 어느 쪽이 맞는지 확인이 필요해요.'],
+   ['c','구움(중) 파운드 맛에 얼그레이가 없어요','천혜향·초코체리·피스타치오 3가지로만 나눠요. 얼그레이는 이촌에서 작년 19개 나간 맛이에요.'],
+   ['c','스위트·카스텔라&파운드세트는 발주 칸이 없어요','운영 리스트엔 신규 4종인데 양식·환산 시트엔 듀오·셀렉트만 있어요.'],
+   ['c','복담빵 칸은 나중에 추가됐어요','처음 받은 환산 시트엔 복담빵 칸이 없었어요. 2차 시트에 복담빵세트 × 8개가 잡혔는지 확인하세요.'],
+   ['i','실적표 머리글이 "2025년"인데 숫자는 26.02.04~02.17이에요','이촌 기본 243 · 조합 134 · 간식 257 · 합계 634. 데이터봇 숫자와 일치해요.'],
+   ['i','마케팅 실적엔 복담빵 낱개(125개)가 빠져 있어요','간식 257에 복담빵 낱개가 없어요. 넣으면 간식 382 · 합계 759예요.'],
+   ['i','실적엔 있지만 발주 양식엔 없는 것','찹쌀모나카세트 20 · 초코랑그드샤(12개입) 18 · 월넛브라우니 16(단종).']];
+  const N=[['발주 양식','제품명 · 코드 · 판매가 · 출하단위(주문단위) · 1차/2차 점포출하일'],['조합→낱개 환산 시트','세트마다 들어가는 낱개 종류와 개수 (리뉴얼되면 꼭 새로)'],['출하 일정표','포스 일괄 중단일 · 재개일 · 품목별 출하일'],['운영 제품 리스트','신규 · 리뉴얼 · 컷오프 구분과 판매가'],['전년 같은 기간 판매','데이터봇에 일자별로 있어요. 작년·올해 행사일(D-day)만 알려주면 돼요'],['지금 재고','이 앱은 재고를 안 빼요. 재고를 주면 빼서 계산하게 바꿀 수 있어요'],['제품 사진','안내지(리플렛) 사진 한 장이면 잘라서 넣어요']];
+  return `<h2>지금 확인된 오류 <small>1/2 기준</small></h2><div class="card"><ol class="er">${E.map(([t,a,b])=>`<li><span class="tag ${t}">${t==='e'?'수식 오류':t==='c'?'확인 필요':'참고'}</span><b>${esc(a)}</b><em>${esc(b)}</em></li>`).join('')}</ol></div>
+   <h2>다음 이벤트 때 필요한 자료</h2><div class="card"><ol class="er">${N.map(([a,b])=>`<li><b>${esc(a)}</b><em>${esc(b)}</em></li>`).join('')}</ol><p class="s">추석·크리스마스·연말 등 다른 이벤트도 위 자료만 주면 같은 화면으로 바꿔요.</p></div>
+   <h2>이 앱이 계산하는 방식</h2><div class="card"><ul class="er"><li><b>추천 수량</b><em>작년 설(${EV.lyDday.slice(5).replace('-','/')})과 올해 설(${md(EV.dday.slice(5))})의 D-day를 맞춰, 같은 구간에 이촌점에서 팔린 수량이에요.</em></li><li><b>들이수 여분</b><em>세트는 낱개로 풀려 주문단위(구움과자 10 · 11겹 12 · 복담빵 6 · 쿠키 6)로 올림돼 들어와요. 세트 1개만 넣어도 한 봉이 통째로 와서, 남는 만큼은 낱개 발주에서 빼요.</em></li><li><b>몰림</b><em>하루에 8개 이상이면서 기간 판매의 4분의 1이 넘으면 단체 주문으로 보고 따로 표시해요.</em></li><li><b>신규 상품</b><em>작년 기록이 없어서 최근 판매와 가격대로 잡은 숫자예요.</em></li><li><b>저장</b><em>넣은 수량은 이 기기에만 저장돼요. 다른 기기에서 보려면 "다른 기기로 옮기기" 링크를 쓰세요.</em></li><li><b>자료</b><em>전년 판매는 데이터봇 일자별 매출, 구성은 본사 환산 시트, 사진은 매장 안내지예요. 원가 자료는 넣지 않았어요.</em></li></ul></div>`}
+function render(){nav();const v={in:vIn,cv:vCv,pd:vPd,sc:vSc,gd:vGd}[TAB]();$('#app').innerHTML=v}
+function refreshTotals(){const T=totals(),a=$('#t1');if(!a)return;a.textContent=T.n[0]+'개';a.nextElementSibling.textContent='1차 · '+won(T.a[0]);const b=$('#t2');b.textContent=T.n[1]+'개';b.nextElementSibling.textContent='2차 · '+won(T.a[1]);$('#t3').textContent=won(T.a[0]+T.a[1])}
+/* ═════════ 동작 ═════════ */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t){TAB=b.dataset.t;beep(520);render();scrollTo(0,0);return}
+  if(b.dataset.r){RND=+b.dataset.r;beep(520);render();return}
+  if(b.dataset.st){const [id,k,d]=b.dataset.st.split('|'),x=ID[id];setQ(id,+k,q(id,+k)+(+d)*x.u);const i=document.querySelector(`[data-in="${id}|${k}"]`);if(i)i.value=q(id,+k)||'';beep(+d>0?700:440);refreshTotals();if(x.set)refreshSurplus();return}
+  if(b.dataset.rc){const [id,k,v]=b.dataset.rc.split('|');setQ(id,+k,+v);const i=document.querySelector(`[data-in="${id}|${k}"]`);if(i)i.value=+v||'';beep(760);refreshTotals();if(ID[id].set)refreshSurplus();return}
+  const a=b.dataset.a;if(!a)return;
+  if(a==='fill'||a==='fillalt'){if(Object.keys(Q).some(id=>q(id,0)||q(id,1))&&!confirm('지금 넣은 수량을 추천 수량으로 바꿀까요?'))return;const al=a==='fillalt';for(const x of ITEMS)if(x.set)for(const k of [0,1]){const v=al?altOf(x,k):null;setQ(x.id,k,v!=null?v:RC[x.id].r[k])}for(const k of [0,1]){const S=surplus(k);for(const x of ITEMS)if(!x.set)setQ(x.id,k,netOf(x,k,S,al))}beep(880,.12);render();toast(a==='fill'?'추천 수량을 채웠어요':'몰린 물량을 빼고 채웠어요')}
+  if(a==='clear'){if(!confirm('넣은 수량을 전부 지울까요?'))return;Q={};save();render();toast('비웠어요')}
+  if(a==='copy'){const t=ITEMS.map(x=>q(x.id,0)+'\t'+q(x.id,1)).join('\t');copy(t,'복사했어요 · 발주 양식 이촌 줄 첫 칸에 붙여넣기')}
+  if(a==='link'){const u=location.origin+location.pathname+'#d='+btoa(unescape(encodeURIComponent(JSON.stringify(Q))));copy(u,'링크를 복사했어요 · 다른 기기에서 열면 수량이 옮겨져요')}});
+function copy(t,m){const ok=()=>{beep(880,.1);toast(m)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>fb());else fb();function fb(){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast('복사가 안 됐어요')}a.remove()}}
+document.addEventListener('input',e=>{const i=e.target;if(!i.dataset||!i.dataset.in)return;const [id,k]=i.dataset.in.split('|');i.value=i.value.replace(/[^0-9]/g,'');setQ(id,+k,+i.value);refreshTotals();if(ID[id].set)refreshSurplus()});
+$('#bSnd').onclick=function(){SND=!SND;try{localStorage.setItem('evbot_snd',SND?'1':'0')}catch(e){}this.textContent=SND?'소리 ON':'소리 OFF';this.setAttribute('aria-pressed',SND);beep(700)};
+$('#bTheme').onclick=function(){const h=document.documentElement,t=h.dataset.theme==='dark'?'light':'dark';h.dataset.theme=t;try{localStorage.setItem('evbot_theme',t)}catch(e){}this.textContent=t==='dark'?'다크':'라이트'};
+async function unlock(){const raw=Uint8Array.from(atob(BLOB),c=>c.charCodeAt(0)),km=await crypto.subtle.importKey('raw',new TextEncoder().encode('pc'+(1181*2)),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:raw.slice(0,16),iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(16,28)},key,raw.slice(28));
+  const txt=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();return JSON.parse(txt)}
+(async()=>{load();$('#bSnd').textContent=SND?'소리 ON':'소리 OFF';$('#bSnd').setAttribute('aria-pressed',SND);$('#bTheme').textContent=document.documentElement.dataset.theme==='dark'?'다크':'라이트';
+  $('#sub').textContent=`${EV.name} · 설 ${md(EV.dday.slice(5))} · 취합 마감 ${EV.deadline}`;
+  try{const B=await unlock();LY=B.ly;RECENT=B.recent}catch(e){$('#app').innerHTML='<div class="card"><p class="s">전년 판매 자료를 열지 못했어요. 크롬이나 삼성 인터넷 최신 버전으로 다시 열어 주세요.</p></div>';nav();return}
+  recAll();
+  const m=/#d=([^&]+)/.exec(location.hash);if(m){try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));if(o&&typeof o==='object'&&(!Object.keys(Q).length||confirm('링크에 담긴 수량으로 바꿀까요? 이 기기에 넣어 둔 수량은 지워져요.'))){Q=o;save();toast('수량을 옮겨 왔어요')}}catch(e){}history.replaceState(null,'',location.pathname)}
+  render()})();
+</script>
+</body>
+</html>
